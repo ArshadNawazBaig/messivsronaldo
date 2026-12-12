@@ -54,10 +54,11 @@ test("historical guides serve their answers, sources and calculator presets with
   await context.close();
 });
 
-test("calculator is accessible and fits desktop and mobile in both themes", async ({ page }) => {
+test("calculator is accessible and fits desktop and mobile under both system color schemes", async ({ page }) => {
   await page.goto(`/scoring-calculator`);
-  for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       const audit = await new AxeBuilder({ page }).include('[data-testid="scoring-calculator"]').analyze();
       expect(audit.violations).toEqual([]);

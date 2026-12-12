@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- ImageResponse uses embedded assets, not next/image. */
+import { artworkHeadline, loadArtworkHeadline } from "./artwork-headline";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,7 +9,6 @@ import { renderArtworkCredit } from "./artwork-credit-renderer";
 
 type Player = "messi" | "ronaldo";
 type SocialImageData = { goals: Record<Player, number>; asOf: string };
-export type SocialImageTheme = keyof typeof playerArtworkColors;
 
 const width = 1200;
 const height = 630;
@@ -17,7 +17,7 @@ const uri = (buffer: Buffer, type = "image/png") =>
   `data:${type};base64,${buffer.toString("base64")}`;
 
 function portraitLayer(images: Record<Player, Buffer>) {
-  // Fade the sides and lower shirt into either theme without washing out faces.
+  // Fade the sides and lower shirt into the background without washing out faces.
   const cropHeight = 350;
   const imageHeight = cropHeight;
   const edges = [20, 830].map((left, index) =>
@@ -42,21 +42,20 @@ function loadAssets() {
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-400.woff")),
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-800.woff")),
     readFile(join(process.cwd(), "public/fonts/og/roboto-condensed-800.ttf")),
+    loadArtworkHeadline(),
   ]);
 }
 let assets: ReturnType<typeof loadAssets> | undefined;
 
 export async function renderSocialImage(
-  theme: SocialImageTheme,
   { goals, asOf }: SocialImageData,
 ) {
-  const [messi, ronaldo, mark, regular, bold, condensed] = await (assets ??=
+  const [messi, ronaldo, mark, regular, bold, condensed, headline] = await (assets ??=
     loadAssets().catch(error => {
       assets = undefined;
       throw error;
     }));
-  const c = playerArtworkColors[theme];
-  const dark = theme === "dark";
+  const c = playerArtworkColors;
   const date = new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(new Date(`${asOf}T00:00:00Z`));
@@ -72,9 +71,9 @@ export async function renderSocialImage(
       }}/>
       {/* Background pattern behind the portraits. */}
       <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", top: 0, left: 0 }}>
-        <circle cx="194" cy="305" r="196" fill={c.messi} opacity={dark ? 0.055 : 0.045}/>
+        <circle cx="194" cy="305" r="196" fill={c.messi} opacity={0.055}/>
         <circle cx="194" cy="305" r="217" fill="none" stroke={c.messi} strokeWidth="1" opacity="0.15"/>
-        <circle cx="1006" cy="305" r="196" fill={c.ronaldo} opacity={dark ? 0.055 : 0.045}/>
+        <circle cx="1006" cy="305" r="196" fill={c.ronaldo} opacity={0.055}/>
         <circle cx="1006" cy="305" r="217" fill="none" stroke={c.ronaldo} strokeWidth="1" opacity="0.15"/>
         <path d="M48 89h1104" stroke={c.border} strokeWidth="1"/>
       </svg>
@@ -85,7 +84,7 @@ export async function renderSocialImage(
       }}>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <img src={uri(mark, "image/svg+xml")} width={31} height={38} alt=""/>
-          <span style={{ fontFamily: "Condensed", fontSize: 30, fontWeight: 800, letterSpacing: 0.4 }}>
+          <span style={{ ...artworkHeadline, fontSize: 30, letterSpacing: 0.4 }}>
             THE RIVALRY
           </span>
         </div>
@@ -101,7 +100,7 @@ export async function renderSocialImage(
         display: "flex", position: "absolute", left: 370, top: 121, width: 460,
         flexDirection: "column", alignItems: "center",
       }}>
-        <span style={{ fontFamily: "Condensed", fontSize: 105, fontWeight: 800, lineHeight: 1, letterSpacing: -2 }}>
+        <span style={{ ...artworkHeadline, fontSize: 105, lineHeight: 1, letterSpacing: -2 }}>
           MESSI
         </span>
         <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 4, marginBottom: 7 }}>
@@ -109,7 +108,7 @@ export async function renderSocialImage(
           <span style={{ fontSize: 19, color: c.muted }}>vs</span>
           <span style={{ width: 45, height: 1, background: c.border }}/>
         </div>
-        <span style={{ fontFamily: "Condensed", fontSize: 96, fontWeight: 800, lineHeight: 1, letterSpacing: -2 }}>
+        <span style={{ ...artworkHeadline, fontSize: 96, lineHeight: 1, letterSpacing: -2 }}>
           RONALDO
         </span>
         <span style={{ fontSize: 16, color: c.muted, marginTop: 19 }}>
@@ -126,19 +125,19 @@ export async function renderSocialImage(
             overflow: "hidden", borderRadius: 22,
             border: `1px solid ${c.border}`,
             backgroundImage: `linear-gradient(125deg,${tint},${c.badge})`,
-            boxShadow: dark ? "0 8px 20px #00000030" : "0 6px 14px #24364a0c",
+            boxShadow: "0 8px 20px #00000030",
             padding: "16px 28px", alignItems: "center", justifyContent: "space-between",
           }}>
             <div style={{ display: "flex", position: "absolute", top: 0, left: 28, height: 3, width: 90, background: c[player], borderRadius: 2 }}/>
             <div style={{ display: "flex", position: "absolute", top: 0, right: 0, width: 194, height: 146,
-              backgroundImage: `linear-gradient(90deg,${dark ? "#ffffff00,#ffffff06" : "#ffffff00,#ffffff88"})`,
+              backgroundImage: "linear-gradient(90deg,#ffffff00,#ffffff06)",
             }}/>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <span style={{ fontSize: 13, letterSpacing: 1.6, color: c.muted }}>
                 ALL-TIME CAREER
               </span>
-              <span style={{ fontSize: 24, color: c.ink, fontWeight: 800, letterSpacing: -0.5 }}>
-                {player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}
+              <span style={{ ...artworkHeadline, fontSize: 30, color: c.ink, letterSpacing: -0.45 }}>
+                {player === "messi" ? "LIONEL MESSI" : "CRISTIANO RONALDO"}
               </span>
               <span style={{ fontSize: 15, color: c.muted }}>Club + international</span>
             </div>
@@ -173,6 +172,7 @@ export async function renderSocialImage(
         { name: "Inter", data: regular, weight: 400 },
         { name: "Inter", data: bold, weight: 800 },
         { name: "Condensed", data: condensed, weight: 800 },
+        headline,
       ],
     },
   );

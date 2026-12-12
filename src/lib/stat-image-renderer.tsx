@@ -3,6 +3,7 @@ import { loadPlayerPortrait } from "./player-portrait-assets";
 import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { artworkHeadline, loadArtworkHeadline } from "./artwork-headline";
 import { ImageResponse } from "next/og";
 import { playerArtworkColors, playerPortraits } from "./player-artwork";
 import { renderStatImageBrand, statImagePlayerNameStyle } from "./stat-image-brand";
@@ -21,19 +22,19 @@ function loadAssets() {
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-400.woff")),
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-800.woff")),
     readFile(join(process.cwd(), "public/fonts/og/roboto-condensed-800.ttf")),
+    loadArtworkHeadline(),
   ]);
 }
 let assets: ReturnType<typeof loadAssets> | undefined;
 const dataUri = (data: Buffer, type = "image/png") =>
   `data:${type};base64,${data.toString("base64")}`;
 
-// Compose portrait fades in SVG; light artwork keeps faces opaque.
+// Blend the edges of the portrait into the dark card.
 function portraitLayer(
   messi: Buffer,
   ronaldo: Buffer,
   shown: readonly ("messi" | "ronaldo")[],
   height: number,
-  theme: StatImageRequest["theme"],
   imageHeight = height,
 ) {
   const half = 1080 / shown.length;
@@ -54,14 +55,8 @@ function portraitLayer(
       return `<clipPath id="crop${index}"><rect x="${index * half}" width="${half}" height="${height}"/></clipPath><mask id="sides${index}" maskUnits="userSpaceOnUse" x="${index * half}" y="0" width="${half}" height="${height}"><rect x="${maskLeft}" width="${maskWidth}" height="${height}" fill="url(#horizontal)"/></mask>`;
     })
     .join("");
-  // A pale fade across the head or cheeks looks like glare on a light canvas.
-  // Keep faces intact and blend only the bottom of the shirts in light mode.
-  const verticalStops =
-    theme === "light"
-      ? '<stop stop-color="white"/><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>'
-      : '<stop stop-color="white" stop-opacity="0"/><stop offset=".14" stop-color="white"/><stop offset=".64" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>';
-  // Only soften the cropped shirt edges on light artwork, well outside the faces.
-  const sideFade = theme === "light" ? 0.04 : 0.19;
+  const verticalStops = '<stop stop-color="white" stop-opacity="0"/><stop offset=".14" stop-color="white"/><stop offset=".64" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>';
+  const sideFade = 0.19;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}" viewBox="0 0 1080 ${height}"><defs><linearGradient id="vertical" x2="0" y2="1">${verticalStops}</linearGradient><linearGradient id="horizontal"><stop stop-color="white" stop-opacity="0"/><stop offset="${sideFade}" stop-color="white"/><stop offset="${1 - sideFade}" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="${height}"><rect width="1080" height="${height}" fill="url(#vertical)"/></mask>${defs}</defs><g mask="url(#fade)">${pictures}</g></svg>`;
   return dataUri(Buffer.from(svg), "image/svg+xml");
 }
@@ -70,15 +65,14 @@ export async function renderStatImage({
   stat,
   format,
   players,
-  theme,
 }: StatImageRequest) {
-  const [messi, ronaldo, mark, regular, bold, condensed] = await (assets ??=
+  const [messi, ronaldo, mark, regular, bold, condensed, headline] = await (assets ??=
     loadAssets().catch((error) => {
       assets = undefined;
       throw error;
     }));
   const { width, height } = imageFormats[format];
-  const colors = playerArtworkColors[theme];
+  const colors = playerArtworkColors;
   const both = players === "both";
   const shown = both ? (["messi", "ronaldo"] as const) : [players];
   const story = format === "story";
@@ -255,9 +249,8 @@ export async function renderStatImage({
           style={{
             display: "flex",
             marginTop: titleGap,
-            fontFamily: "Condensed",
+            ...artworkHeadline,
             fontSize,
-            fontWeight: 800,
             lineHeight: 1.04,
             letterSpacing: -1.5,
           }}
@@ -266,7 +259,7 @@ export async function renderStatImage({
         </div>
       </div>
       <img
-        src={portraitLayer(messi, ronaldo, shown, faceHeight, theme, imageHeight)}
+        src={portraitLayer(messi, ronaldo, shown, faceHeight, imageHeight)}
         width={1080}
         height={faceHeight}
         alt=""
@@ -344,8 +337,6 @@ export async function renderStatImage({
                   >
                     <path
                       fill="#dbb367"
-                      stroke={colors.starOutline}
-                      strokeWidth={theme === "light" ? 0.8 : 0}
                       d="m12 2 3 6.1 6.7 1-4.9 4.8 1.2 6.7-6-3.2-6 3.2 1.2-6.7L2.3 9.1l6.7-1z"
                     />
                   </svg>
@@ -404,6 +395,7 @@ export async function renderStatImage({
         { name: "Inter", data: regular, weight: 400 },
         { name: "Inter", data: bold, weight: 800 },
         { name: "Condensed", data: condensed, weight: 800 },
+        headline,
       ],
     },
   );

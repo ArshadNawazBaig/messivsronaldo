@@ -52,12 +52,13 @@ test("options styles load when navigating from a page without comparison control
   await page.goto("/sitemap");
   await page.locator('.sitemap-grid a[href="/international"]').click();
   await expect(page).toHaveURL(/\/international$/);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     await page.getByRole("button", { name: "Options", exact: true }).click();
     const options = page.getByRole("dialog", { name: "Comparison options" });
     await expect(options).toHaveCSS("display", "flex");
-    await expect(options).toHaveCSS("background-color", theme === "light" ? "rgb(255, 255, 255)" : "rgb(20, 25, 33)");
+    await expect(options).toHaveCSS("background-color", "rgb(20, 25, 33)");
     await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(options).not.toBeVisible();
@@ -100,13 +101,14 @@ test("options support keyboard selection, persist settings and reset without cha
   await expect(options).not.toBeVisible();
 });
 
-test("the options panel is accessible in both themes and scrolls on small screens", async ({ page }) => {
+test("the options panel is accessible under both system color schemes and scrolls on small screens", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
   await showStats(page);
   const trigger = page.getByRole("button", { name: "Options", exact: true });
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     await trigger.click();
     const options = page.getByRole("dialog", { name: "Comparison options" });
     await options.getByRole("radio", { name: "Goals per 90 minutes", exact: true }).check();

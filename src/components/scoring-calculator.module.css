@@ -1,6 +1,6 @@
 .calculator { border: 1px solid var(--border); margin: var(--section-space,36px) 0; border-radius: var(--panel-radius); background: var(--panel); padding-inline: var(--panel-space); min-width: 0; }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: var(--panel-space,24px) 0 20px; }
-.heading h2 { margin: 7px 0 0; font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; }
+.heading h2 { margin: 7px 0 0; font-size: var(--section-heading-size,24px); line-height: 1.3; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 24px; }
 .presets button, .basis button { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--rivalry-control); color: var(--rivalry-secondary); font: inherit; font-size: 12px; cursor: pointer; }
 .presets button:hover, .basis button:hover:not(:disabled) { border-color: var(--brand-accent); }
@@ -10,7 +10,7 @@
 .record + .record { border-inline-start: 0; }
 .identity { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .identity img { width: 48px; height: 64px; object-fit: contain; }
-.identity h3 { font: italic 800 24px/1.05 var(--font-headline),sans-serif; text-transform: uppercase; margin: 0; }
+.identity h3 { font-size: 24px; line-height: 1.05; margin: 0; }
 .record label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 9px; }
 .record :global(.select-trigger) { width: 100%; min-width: 0; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }

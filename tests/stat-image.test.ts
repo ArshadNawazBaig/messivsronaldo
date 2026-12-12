@@ -39,8 +39,8 @@ test("image requests reject invalid values, dates and untrusted renderer options
   assert.equal(statImageSchema.safeParse(request).success, true);
   assert.equal(statImageSchema.parse(request).theme, "dark");
   assert.equal(
-    statImageSchema.parse({ ...request, theme: "light" }).theme,
-    "light",
+    statImageSchema.safeParse({ ...request, theme: "light" }).success,
+    false,
   );
   assert.equal(
     statImageSchema.safeParse({ ...request, theme: "unknown" }).success,
@@ -74,9 +74,5 @@ test("download names are ASCII, bounded and include comparison date and format",
   assert.equal(
     imageFilename(data),
     "messi-editions-ballon-d-or-test-2026-09-21-dark-portrait.png",
-  );
-  assert.equal(
-    imageFilename({ ...data, theme: "light" }),
-    "messi-editions-ballon-d-or-test-2026-09-21-light-portrait.png",
   );
 });

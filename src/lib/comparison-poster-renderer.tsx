@@ -3,6 +3,7 @@ import { loadPlayerPortrait } from "./player-portrait-assets";
 import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { artworkHeadline, loadArtworkHeadline } from "./artwork-headline";
 import { ImageResponse } from "next/og";
 import { playerArtworkColors, playerPortraits } from "./player-artwork";
 import { imageFormats } from "./stat-image";
@@ -19,6 +20,7 @@ function loadAssets() {
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-400.woff")),
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-800.woff")),
     readFile(join(process.cwd(), "public/fonts/og/roboto-condensed-800.ttf")),
+    loadArtworkHeadline(),
   ]);
 }
 let assets: ReturnType<typeof loadAssets> | undefined;
@@ -27,14 +29,13 @@ const players = ["messi", "ronaldo"] as const;
 const frame = { left: 56, width: 968 };
 
 export async function renderComparisonPoster(request: ComparisonPosterRequest, poster: ComparisonPoster) {
-  const [messi, ronaldo, argentina, portugal, mark, regular, bold, condensed] = await (assets ??= loadAssets().catch(error => {
+  const [messi, ronaldo, argentina, portugal, mark, regular, bold, condensed, headline] = await (assets ??= loadAssets().catch(error => {
     assets = undefined;
     throw error;
   }));
-  const { format, theme } = request;
+  const { format } = request;
   const { width, height } = imageFormats[format];
-  const colors = playerArtworkColors[theme];
-  const dark = theme === "dark";
+  const colors = playerArtworkColors;
   const story = format === "story";
   const layout = comparisonLayouts[format];
   const tableBottom = height - layout.footerHeight;
@@ -82,8 +83,8 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
     <clipPath id="half1"><rect x="${halfWidth}" y="${layout.photoTop}" width="${halfWidth}" height="${portraitBottom - layout.photoTop}"/></clipPath>
     </defs>${pictures}</svg>`));
   const texture = uri(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}"><defs>
-    <pattern id="messi-dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="2" fill="${colors.messi}" opacity="${dark ? .09 : .075}"/></pattern>
-    <pattern id="ronaldo-dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="2" fill="${colors.ronaldo}" opacity="${dark ? .09 : .075}"/></pattern>
+    <pattern id="messi-dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="2" fill="${colors.messi}" opacity=".09"/></pattern>
+    <pattern id="ronaldo-dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="2" fill="${colors.ronaldo}" opacity=".09"/></pattern>
     </defs><rect width="540" height="${height}" fill="url(#messi-dots)"/><rect x="540" width="540" height="${height}" fill="url(#ronaldo-dots)"/></svg>`));
   const date = new Date(`${poster.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const renderValue = (row: ComparisonPoster["rows"][number], player: "messi" | "ronaldo") => <span key={player} style={{
@@ -100,11 +101,11 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
       <div style={{ display: "flex", position: "absolute", top: tableBottom, left: 0, width, bottom: 0, background: colors.canvas }} />
       <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width, height: portraitBottom, overflow: "hidden" }}>
         {players.map((player, index) => <div key={player} style={{ display: "flex", position: "relative", width: halfWidth, height: portraitBottom, overflow: "hidden", backgroundImage: `radial-gradient(ellipse at 50% 38%, ${colors[player === "messi" ? "messiTint" : "ronaldoTint"]}, ${colors.canvas} 95%)` }}>
-          <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: halfWidth / 2 - 104, width: 110, background: colors[player], opacity: dark ? .18 : .12 }} />
+          <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: halfWidth / 2 - 104, width: 110, background: colors[player], opacity: .18 }} />
           <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: halfWidth / 2 + 16, width: 5, background: colors[player], opacity: .35 }} />
           <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: halfWidth / 2 + 28, width: 2, background: colors[player], opacity: .2 }} />
           <img src={texture} width={width} height={height} alt="" style={{ position: "absolute", top: 0, left: -index * halfWidth }} />
-          <span style={{ display: "flex", position: "absolute", top: layout.photoTop + photoHeight * .22, left: index ? halfWidth - 154 : 16, color: colors[player], opacity: dark ? .09 : .06, fontFamily: "Condensed", fontSize: story ? 190 : 140, fontWeight: 800 }}>{index ? "07" : "10"}</span>
+          <span style={{ display: "flex", position: "absolute", top: layout.photoTop + photoHeight * .22, left: index ? halfWidth - 154 : 16, color: colors[player], opacity: .09, fontFamily: "Condensed", fontSize: story ? 190 : 140, fontWeight: 800 }}>{index ? "07" : "10"}</span>
         </div>)}
       </div>
       <img src={artwork} width={width} height={height} alt="" style={{ position: "absolute", top: 0, left: 0 }} />
@@ -117,10 +118,10 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
         <img src={uri(index ? portugal : argentina)} width={32} height={24} alt={index ? "Portugal flag" : "Argentina flag"} />
         <span style={{ fontSize: 11, letterSpacing: 1.1, color: colors.muted }}>{index ? "PORTUGAL" : "ARGENTINA"}</span>
       </div>)}
-      <div style={{ display: "flex", position: "absolute", left: 88, top: layout.tableHeaderTop - 18, height: 36, padding: "0 18px", alignItems: "center", borderRadius: 18, background: colors.messi, color: colors.canvas, fontFamily: "Condensed", fontWeight: 800, fontSize: 22, letterSpacing: .5 }}>FOOTBALL</div>
+      <div style={{ display: "flex", position: "absolute", left: 88, top: layout.tableHeaderTop - 18, height: 36, padding: "0 18px", alignItems: "center", borderRadius: 18, background: colors.messi, color: colors.canvas, ...artworkHeadline, fontSize: 22, letterSpacing: .5 }}>FOOTBALL</div>
       <div style={{ display: "flex", position: "absolute", left: 88, right: 88, top: layout.tableHeaderTop + (story ? 48 : 36), flexDirection: "column", gap: story ? 12 : 8 }}>
-        <span style={{ fontFamily: "Condensed", fontWeight: 800, fontSize: story ? 28 : 23, lineHeight: 1.1, letterSpacing: .5 }}>HEAD-TO-HEAD COMPARISON</span>
-        <span style={{ fontFamily: "Condensed", fontWeight: 800, fontSize: headingSize, lineHeight: 1.05, letterSpacing: -1, color: colors.messi }}>{competition.toUpperCase()}</span>
+        <span style={{ ...artworkHeadline, fontSize: story ? 28 : 23, lineHeight: 1.1, letterSpacing: .5 }}>HEAD-TO-HEAD COMPARISON</span>
+        <span style={{ ...artworkHeadline, fontSize: headingSize, lineHeight: 1.05, letterSpacing: -1, color: colors.messi }}>{competition.toUpperCase()}</span>
       </div>
       <div style={{ display: "flex", position: "absolute", left: 88, right: 88, top: layout.tableTop - 30, justifyContent: "space-between", color: colors.muted, fontSize: story ? 15 : 12, letterSpacing: 1 }}>
         <span>{rows.length} STATISTICS</span><span>CORE STATS · {date.toUpperCase()}</span>
@@ -150,6 +151,7 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
       { name: "Inter", data: regular, weight: 400 },
       { name: "Inter", data: bold, weight: 800 },
       { name: "Condensed", data: condensed, weight: 800 },
+      headline,
     ] },
   );
 }

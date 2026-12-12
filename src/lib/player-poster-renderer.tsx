@@ -3,6 +3,7 @@ import { loadPlayerPortrait } from "./player-portrait-assets";
 import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { artworkHeadline, loadArtworkHeadline } from "./artwork-headline";
 import { ImageResponse } from "next/og";
 import { imageFormats } from "./stat-image";
 import { playerArtworkColors, playerPortraits } from "./player-artwork";
@@ -19,19 +20,20 @@ function loadAssets() {
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-400.woff")),
     readFile(join(process.cwd(), "public/fonts/og/inter-latin-800.woff")),
     readFile(join(process.cwd(), "public/fonts/og/roboto-condensed-800.ttf")),
+    loadArtworkHeadline(),
   ]);
 }
 let assets: ReturnType<typeof loadAssets> | undefined;
 const uri = (buffer: Buffer, type = "image/svg+xml") => `data:${type};base64,${buffer.toString("base64")}`;
 
 export async function renderPlayerPoster(request: PlayerPosterRequest, poster: PlayerPoster) {
-  const [messi, ronaldo, argentina, portugal, mark, regular, bold, condensed] = await (assets ??= loadAssets().catch(error => {
+  const [messi, ronaldo, argentina, portugal, mark, regular, bold, condensed, headline] = await (assets ??= loadAssets().catch(error => {
     assets = undefined;
     throw error;
   }));
-  const { player, theme, format } = request;
+  const { player, format } = request;
   const { width, height } = imageFormats[format];
-  const colors = playerArtworkColors[theme];
+  const colors = playerArtworkColors;
   const accent = colors[player];
   const tint = colors[player === "messi" ? "messiTint" : "ronaldoTint"];
   const isMessi = player === "messi";
@@ -62,13 +64,13 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
     </defs>
     <g mask="url(#bottom)"><image x="${photoLeft}" y="${photoTop}" width="${photoWidth}" height="${photoHeight}" href="${uri(isMessi ? messi : ronaldo, "image/png")}" mask="url(#sides)"/></g>
   </svg>`));
-  const pattern = uri(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}"><defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 18l6 6-6 6-6-6z" fill="${accent}" opacity="${theme === "dark" ? ".05" : ".06"}"/></pattern></defs><rect width="1080" height="${height}" fill="url(#p)"/></svg>`));
+  const pattern = uri(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}"><defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 18l6 6-6 6-6-6z" fill="${accent}" opacity=".05"/></pattern></defs><rect width="1080" height="${height}" fill="url(#p)"/></svg>`));
 
   return new ImageResponse(
     <div style={{ display: "flex", width, height, position: "relative", overflow: "hidden", background: colors.canvas, color: colors.ink, fontFamily: "Inter" }}>
       <div style={{ display: "flex", position: "absolute", inset: 0, backgroundImage: `radial-gradient(ellipse at 64% 48%, ${tint}, ${colors.canvas})` }} />
       <img src={pattern} width={width} height={height} alt="" style={{ position: "absolute", inset: 0 }} />
-      <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: 477, width: 170, background: accent, opacity: theme === "dark" ? .18 : .12 }} />
+      <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: 477, width: 170, background: accent, opacity: .18 }} />
       <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: 661, width: 8, background: accent, opacity: .35 }} />
       <div style={{ display: "flex", position: "absolute", top: 0, bottom: 0, left: 682, width: 3, background: accent, opacity: .2 }} />
       <img src={photo} width={width} height={height} alt="" style={{ position: "absolute", inset: 0 }} />
@@ -77,7 +79,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
         {renderStatImageBrand(uri(mark))}
         <span style={{ fontSize: 18, letterSpacing: 3, color: colors.muted }}>PLAYER SPOTLIGHT</span>
       </div>
-      <div style={{ display: "flex", position: "absolute", left: 56, right: 56, top: 133, color: accent, fontSize: 24, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase" }}>
+      <div style={{ display: "flex", position: "absolute", left: 56, right: 56, top: 133, color: accent, ...artworkHeadline, fontSize: 24, letterSpacing: 2, textTransform: "uppercase" }}>
         {poster.competition}
       </div>
       <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 56, top: flagTop, gap: 16 }}>
@@ -85,8 +87,8 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
         <span style={{ fontSize: 17, letterSpacing: 3, color: colors.muted }}>{isMessi ? "ARGENTINA" : "PORTUGAL"}</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 56, top: nameTop }}>
-        <span style={{ fontFamily: "Condensed", fontWeight: 800, fontSize: 44, letterSpacing: 3, lineHeight: 1.2 }}>{isMessi ? "LIONEL" : "CRISTIANO"}</span>
-        <span style={{ fontFamily: "Condensed", fontWeight: 800, fontSize: isMessi ? 113 : 89, color: accent, letterSpacing: -2, lineHeight: 1.05 }}>{isMessi ? "MESSI" : "RONALDO"}</span>
+        <span style={{ ...artworkHeadline, fontSize: 44, letterSpacing: 3, lineHeight: 1.2 }}>{isMessi ? "LIONEL" : "CRISTIANO"}</span>
+        <span style={{ ...artworkHeadline, fontSize: isMessi ? 113 : 89, color: accent, letterSpacing: -2, lineHeight: 1.05 }}>{isMessi ? "MESSI" : "RONALDO"}</span>
         <span style={{ fontSize: 19, color: colors.muted, marginTop: 20, letterSpacing: 2 }}>NO. {isMessi ? "10" : "7"}</span>
       </div>
       <div style={{ display: "flex", position: "absolute", right: 54, top: flagTop - 22, width: 272, flexDirection: "column", alignItems: "flex-end" }}>
@@ -94,7 +96,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
         <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: 5, color: accent, marginTop: 8 }}>GOALS</span>
       </div>
 
-      <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: 430, backgroundImage: `linear-gradient(${theme === "dark" ? "rgba(11,17,23,0)" : "rgba(255,255,255,0)"}, ${colors.canvas} 27%)` }} />
+      <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: 430, backgroundImage: `linear-gradient(rgba(10,13,18,0), ${colors.canvas} 27%)` }} />
       <div style={{ display: "flex", position: "absolute", top: statsTop, left: 56, right: 56, paddingTop: 28, borderTop: `2px solid ${accent}` }}>
         {poster.metrics.map((metric, index) => <div key={metric.label} style={{ display: "flex", flexDirection: "column", width: "25%", alignItems: "center", borderLeft: index ? `1px solid ${colors.border}` : "0px solid transparent", gap: 16 }}>
           <span style={{ fontSize: 21, color: colors.muted }}>{metric.label.toUpperCase()}</span>
@@ -112,6 +114,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
       { name: "Inter", data: regular, weight: 400 },
       { name: "Inter", data: bold, weight: 800 },
       { name: "Condensed", data: condensed, weight: 800 },
+      headline,
     ] },
   );
 }

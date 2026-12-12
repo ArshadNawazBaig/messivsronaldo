@@ -50,8 +50,9 @@ test("award editions change between cumulative and annual values on mobile and d
   await page.getByRole("option", { name: "Annual totals", exact: true }).click();
   await expect(chart.locator('[aria-live="polite"]')).toContainText("1");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     const result = await new AxeBuilder({ page }).include("[data-interactive-chart]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(result.violations).toEqual([]);
   }

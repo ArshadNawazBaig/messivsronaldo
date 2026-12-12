@@ -1,7 +1,7 @@
 .log { margin-block: var(--section-space); max-width: 100%; overflow-x: auto; border-block: 1px solid var(--border); }
 .log:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .table { width: 100%; min-width: 840px; border-collapse: collapse; font-size: 13px; line-height: 1.65; font-variant-numeric: tabular-nums; }
-.table caption { padding: 20px 0; text-align: start; font-size: 14px; font-weight: 600; color: var(--text); }
+.table caption { padding: 20px 0; text-align: start; font-size: 14px; color: var(--text); }
 .table th, .table td { padding: 18px 16px; text-align: start; vertical-align: top; border-top: 1px solid var(--border); }
 .table thead th { font-size: 11px; font-weight: 600; color: var(--muted); }
 .table th:first-child, .table td:first-child { padding-inline-start: 0; white-space: nowrap; }

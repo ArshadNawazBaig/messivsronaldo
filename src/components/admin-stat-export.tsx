@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Download } from "lucide-react";
 import { useFootballData } from "./data-provider";
-import type { ImagePlayers, ImageTheme, StatImage } from "@/lib/stat-image";
+import type { ImagePlayers, StatImage } from "@/lib/stat-image";
 import styles from "./admin-stat-export.module.css";
 import { adminHintCookie } from "@/lib/admin/session-cookie";
 
@@ -12,7 +12,6 @@ type Selection = {
   stats: StatImage[];
   player: ImagePlayers;
   path: string;
-  theme: ImageTheme;
 };
 const Context = createContext<
   ((stats: StatImage[], player: ImagePlayers) => void) | null
@@ -64,11 +63,6 @@ export function AdminExportProvider({
                 stats,
                 player,
                 path: pathname,
-                // Snapshot the active site theme when the admin opens the preview.
-                theme:
-                  document.documentElement.dataset.theme === "dark"
-                    ? "dark"
-                    : "light",
               })
           : null
       }
@@ -78,7 +72,6 @@ export function AdminExportProvider({
         <ImageDialog
           stats={selection.stats}
           initialPlayer={selection.player}
-          initialTheme={selection.theme}
           onClose={() => setSelection(null)}
         />
       )}

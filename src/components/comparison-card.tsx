@@ -103,7 +103,7 @@ function PlayerNames() {
   return (
     <div className={styles.nameRow}>
       {sides.map((player) => (
-        <Link key={player} href={`/players/${player}`}>
+        <Link key={player} href={`/players/${player}`} data-heading>
           {players[player].name}
         </Link>
       ))}

@@ -79,7 +79,7 @@ test("unavailable results and blocked cookies fail clearly without a false succe
   await expect(page.locator("[data-fan-vote]").getByRole("alert")).toContainText("Allow this site’s voting cookie");
 });
 
-test("all languages, mobile layouts, themes, navigation and accessibility work", async ({ page }, testInfo) => {
+test("mobile layouts, system color schemes, navigation and accessibility work", async ({ page }, testInfo) => {
   test.setTimeout(120000);
   await page.goto("/vote");
   await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
@@ -88,8 +88,9 @@ test("all languages, mobile layouts, themes, navigation and accessibility work",
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
   await page.goto("/vote");
   await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
-  for (const theme of ["light", "dark"]) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
       expect((await new AxeBuilder({ page }).include("[data-fan-vote]").analyze()).violations).toEqual([]);
     }
   await page.locator('[data-fan-vote]').screenshot({ path: `.artifacts/voting/${testInfo.project.name}-en.png` });

@@ -32,9 +32,6 @@
 .card p {
   margin: 0;
 }
-.heading h2 {
-  font-family: var(--font-inter), sans-serif;
-}
 .description:hover,
 .date a:hover,
 .nameRow a:hover {
@@ -62,11 +59,10 @@
 .heading {
   gap: 9px;
 }
-.heading h2 {
-  font-weight: 740;
-  font-size: 23px;
-  line-height: 1.16;
-  letter-spacing: -0.04em;
+.heading h2,
+.raceTitle b {
+  font-size: var(--section-heading-size);
+  line-height: 1.15;
 }
 .description {
   position: relative;
@@ -124,9 +120,7 @@
 }
 .nameRow > a {
   gap: 9px;
-  font-weight: 680;
-  letter-spacing: -0.016em;
-  font-size: 15px;
+  font-size: 18px;
 }
 .nameRow > a:before {
   content: "";
@@ -321,8 +315,6 @@
   border-color: #526032;
 }
 .raceTitle {
-  font-size: 18.5px;
-  letter-spacing: -0.04em;
   gap: 13px;
   color: var(--text);
   flex: none;
@@ -384,9 +376,6 @@
   .duel {
     gap: 19px;
   }
-  .raceTitle {
-    font-size: 17px;
-  }
   .figures > div {
     height: 96px;
   }
@@ -403,9 +392,6 @@
   .card {
     padding: 18px 17px 15px;
     border-radius: 14px;
-  }
-  .heading h2 {
-    font-size: 20px;
   }
   .date {
     font-size: 12px;
@@ -428,7 +414,7 @@
     margin: 17px 0 9px;
   }
   .nameRow > a {
-    font-size: 14px;
+    font-size: 17px;
   }
   .nameRow > a:before {
     width: 18px;
@@ -506,7 +492,6 @@
     border-radius: 14px;
   }
   .raceTitle {
-    font-size: 17px;
     gap: 9px;
   }
   .target {
@@ -537,9 +522,6 @@
   .heading {
     gap: 6px;
   }
-  .heading h2 {
-    font-size: 18.5px;
-  }
   .cardHead {
     gap: 7px;
   }
@@ -559,9 +541,8 @@
     margin: 16px 0 8px;
   }
   .nameRow > a {
-    font-size: 12.5px;
+    font-size: 15px;
     gap: 6px;
-    font-weight: 640;
   }
   .nameRow > a:before {
     width: 15.5px;
@@ -665,7 +646,6 @@
     width: 17px;
   }
   .raceTitle {
-    font-size: 16px;
     gap: 8px;
   }
   .raceTitle b > span {
@@ -706,14 +686,11 @@
     font-size: 11px;
     padding-inline: 8px;
   }
-  .heading h2 {
-    font-size: 17px;
-  }
   .date {
     font-size: 10.75px;
   }
   .nameRow > a {
-    font-size: 12px;
+    font-size: 15px;
     gap: 4px;
   }
   .figures span {

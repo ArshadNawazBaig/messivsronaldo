@@ -12,7 +12,7 @@ async function signIn(page: Page) {
   return (await page.request.get("/api/admin/state")).json();
 }
 
-test("custom calendar supports bounds, keyboard, month/year selection and both themes", async ({page}, info) => {
+test("custom calendar supports bounds, keyboard, month/year selection and both system color schemes", async ({page}, info) => {
   const state = await signIn(page);
   await page.goto("/admin/updates");
   await page.getByText("Check a specific match date", {exact:true}).click();
@@ -47,8 +47,9 @@ test("custom calendar supports bounds, keyboard, month/year selection and both t
   await expect(calendar).toBeHidden();
   await expect(trigger).toBeFocused();
 
-  for (const theme of ["dark","light"]) {
-    await page.evaluate(theme => {document.documentElement.dataset.theme=theme;}, theme);
+  for (const colorScheme of ["dark","light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     await trigger.click();
     await expect(calendar).toBeVisible();
     const audit = await new AxeBuilder({page}).analyze();
@@ -67,7 +68,7 @@ test("custom calendar supports bounds, keyboard, month/year selection and both t
     await expect(month).toContainText("March");
     expect((await month.boundingBox())!.width).toBeGreaterThan(90);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    await page.screenshot({path:`.artifacts/date-picker-${info.project.name}-${theme}.png`});
+    await page.screenshot({path:`.artifacts/date-picker-${info.project.name}-${colorScheme}.png`});
     await page.mouse.click(4,4);
     await expect(calendar).toBeHidden();
   }

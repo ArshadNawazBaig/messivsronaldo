@@ -12,9 +12,9 @@ export function SummaryTable({ title, rows, variant }: { title: string; rows: Su
     <caption className={isPanel ? "sr-only" : undefined} dir="auto">{title}</caption>
     <colgroup><col className={styles.playerColumn}/><col className={styles.labelColumn}/><col className={styles.playerColumn}/></colgroup>
     <thead><tr>
-      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Lionel</span><strong>Messi</strong></span> : "Messi"}</th>
+      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Lionel</span><strong data-heading>Messi</strong></span> : "Messi"}</th>
       <th scope="col"><span className={isPanel ? styles.columnLabel : "sr-only"}>Statistic</span></th>
-      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Cristiano</span><strong>Ronaldo</strong></span> : "Ronaldo"}</th>
+      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Cristiano</span><strong data-heading>Ronaldo</strong></span> : "Ronaldo"}</th>
     </tr></thead>
     <tbody>{rows.map((row, index) => {
       const { messi, ronaldo } = row.values;

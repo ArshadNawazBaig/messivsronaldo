@@ -71,7 +71,7 @@ export function InteractiveChart({ title = "Explore the numbers", records, metri
     </header>
     <div className={styles.body}>
       <div className={styles.visual}>
-        <div className={styles.plotHeading}><span>{metric.label}{metric.unit && ` (${metric.unit})`}</span><div className={styles.legend}>{players.map(player => <span key={player} data-player={player}><i/>{player === "messi" ? "Messi" : "Ronaldo"}</span>)}</div></div>
+        <div className={styles.plotHeading}><span data-heading>{metric.label}{metric.unit && ` (${metric.unit})`}</span><div className={styles.legend}>{players.map(player => <span key={player} data-player={player}><i/>{player === "messi" ? "Messi" : "Ronaldo"}</span>)}</div></div>
         {hasSeries && <>
           <div className={styles.plotGrid} dir="ltr">
             <div className={styles.axis} aria-hidden="true">{[4,3,2,1,0].map(tick => <span key={tick} style={{ top: `${(4 - tick) * 25}%` }}>{(maximum * tick / 4).toLocaleString("en-US", { maximumFractionDigits: maximum < 10 ? 2 : 1 })}</span>)}</div>

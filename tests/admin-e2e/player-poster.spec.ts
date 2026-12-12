@@ -26,7 +26,7 @@ test("player posters enforce admin access and reject arbitrary stats or competit
   await login(page);
   expect((await post(payload, "https://attacker.example")).status()).toBe(403);
   expect((await page.request.get(url, { headers: { "sec-fetch-site": "cross-site" } })).status()).toBe(403);
-  for (const change of [{ scope: "unknown" }, { player: "both" }, { goals: 10000 }, { imageUrl: "https://example.com/portrait.png" }]) {
+  for (const change of [{ theme: "light" }, { scope: "unknown" }, { player: "both" }, { goals: 10000 }, { imageUrl: "https://example.com/portrait.png" }]) {
     expect((await post({ ...payload, ...change })).status()).toBe(422);
   }
   const rendered = await page.request.get(`${url}&inline=1`);
@@ -36,22 +36,20 @@ test("player posters enforce admin access and reject arbitrary stats or competit
   expect(dimensions(await rendered.body())).toEqual([1080, 1350]);
 });
 
-test("player posters render both players and themes at every supported PNG size", async ({ page }, info) => {
+test("player posters render both players at every supported PNG size", async ({ page }, info) => {
   test.setTimeout(90000);
   await login(page);
   await mkdir(".artifacts/player-posters", { recursive: true });
   for (const player of ["messi", "ronaldo"]) {
-    for (const theme of ["dark", "light"]) {
-      for (const [format, height] of [["square", 1080], ["portrait", 1350], ["story", 1920]] as const) {
-        const response = await page.request.post("/api/admin/stat-image", {
-          headers: { origin }, data: { ...payload, player, theme, format },
-        });
-        expect(response.status()).toBe(200);
-        const png = await response.body();
-        expect(dimensions(png)).toEqual([1080, height]);
-        expect(response.headers()["content-disposition"]).toContain(`${player}-champions-league-poster-2026-09-21-${theme}-${format}.png`);
-        if (info.project.name === "desktop") await writeFile(`.artifacts/player-posters/${player}-${theme}-${format}.png`, png);
-      }
+    for (const [format, height] of [["square", 1080], ["portrait", 1350], ["story", 1920]] as const) {
+      const response = await page.request.post("/api/admin/stat-image", {
+        headers: { origin }, data: { ...payload, player, format },
+      });
+      expect(response.status()).toBe(200);
+      const png = await response.body();
+      expect(dimensions(png)).toEqual([1080, height]);
+      expect(response.headers()["content-disposition"]).toContain(`${player}-champions-league-poster-2026-09-21-dark-${format}.png`);
+      if (info.project.name === "desktop") await writeFile(`.artifacts/player-posters/${player}-dark-${format}.png`, png);
     }
   }
 });

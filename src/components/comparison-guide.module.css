@@ -1,5 +1,5 @@
 .table { width: 100%; max-width: 760px; border-collapse: collapse; margin-block: 24px 16px; font-size: 15px; }
-.table caption { text-align: start; font-weight: 600; color: var(--text); padding-block-end: 12px; }
+.table caption { text-align: start; color: var(--text); padding-block-end: 12px; }
 .table th, .table td { padding: 14px 12px; border-bottom: 1px solid var(--border); }
 .table th { text-align: start; font-weight: 500; }
 .table thead th { color: var(--muted); font-size: 13px; }
@@ -12,14 +12,14 @@
 .columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 48px; margin-top: 24px; }
 .columns > div { min-width: 0; }
 .columns .table { margin-top: 0; font-size: 13px; }
-.columns .table caption { font-size: 13px; line-height: 1.6; }
+.columns .table caption { font-size: 17px; line-height: 1.3; }
 .columns .table th:first-child { width: 60%; }
 .columns .coverage { font-size: 11px; }
 .questions { border-top: 1px solid var(--border); }
 .questions details { border-bottom: 1px solid var(--border); }
 .questions summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; list-style: none; cursor: pointer; }
 .questions summary::-webkit-details-marker { display: none; }
-.questions summary h3 { margin: 0; font-family: var(--font-inter),sans-serif; font-size: 15px; line-height: 1.6; font-weight: 550; }
+.questions summary h3 { margin: 0; font-size: 15px; line-height: 1.6; }
 .questions summary svg { flex-shrink: 0; color: var(--muted); }
 .questions details[open] summary svg { transform: rotate(180deg); }
 .questions details p { margin: 0 0 20px; font-size: 13px; }

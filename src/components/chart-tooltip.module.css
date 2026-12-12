@@ -3,7 +3,7 @@
 .tooltip[data-side='above']::after { bottom:-4px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
 .tooltip[data-side='below']::after { top:-4px; border-left:1px solid var(--border); border-top:1px solid var(--border); }
 .heading { display:grid; gap:1px; margin-bottom:6px; }
-.heading strong { font-size:12px; font-weight:650; overflow-wrap:anywhere; }
+.heading strong { font-size:15px; overflow-wrap:anywhere; }
 .heading > span { font-size:10px; color:var(--muted); }
 .values { display:grid; gap:4px; margin:0; }
 .values > div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }

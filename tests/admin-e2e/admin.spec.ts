@@ -24,7 +24,7 @@ test("admin pages are private and every endpoint requires authorization",async({
   expect((await request.post("/api/admin/login",{headers:{origin},data:{email:"wrong@example.com",password:"integration-test-password-only"}})).status()).toBe(401);
   expect((await request.post("/api/admin/login",{headers:{origin},data:{password:"integration-test-password-only"}})).status()).toBe(422);
 });
-test("login, dashboard navigation, theme and logout work on desktop and mobile",async({page,context})=>{
+test("login, dashboard navigation, dark mode and logout work on desktop and mobile",async({page,context})=>{
   test.setTimeout(60000);
   // Audit final theme colors without waiting for animations in collapsed menus.
   await page.emulateMedia({reducedMotion:"reduce"});
@@ -46,9 +46,10 @@ test("login, dashboard navigation, theme and logout work on desktop and mobile",
     const audit=await new AxeBuilder({page}).analyze();expect(audit.violations.map(v=>v.id),name).toEqual([]);
   }
   await expect(page.getByLabel("API-Football key")).toHaveValue("");
-  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
-  await page.getByRole("button",{name:"Toggle light or dark theme"}).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
+  await page.emulateMedia({colorScheme:"light"});
+  await expect(page.locator("body")).toHaveCSS("color-scheme","dark");
+  await expect(page.getByRole("button",{name:"Toggle light or dark theme"})).toHaveCount(0);
+  await expect(page.locator("h1").first()).toHaveCSS("font-style","italic");
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
   await expect(page.locator("a[download], a[href=\"/api/admin/backup\"]")).toHaveCount(0);
   expect((await page.request.get("/api/admin/backup")).status()).toBe(404);

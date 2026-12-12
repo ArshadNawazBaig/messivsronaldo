@@ -30,7 +30,7 @@ export function GoalRace() {
           <span className={styles.target}>
             <Target size={25} aria-hidden="true" />
           </span>
-          <b>
+          <b data-heading>
             Race to 1,000 <span>goals</span>
           </b>
         </span>

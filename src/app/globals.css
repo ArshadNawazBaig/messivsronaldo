@@ -23,29 +23,6 @@
   --shadow: 0 12px 30px #0003;
   color-scheme: dark;
 }
-:root[data-theme="light"] {
-  --bg: #f5f7fa;
-  --panel: #fff;
-  --panel-raised: #eef2f6;
-  --border: #d6dde5;
-  --border-subtle: #e0e6ec;
-  --text: #141924;
-  --muted: #4f6073;
-  --subtle: #56677a;
-  --accent: #436000;
-  --messi: #007472;
-  --ronaldo: #b01857;
-  --rivalry-chrome: #fff;
-  --rivalry-link: #455468;
-  --rivalry-track: #e3e8ef;
-  --rivalry-secondary: #36455a;
-  --rivalry-control: #ecf0f4;
-  --rivalry-selected: #fff;
-  --shadow: 0 12px 30px #18243912;
-  --scrollbar-thumb: #8492a5;
-  --scrollbar-hover: #58697c;
-  color-scheme: light;
-}
 /* One scrollbar treatment for the page, menus, tables and form fields. */
 * {
   scrollbar-width: thin;
@@ -112,10 +89,6 @@
     background: Canvas;
   }
 }
-:root[data-theme='light'] .primary-button,
-:root[data-theme='light'] .scope-tabs button.selected {
-  color: #fff;
-}
 * {
   box-sizing: border-box;
 }
@@ -173,18 +146,21 @@ textarea:focus-visible {
 ::selection {
   background: #d2ec8c45;
 }
-h1,
-h2,
-h3,
-h4,
-p {
+h1, h2, h3, h4, h5, h6, p {
   margin: 0;
 }
-h1,
-h2,
-h3 {
-  font-family: var(--font-display), Arial, sans-serif;
+
+/* Keep the face consistent while components set the size for their available space. */
+:is(h1, h2, h3, h4, h5, h6, caption, [role="heading"]),
+:root [data-heading] {
+  font-family: var(--font-headline), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
+
 button {
   background: none;
   border: 0;
@@ -492,8 +468,6 @@ kbd {
 }
 .page-intro h1 {
   font-size: clamp(34px, 3.5vw, 53px);
-  letter-spacing: -2px;
-  font-weight: 760;
   line-height: 1.2;
   margin: 13px 0 10px;
 }
@@ -694,8 +668,6 @@ kbd {
 .panel-heading h2,
 .section-title-row h2 {
   font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.75px;
   margin-top: 5px;
 }
 .panel-actions {
@@ -1012,8 +984,6 @@ kbd {
 }
 .legacy-card > h2 {
   font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -0.8px;
   line-height: 1.4;
   margin: 15px 0 10px;
   position: relative;
@@ -1164,8 +1134,6 @@ kbd {
 }
 .explore-card h3 {
   font-size: 15px;
-  letter-spacing: -0.3px;
-  font-weight: 650;
   margin: 6px 0 8px;
 }
 .explore-card p {
@@ -1333,8 +1301,6 @@ kbd {
 }
 .editorial-card-text h3 {
   font-size: 16px;
-  letter-spacing: -0.4px;
-  font-weight: 630;
   line-height: 1.55;
   margin: 8px 0;
 }
@@ -1368,9 +1334,7 @@ kbd {
 }
 .trust-banner h2 {
   font-size: 17px;
-  font-weight: 600;
   margin: 6px 0;
-  letter-spacing: -0.4px;
 }
 .trust-banner p {
   font-size: 10px;
@@ -1531,8 +1495,6 @@ dialog::backdrop {
 .prose h2 {
   font-size: 21px;
   line-height: 1.4;
-  font-weight: 650;
-  letter-spacing: -0.5px;
   margin: 26px 0 12px;
 }
 .prose h2:first-child {
@@ -1609,7 +1571,6 @@ dialog::backdrop {
 }
 .honour-player h2 {
   font-size: 20px;
-  font-weight: 550;
   margin-top: 8px;
 }
 .award-years {
@@ -1637,8 +1598,6 @@ dialog::backdrop {
 }
 .methodology-status h2 {
   font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
 }
 .methodology-status p {
   font-size: 10px;
@@ -1681,7 +1640,6 @@ dialog::backdrop {
 .source-register-card h3 {
   font-size: 17px;
   line-height: 1.5;
-  letter-spacing: -0.3px;
   margin: 13px 0 10px;
 }
 .source-register-card p {
@@ -2350,7 +2308,6 @@ dialog::backdrop {
   }
   .page-intro h1 {
     font-size: 36px;
-    letter-spacing: -1.7px;
     margin-top: 11px;
   }
   .page-intro p {
@@ -2532,7 +2489,6 @@ dialog::backdrop {
   }
   .award-chart h2 {
     font-size: 16px;
-    letter-spacing: -0.6px;
   }
   .chart-toggle {
     gap: 0;
@@ -2604,7 +2560,6 @@ dialog::backdrop {
   }
   .section-title-row h2 {
     font-size: 20px;
-    letter-spacing: -0.6px;
     line-height: 1.4;
     max-width: 245px;
   }
@@ -3576,18 +3531,6 @@ dialog::backdrop {
   background: var(--panel);
   color: var(--subtle);
 }
-:root[data-theme='light'] .select-trigger {
-  box-shadow: 0 1px 3px #172a1210;
-}
-:root[data-theme='light'] .select-trigger:focus-visible,
-:root[data-theme='light'] .select-trigger[data-state='open'] {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
-}
-:root[data-theme='light'] .select-content {
-  box-shadow:
-    0 18px 48px #18232e1a,
-    0 3px 10px #18232e0d;
-}
 .comparison-toolbar .extra-scope {
   flex: 0 1 228px;
   min-width: 0;
@@ -3774,7 +3717,6 @@ dialog::backdrop {
 }
 .comparison-guide h3 {
   font-size: 16px;
-  font-weight: 650;
   margin: 24px 0 8px;
   line-height: 1.5;
 }

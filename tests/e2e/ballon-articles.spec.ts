@@ -37,7 +37,7 @@ test.describe("crawlable award articles", () => {
   });
 });
 
-test("article navigation hydrates, table links work and pages fit in both themes", async ({ page }) => {
+test("article navigation hydrates, table links work and pages fit under both system color schemes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if(message.type() === "error") errors.push(message.text()); });
@@ -51,8 +51,9 @@ test("article navigation hydrates, table links work and pages fit in both themes
   await relatedArticle.click();
   await expect(page.locator("h1")).toHaveText(ballonArticles[0].title);
   await page.goto(`/insights/${ballonArticles[2].slug}`);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
   expect(errors).toEqual([]);

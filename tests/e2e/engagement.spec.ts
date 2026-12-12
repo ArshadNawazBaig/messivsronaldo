@@ -94,7 +94,7 @@ test("milestone inputs calculate whole appearances, validate targets and persist
 
 });
 
-test("new tools fit small screens, are accessible in both themes and hydrate without errors", async ({ page }) => {
+test("new tools fit small screens, are accessible under both system color schemes and hydrate without errors", async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -102,8 +102,9 @@ test("new tools fit small screens, are accessible in both themes and hydrate wit
   for (const slug of ["football-quiz", "career-timeline", "milestone-planner"]) {
     await page.goto(`/${slug}`);
     await expect(page.getByTestId(slug)).toBeVisible();
-    for (const theme of ["light", "dark"]) {
-      await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       expect((await new AxeBuilder({ page }).include(`[data-testid="${slug}"]`).analyze()).violations).toEqual([]);
     }

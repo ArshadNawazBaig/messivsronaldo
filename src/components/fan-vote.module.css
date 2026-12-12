@@ -7,7 +7,7 @@
 .identity { display: flex; align-items: center; gap: 20px; min-height: 100px; }
 .identity img { width: 88px; height: 100px; object-fit: contain; object-position: top; border-radius: 0; background: transparent; }
 .identity > div { min-width: 0; }
-.identity h2 { margin: 8px 0 0; font-size: clamp(28px,3vw,38px); font-family: var(--font-headline),sans-serif; font-style: italic; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
+.identity h2 { margin: 8px 0 0; font-size: clamp(28px,3vw,38px); line-height: 1.15; overflow-wrap: anywhere; }
 .count { display: block; margin-top: 28px; color: var(--vote-color); font-size: clamp(44px,6vw,76px); font-family: var(--font-score),sans-serif; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
 .totalLabel,.breakdown { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .totalLabel { display: block; margin-top: 8px; }
@@ -21,7 +21,7 @@
 .error button { min-height: 44px; padding: 10px 16px; }
 .results { border-block: 1px solid var(--border); padding-block: 24px; }
 .resultHeading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
-.resultHeading h2,.notes h2 { margin: 0; font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; }
+.resultHeading h2,.notes h2 { margin: 0; font-size: var(--section-heading-size,24px); line-height: 1.3; }
 .resultHeading > span,.results > p,.notes p { color: var(--muted); font-size: 13px; line-height: 1.8; }
 .shares { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 24px; font-size: 14px; }
 .shares strong { margin-inline-start: 8px; font-variant-numeric: tabular-nums; }

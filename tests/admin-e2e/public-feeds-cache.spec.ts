@@ -23,20 +23,20 @@ test("public feeds and social previews reuse completed responses", async ({ requ
     expect(cached.headers()["cache-control"], path).not.toContain("no-store");
     expect(await cached.body()).toEqual(await first.body());
   }
-  for (const theme of ["light", "dark"]) {
-    const legacy = await request.get(`/opengraph-image?theme=${theme}&v=previous-artwork`, { maxRedirects: 0 });
+  for (const path of ["/opengraph-image/light", "/opengraph-image?theme=light&v=previous-artwork", "/opengraph-image?theme=dark&v=previous-artwork"]) {
+    const legacy = await request.get(path, { maxRedirects: 0 });
     expect(legacy.status()).toBe(307);
-    expect(legacy.headers().location).toBe(`/opengraph-image/${theme}`);
-    await warm(request, legacy.headers().location);
-    const first = await request.get(legacy.headers().location);
-    expect(first.status()).toBe(200);
-    const bytes = await first.body();
-    expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
-    const cached = await request.get(legacy.headers().location);
-    expect(cached.headers()["x-nextjs-cache"]).toBe("HIT");
-    expect(await cached.body()).toEqual(bytes);
+    expect(legacy.headers().location).toBe("/opengraph-image/dark");
   }
+  await warm(request, "/opengraph-image/dark");
+  const first = await request.get("/opengraph-image/dark");
+  expect(first.status()).toBe(200);
+  const bytes = await first.body();
+  expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
+  const cached = await request.get("/opengraph-image/dark");
+  expect(cached.headers()["x-nextjs-cache"]).toBe("HIT");
+  expect(await cached.body()).toEqual(bytes);
   expect((await request.get("/api/comparison/invalid-scope")).status()).toBe(404);
   expect((await request.get("/opengraph-image/invalid-theme")).status()).toBe(404);
 });

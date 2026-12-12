@@ -14,7 +14,7 @@ export const playerPosterSchema = z.object({
   player: z.enum(["messi", "ronaldo"]),
   scope: z.enum(posterScopeIds),
   format: z.enum(["square", "portrait", "story"]),
-  theme: z.enum(["dark", "light"]).default("dark"),
+  theme: z.literal("dark").default("dark"),
 }).strict();
 export type PlayerPosterRequest = z.infer<typeof playerPosterSchema>;
 

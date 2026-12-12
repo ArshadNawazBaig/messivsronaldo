@@ -1,4 +1,4 @@
-import { primaryCard, showStats, toggleTheme } from "./comparison-helpers";
+import { primaryCard, showStats } from "./comparison-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -14,7 +14,7 @@ test("server markup hydrates without browser errors", async ({ page }) => {
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   for (const route of ["/", "/honours", "/seasons", "/players/messi"]) {
     await page.goto(route, { waitUntil: "networkidle" });
-    await toggleTheme(page);
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
   }
   expect(errors).toEqual([]);
 });
@@ -48,17 +48,17 @@ test("comparison changes, plain statistic labels, and share state survive reload
   await expect(goals.first()).toHaveText("0.79");
   await expect(page).toHaveURL(/mode=per-game/);
 });
-test("search navigates to editorial content and theme persists", async ({ page }) => {
+test("search navigates to editorial content and stays dark across reloads", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search the site" }).click();
   await page.getByRole("textbox", { name: "Search pages" }).fill("assist");
   await page.getByRole("dialog").getByRole("link", { name: "Understanding assists" }).click();
   await expect(page).toHaveURL(/\/assists$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Messi vs Ronaldo Career Assists & Goal Contributions");
-  await toggleTheme(page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
 });
 test("support form retains a failed report and confirms only after a successful response", async ({ page }) => {
   await page.route("**/api/support", route => {
@@ -131,13 +131,13 @@ test("season selections use weighted rates and keep competition state", async ({
   await page.reload();
   await expect(page.locator("[data-focus-score]").last()).toHaveText("1.55");
 });
-test("core pages pass automated accessibility checks in dark and light themes", async ({ page }) => {
+test("the homepage passes automated accessibility checks under both system color schemes", async ({ page }) => {
   await page.goto("/");
-  let results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(results.violations).toEqual([]);
-  await toggleTheme(page);
-  results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(results.violations).toEqual([]);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(results.violations).toEqual([]);
+  }
 });
 test("website navigation opens from the top and supports keyboard navigation", async ({ page }) => {
   await page.goto("/");
@@ -147,6 +147,7 @@ test("website navigation opens from the top and supports keyboard navigation", a
   await expect(navigation).not.toBeVisible();
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(navigation).toBeVisible();
+  await expect(page.getByRole("button", { name: /toggle light or dark theme/i })).toHaveCount(0);
   expect(await page.locator("#main-navigation").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   const years = navigation.getByRole("button", { name: "Years & seasons", exact: true });
   await years.focus();
@@ -316,8 +317,9 @@ test("custom dropdown supports keyboard selection, dismissal, long lists and acc
   await expect(page).toHaveURL(/seasons\/2002/);
   const year = page.getByRole("combobox", { name: "Calendar year", exact: true });
   await expect(year).toHaveText("2002");
-  for (const theme of ["dark", "light"]) {
-    if (await page.locator("html").getAttribute("data-theme") !== theme) await toggleTheme(page);
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     await year.click();
     await expect(page.getByRole("option", { name: "2002", exact: true })).toHaveAttribute("aria-selected", "true");
     const box = await page.getByRole("listbox").boundingBox();

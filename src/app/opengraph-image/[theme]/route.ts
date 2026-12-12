@@ -7,11 +7,12 @@ export function generateStaticParams() { return []; }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ theme: string }> }) {
   const { theme } = await params;
-  if (theme !== "light" && theme !== "dark") return new Response(null, { status: 404 });
+  if (theme === "light") return new Response(null, { status: 307, headers: { Location: "/opengraph-image/dark" } });
+  if (theme !== "dark") return new Response(null, { status: 404 });
   const { scopes, snapshotDate } = await getPublishedData();
   // Await rendering before returning so transient failures cannot become an ISR
-  // response. The statistics tag invalidates both themes after publication.
-  const image = await renderSocialImage(theme, { goals: scopes.career.goals, asOf: snapshotDate });
+  // response. The statistics tag invalidates the image after publication.
+  const image = await renderSocialImage({ goals: scopes.career.goals, asOf: snapshotDate });
   return new Response(await image.arrayBuffer(), { headers: {
     "Content-Type": "image/png", "X-Content-Type-Options": "nosniff",
     "Cache-Control": "public, max-age=0, s-maxage=86400, must-revalidate",

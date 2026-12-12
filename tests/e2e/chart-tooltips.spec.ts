@@ -118,13 +118,14 @@ test("timeline and horizontal charts expose the selected data in tooltips", asyn
   await expectTooltipInViewport(page);
 });
 
-test("tooltips remain legible in both themes and inside narrow viewports", async ({ page }) => {
+test("tooltips remain legible under both system color schemes and inside narrow viewports", async ({ page }) => {
   await page.goto("/golden-boots");
   const plot = page.locator("[data-interactive-chart]").getByRole("img");
   await plot.scrollIntoViewIfNeeded();
   await plot.focus();
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     for (const key of ["Home", "End"]) {
       await plot.press(key);
       await expectTooltipInViewport(page);

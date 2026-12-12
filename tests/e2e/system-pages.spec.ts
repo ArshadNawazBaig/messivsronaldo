@@ -28,7 +28,7 @@ test("every sitemap URL has a unique canonical and uses the illustrated site lay
   }
 });
 
-test("policy pages, directory and footer work in both themes and fit the viewport", async ({ page }) => {
+test("policy pages, directory and footer work under both system color schemes and fit the viewport", async ({ page }) => {
   test.setTimeout(120_000);
   for (const path of ["/terms", "/privacy", "/cookies", "/disclaimer", "/accessibility", "/sitemap"]) {
     await page.goto(path);
@@ -37,10 +37,11 @@ test("policy pages, directory and footer work in both themes and fit the viewpor
     const footer = page.getByRole("navigation", { name: "Footer navigation" });
     await expect(footer.getByRole("link", { name: "Terms of use" })).toHaveAttribute("href", "/terms");
     await expect(footer.getByRole("link", { name: "Site map" })).toHaveAttribute("href", "/sitemap");
-    for (const theme of ["light", "dark"]) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-      expect(results.violations, `${path}, ${theme}`).toEqual([]);
+      expect(results.violations, `${path}, ${colorScheme}`).toEqual([]);
     }
   }
   await page.goto("/terms");
@@ -64,8 +65,9 @@ test("unknown routes return a branded 404 and let visitors recover", async ({ pa
   expect((await page.reload())?.status()).toBe(404);
   await page.waitForLoadState("networkidle");
   expect(errors, "reloading a missing page").toEqual([]);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   }
   await page.getByRole("link", { name: "Back to the overview" }).click();

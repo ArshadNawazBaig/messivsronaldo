@@ -18,7 +18,7 @@ function dimensions(png: Buffer) {
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 }
 
-test("comparison posters require admin access, reject supplied figures and render all sizes and themes", async ({ page }, info) => {
+test("comparison posters require admin access, reject supplied figures and render all sizes in dark mode", async ({ page }, info) => {
   test.setTimeout(90000);
   const post = (data: unknown, requestOrigin = origin) => page.request.post("/api/admin/stat-image", { headers: { origin: requestOrigin }, data });
   const url = `/api/admin/stat-image?data=${encodeURIComponent(JSON.stringify(payload))}`;
@@ -34,18 +34,16 @@ test("comparison posters require admin access, reject supplied figures and rende
     { metrics: ["goals", "goals", "assists", "appearances"] },
     { metrics: ["goals", "assists", "appearances", "minutes"] },
     { scope: "world-cup", metrics: ["goals", "assists", "appearances", "ballon-dor"] },
-    { metrics: ["goals"] }, { showBars: "yes" },
+    { metrics: ["goals"] }, { showBars: "yes" }, { theme: "light" },
   ]) expect((await post({ ...payload, ...change })).status()).toBe(422);
   await mkdir(".artifacts/comparison-poster", { recursive: true });
-  for (const theme of ["dark", "light"]) {
-    for (const [format, height] of [["square", 1080], ["portrait", 1350], ["story", 1920]] as const) {
-      const response = await post({ ...payload, theme, format });
-      expect(response.status()).toBe(200);
-      expect(response.headers()["cache-control"]).toContain("no-store");
-      const png = await response.body();
-      expect(dimensions(png)).toEqual([1080, height]);
-      if (info.project.name === "desktop") await writeFile(`.artifacts/comparison-poster/${theme}-${format}.png`, png);
-    }
+  for (const [format, height] of [["square", 1080], ["portrait", 1350], ["story", 1920]] as const) {
+    const response = await post({ ...payload, format });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    const png = await response.body();
+    expect(dimensions(png)).toEqual([1080, height]);
+    if (info.project.name === "desktop") await writeFile(`.artifacts/comparison-poster/dark-${format}.png`, png);
   }
   const inline = await page.request.get(`${url}&inline=1`);
   expect(inline.status()).toBe(200);
@@ -130,14 +128,14 @@ test("admin previews both players, changes competition and downloads a compariso
   await expect(table.getByRole("row", { name: /Team trophies|Ballon d’Or/ })).toHaveCount(0);
   await dialog.getByRole("combobox", { name: "Tournament / competition" }).click();
   await page.getByRole("option", { name: "World Cup stats", exact: true }).click();
-  await dialog.getByRole("button", { name: "Light", exact: true }).click();
+  await expect(dialog.getByRole("group", { name: "Image theme" })).toHaveCount(0);
   await expect(link).toBeVisible({ timeout: 30000 });
   await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Messi vs Ronaldo · World Cup stats/);
   const pending = page.waitForEvent("download");
   await link.click();
   const download = await pending;
   expect(await download.failure()).toBeNull();
-  expect(download.suggestedFilename()).toBe("messi-vs-ronaldo-world-cup-stats-comparison-2026-09-21-light-portrait.png");
+  expect(download.suggestedFilename()).toBe("messi-vs-ronaldo-world-cup-stats-comparison-2026-09-21-dark-portrait.png");
   expect(dimensions(await readFile((await download.path())!))).toEqual([1080, 1350]);
   await dialog.getByRole("button", { name: "Stat card", exact: true }).click();
   await expect(link).toBeVisible({ timeout: 30000 });
@@ -152,7 +150,7 @@ test("export studio zooms without regenerating and keeps the previous preview wh
   await login(page);
   await page.addInitScript(() => localStorage.setItem("rivalry-theme", "light"));
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
   await page.getByRole("button", { name: /^Download image:/ }).first().click();
   const dialog = page.getByRole("dialog", { name: "A stat worth sharing." });
   await dialog.getByRole("button", { name: "Comparison poster", exact: true }).click();
@@ -182,13 +180,13 @@ test("export studio zooms without regenerating and keeps the previous preview wh
     await new Promise(resolve => setTimeout(resolve, 900));
     await route.continue();
   });
-  await dialog.getByRole("button", { name: "Dark", exact: true }).click();
+  await dialog.getByRole("button", { name: /^Square/ }).click();
   await expect(dialog.getByRole("status").filter({ hasText: "Updating preview…" })).toBeVisible();
   await expect(image).toHaveAttribute("src", previousUrl!);
   await expect(download).toHaveCount(0);
   await expect(download).toBeVisible({ timeout: 30000 });
   await expect(image).not.toHaveAttribute("src", previousUrl!);
-  await expect(download).toHaveAttribute("download", /-dark-portrait\.png$/);
+  await expect(download).toHaveAttribute("download", /-dark-square\.png$/);
   expect(requests).toBe(1);
   await page.unroute("**/api/admin/stat-image");
   expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations.map(item => item.id)).toEqual([]);

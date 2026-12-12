@@ -111,8 +111,7 @@
 }
 .rivalry-menu-title {
   justify-content: space-between;
-  font-weight: 700;
-  font-size: 15px;
+  font-size: 20px;
   padding: 4px 0 8px 4px;
 }
 .rivalry-header .primary-navigation {
@@ -173,7 +172,6 @@
   max-width: calc(960px + 2 * var(--page-gutter));
   --section-space: 24px;
   --panel-space: clamp(14px, 3vw, 24px);
-  --section-heading-size: clamp(19px, 3vw, 22px);
 }
 .rivalry-header + .site-body .section-kicker {
   color: var(--accent);

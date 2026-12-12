@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { fontVariables } from "@/app/fonts";
 import { DataProvider } from "@/components/data-provider";
 import { AdminExportProvider } from "@/components/admin-stat-export";
-import { ThemeInitializer } from "@/components/theme-initializer";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { adminEmail, isAdmin } from "@/lib/admin/auth";
 import { getPublishedData } from "@/lib/server-data";
@@ -14,5 +13,5 @@ export const metadata: Metadata = { title: { default: "Administration | The Riva
 export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await isAdmin();
-  return <html lang="en" dir="ltr" data-theme="dark" suppressHydrationWarning><head><ThemeInitializer/></head><body className={`admin-document ${fontVariables}`}>{admin ? <DataProvider value={await getPublishedData()}><AdminExportProvider admin><AdminShell email={adminEmail()}>{children}</AdminShell></AdminExportProvider></DataProvider> : <main>{children}</main>}</body></html>;
+  return <html lang="en" dir="ltr"><body className={`admin-document ${fontVariables}`}>{admin ? <DataProvider value={await getPublishedData()}><AdminExportProvider admin><AdminShell email={adminEmail()}>{children}</AdminShell></AdminExportProvider></DataProvider> : <main>{children}</main>}</body></html>;
 }

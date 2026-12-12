@@ -389,7 +389,7 @@ export function Comparison({
             <summary>
               <ChartNoAxesCombined size={22} aria-hidden="true" />
               <span>
-                <strong>Explore the comparison</strong>
+                <strong data-heading>Explore the comparison</strong>
                 <span>
                   {scope.id === "career" ||
                   scope.id === "club" ||

@@ -1,10 +1,9 @@
 "use client";
-import { toggleTheme } from "../theme-initializer";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Activity, ArrowUpRight, BookOpenCheck, CalendarDays, ChevronRight, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, Moon, Plus, RefreshCw, Search, Settings2, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpenCheck, CalendarDays, ChevronRight, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus, RefreshCw, Search, Settings2, ShieldCheck, Users, X } from "lucide-react";
 import { adminHome, adminNavigation, type AdminNavIcon } from "@/lib/admin/navigation";
 import styles from "./workspace.module.css";
 const icons = { overview: LayoutDashboard, content: FileText, matches: CalendarDays, players: Users, statistics: Plus, updates: RefreshCw, review: BookOpenCheck, support: LifeBuoy, activity: Activity, settings: Settings2 } satisfies Record<AdminNavIcon, typeof Activity>;
@@ -47,7 +46,7 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
     <div className={styles.frame}>
       <header className={styles.topbar}>
         <div className={styles.topbarLeft}><button className={styles.menuButton} aria-label="Open admin navigation" onClick={event => { event.currentTarget.focus(); navigation.current?.showModal(); }}><Menu size={21}/></button><span className={styles.breadcrumb}>Workspace<ChevronRight size={14}/><strong>{current?.label ?? "Administration"}</strong></span></div>
-        <div className={styles.topbarRight}><button className={styles.searchTrigger} onClick={event => { event.currentTarget.focus(); search.current?.showModal(); }} aria-label="Search admin tools"><Search size={17}/><span>Find a tool…</span><kbd>⌘ K</kbd></button><button className={styles.toolButton} onClick={toggleTheme} aria-label="Toggle light or dark theme"><Moon className="theme-light-icon" size={18}/><Sun className="theme-dark-icon" size={18}/></button><span className={styles.topbarDivider}/><div className={styles.account}><span className={styles.avatar}>{email.charAt(0).toUpperCase() || "A"}</span><span>Administrator<small title={email}>{email}</small></span></div><button className={styles.toolButton} onClick={signOut} disabled={signingOut} aria-label="Sign out"><LogOut size={18}/></button></div>
+        <div className={styles.topbarRight}><button className={styles.searchTrigger} onClick={event => { event.currentTarget.focus(); search.current?.showModal(); }} aria-label="Search admin tools"><Search size={17}/><span>Find a tool…</span><kbd>⌘ K</kbd></button><span className={styles.topbarDivider}/><div className={styles.account}><span className={styles.avatar}>{email.charAt(0).toUpperCase() || "A"}</span><span>Administrator<small title={email}>{email}</small></span></div><button className={styles.toolButton} onClick={signOut} disabled={signingOut} aria-label="Sign out"><LogOut size={18}/></button></div>
       </header>
       <main id="admin-main" tabIndex={-1} className={styles.main}>{error && <div className="admin-message error" role="alert">{error}</div>}{children}</main>
       <footer className={styles.footer}><span>The Rivalry · Administration</span><span><ShieldCheck size={13}/> Secure session · All match dates use UTC</span></footer>

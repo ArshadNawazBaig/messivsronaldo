@@ -2,11 +2,9 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Recovery links must work when the router or root layout has failed. */
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { statusStyles } from "@/lib/status-styles";
-import { toggleTheme } from "./theme-initializer";
-export function StatusScreen({ notFound = false, onRetry, showThemeToggle = false }: {
+export function StatusScreen({ notFound = false, onRetry }: {
     notFound?: boolean;
     onRetry?: () => void;
-    showThemeToggle?: boolean;
 }) {
     return <section className="rivalry-status" aria-labelledby="status-title">
     <style>{statusStyles}</style>
@@ -18,7 +16,6 @@ export function StatusScreen({ notFound = false, onRetry, showThemeToggle = fals
           {onRetry && <button onClick={onRetry}><RotateCcw size={16} aria-hidden="true"/>Try again</button>}
           {/* Full navigation can also recover from a client router error. */}
           <a className={onRetry ? "rivalry-status-secondary" : undefined} href="/">Back to the overview<ArrowRight size={16} aria-hidden="true"/></a>
-          {showThemeToggle && <button className="rivalry-status-secondary" type="button" onClick={toggleTheme} aria-label="Toggle light or dark theme">Change theme</button>}
         </div>
       </div>
       <div className="rivalry-status-pitch" aria-hidden="true"><span>{notFound ? "404" : "500"}</span></div>

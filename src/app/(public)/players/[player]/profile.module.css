@@ -37,7 +37,7 @@
 .page .compareButton:hover {background:#e1ff58}
 .careerSummary {padding:20px 26px 24px; border-radius:16px; background:var(--panel);border:1px solid var(--border)}
 .summaryLabel {display:flex; justify-content:space-between;align-items:center; gap:10px;margin-bottom:14px}
-.summaryLabel > span:first-child {font-size:22px; font-weight:740;letter-spacing:-.04em}
+.summaryLabel h2 {font-size:var(--section-heading-size);line-height:1.15}
 .summaryLabel > span:last-child {color:var(--muted);font-size:12px;text-align:right}
 .summaryStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0; background:var(--stripe);border-radius:10px;overflow:hidden}
 .summaryStats > div {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:18px 0;color:white}
@@ -57,7 +57,6 @@
   .page .compareButton {font-size:clamp(10px,3cqw,12px);padding:8px;min-height:36px;gap:6px;margin-top:12px}
   .careerSummary {padding:14px 12px;border-radius:14px}
   .summaryLabel {margin-bottom:10px}
-  .summaryLabel > span:first-child {font-size:17px}
   .summaryLabel > span:last-child {font-size:10px}
   .summaryStats > div {padding:13px 0}
   .summaryStats dt {font-size:clamp(8px,2.55cqw,10px);letter-spacing:.03em}
@@ -70,7 +69,7 @@
 .section { scroll-margin-top: 12px; min-width: 0; }
 .sectionHeading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
 .kicker { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; }
-.sectionHeading h2 { font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; line-height: 1.3; letter-spacing: -.025em; margin: 7px 0 0; }
+.sectionHeading h2 { font-size: var(--section-heading-size,24px); line-height: 1.3; margin: 7px 0 0; }
 .rateGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--border); padding: 24px 0; gap: 24px; }
 .rateGrid > div { display: flex; align-items: flex-start; flex-direction: column; gap: 14px; min-width: 0; }
 .rateGrid > div + div { border-inline-start: 1px solid var(--border); padding-inline-start: 24px; }
@@ -92,7 +91,7 @@
 .awardCard { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 22px; }
 .awardTitle { display: flex; align-items: center; gap: 12px; }
 .awardTitle svg { color: var(--profile-accent); }
-.awardTitle h3 { font-family: var(--font-reading); font-size: 18px; font-weight: 650; margin: 0; }
+.awardTitle h3 { font-size: 18px; margin: 0; }
 .awardCount { display: block; font-family: var(--font-score), sans-serif; font-weight: 650; font-size: 82px; line-height: 1; letter-spacing: -2px; color: var(--profile-accent); margin: 18px 0; }
 .awardYears { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 0 0 18px; }
 .awardYears li { font-size: 11px; font-weight: 600; padding: 6px 9px; border: 1px solid var(--border); border-radius: 3px; background: transparent; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -107,7 +106,7 @@
 .clubs :global(.club-column) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .clubs :global(.club-column > h2) { display: none; }
 .clubs :global(.club-card) { margin: 0; min-width: 0; }
-.clubs :global(.club-card h3) { font-family: var(--font-reading); font-size: 18px; line-height: 1.4; margin-block: 12px 24px; }
+.clubs :global(.club-card h3) { font-size: 18px; line-height: 1.4; margin-block: 12px 24px; }
 .clubs :global(.club-stat-grid) { gap: 12px; }
 .clubs :global(.club-stat-grid strong) { font-size: 32px; font-variant-numeric: tabular-nums; }
 .clubs :global(.club-stat-grid > div:first-child strong) { color: var(--profile-accent); }
@@ -115,7 +114,7 @@
 .clubs :global(.club-card p), .clubs :global(.club-card > a) { font-size: 10px; line-height: 1.8; }
 .clubs :global(.freshness-note) { font-size: 10px; line-height: 1.8; }
 .methodology { display: flex; align-items: center; gap: 36px; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 26px; margin-top: 36px; }
-.methodology h2 { font-family: var(--font-reading); font-size: 22px; font-weight: 650; margin: 0 0 10px; }
+.methodology h2 { font-size: 22px; margin: 0 0 10px; }
 .methodology p { font-size: 11px; line-height: 1.9; color: var(--muted); max-width: 800px; margin: 0; }
 .methodology > a { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; font-size: 12px; min-height: 44px; color: var(--profile-accent); }
 @media (max-width: 1000px) {

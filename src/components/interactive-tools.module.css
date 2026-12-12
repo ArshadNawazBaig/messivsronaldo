@@ -1,6 +1,6 @@
 .panel { border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--panel); padding: var(--panel-space); margin: var(--section-space,28px) 0; min-width: 0; }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
-.heading h2 { margin: 6px 0; font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; letter-spacing: -.025em; line-height: 1.3; }
+.heading h2 { margin: 6px 0; font-size: var(--section-heading-size,24px); line-height: 1.3; }
 .muted, .note { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .note { padding-top: 18px; border-top: 1px solid var(--border); margin-top: 22px; }
 .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
@@ -8,12 +8,12 @@
 .card:hover { border-color: var(--accent); }
 .compactTools .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 40px; }
 .compactTools .card { display: grid; grid-template-columns: minmax(0,1fr) 16px; gap: 7px 20px; padding: 20px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
-.compactTools .card h3 { grid-column: 1; font-family: var(--font-inter),sans-serif; font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; }
+.compactTools .card h3 { grid-column: 1; font-size: 17px; line-height: 1.4; }
 .compactTools .card p { grid-column: 1; font-size: 14px; line-height: 1.75; }
 .compactTools .card > svg { grid-column: 2; grid-row: 1; margin: 3px 0 0; color: var(--muted); }
 .compactTools .card:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 @media(max-width:540px) { .compactTools .grid { grid-template-columns: 1fr; gap: 0; } }
-.card h3 { grid-column: 1; font-family: var(--font-reading); font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; margin: 0; }
+.card h3 { grid-column: 1; font-size: 20px; line-height: 1.4; margin: 0; }
 .card p { grid-column: 1; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .card > span:first-child { grid-column: 1; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 .card > svg { grid-column: 2; grid-row: 2; margin-top: 4px; color: var(--muted); width: 18px; }
@@ -34,7 +34,7 @@
 .calculationActions button:hover { border-color: var(--brand-accent); }
 .calculationActions button[aria-pressed=true] { background: var(--brand-accent); color: #10151d; border-color: var(--brand-accent); }
 .panel button:focus-visible, .card:focus-visible, .panel input:not([type=range]):focus-visible, .panel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.question { font-family: var(--font-reading); font-size: clamp(21px,2.5vw,28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.4; max-width: 800px; margin: 22px 0; }
+.question { font-size: clamp(22px,2.5vw,28px); line-height: 1.2; max-width: 800px; margin: 22px 0; }
 .answers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .answer { min-height: 65px; font-size: 17px; }
 .answer:disabled { cursor: default; }
@@ -60,11 +60,11 @@
 .table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .table th, .table td { border-bottom: 1px solid var(--border); text-align: end; padding: 12px; }
 .table th:first-child, .table td:first-child { text-align: start; }
-.table caption { text-align: start; font-weight: 600; padding: 14px 0; }
+.table caption { text-align: start; padding: 14px 0; }
 .review { padding: 18px 0; border-bottom: 1px solid var(--border); }
 .review p { line-height: 1.7; font-size: 13px; }
 .scenario { padding: 24px 0; background: transparent; border-top: 1px solid var(--border); min-width: 0; }
-.scenario h3 { font-family: var(--font-reading); font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+.scenario h3 { font-size: 18px; margin: 0 0 10px; }
 .scenario dl { display: flex; gap: 25px; flex-wrap: wrap; }
 .scenario dt { font-size: 12px; color: var(--muted); }
 .scenario dd { margin: 7px 0 0; font-weight: 700; font-size: 24px; }

@@ -34,7 +34,7 @@ This workspace's ignored `.env.local` sets the preview origin to `http://localho
 - Eight club records and a team-honours table with participation and counting notes.
 - An interactive Ballon d'Or chart, accessible data table, and award history through the latest completed edition, 2025.
 - Player profiles, original explanatory articles, methodology and source register, coverage matrix, privacy information, artwork credits, and a local correction-report generator.
-- Keyboard-accessible search, a mobile navigation drawer, persistent light/dark themes, visible focus states and reduced-motion support.
+- Keyboard-accessible search, a mobile navigation drawer, a dark interface, visible focus states and reduced-motion support.
 - Shared styled dropdowns for comparison scope, scoring rate, calendar year/statistic and archived seasons, with keyboard navigation, selected checkmarks and responsive menus.
 - Canonical metadata, sitemap, robots controls, Open Graph image, JSON-LD, meaningful HTML content, a read-only comparison JSON endpoint, and an optional `llms.txt` content index.
 
@@ -62,11 +62,11 @@ npm run test:e2e
 npm run test:admin
 ```
 
-Browser tests use port 3001 and start a production server when one is not already running. They cover desktop and mobile, HTML statistics without JavaScript, comparison and season state, theme persistence, source dialogs, search, correction reports, route status codes, layout overflow, and automated accessibility checks in both themes. Unit tests cover aggregation boundaries, missing denominators, references and chronology.
+Browser tests use port 3001 and start a production server when one is not already running. They cover desktop and mobile, HTML statistics without JavaScript, comparison and season state, dark mode under both system color schemes, source dialogs, search, correction reports, route status codes, layout overflow, and automated accessibility checks in both themes. Unit tests cover aggregation boundaries, missing denominators, references and chronology.
 
 Generated screenshots and audit artifacts belong in `.artifacts/` and are ignored. Automated accessibility checks do not replace a complete manual accessibility audit. Lab performance measurements do not establish real-user Core Web Vitals.
 
-To check development-only React warnings, start `npm run dev` and run `PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test tests/e2e/theme-recovery.spec.ts`. These checks exercise 404 fallbacks, client navigation, saved themes and blocked browser storage.
+To check development-only React warnings, start `npm run dev` and run `PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test tests/e2e/theme-recovery.spec.ts`. These checks exercise 404 fallbacks, client navigation, legacy display preferences and blocked browser storage.
 
 ## Deploy
 
@@ -172,10 +172,9 @@ alternate build directory. The suite resets only `.artifacts/voting-e2e.sqlite`.
 
 Sign in at `/admin`, then open a comparison. **Download image** appears next to
 statistics and beneath the player cards for authenticated admins. Select both
-players or one player, choose a dark or light image theme, then Square (1080×1080), Portrait (1080×1350), or Story
-(1080×1920). Each preview starts with the website's currently selected theme;
-changing the image theme only affects that preview. The preview is the actual PNG. Download it on desktop or mobile;
-supported mobile browsers also offer native file sharing. **Open image** provides
+players or one player, then choose Square (1080×1080), Portrait (1080×1350), or Story
+(1080×1920). The preview shows the final dark PNG. Download it on desktop or mobile.
+Supported mobile browsers also offer native file sharing. **Open image** provides
 a save-image fallback. Posting to a social network remains a manual action.
 
 Artwork uses English labels and the approved player portraits, colours and logo;

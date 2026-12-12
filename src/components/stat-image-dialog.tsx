@@ -10,10 +10,8 @@ import {
   Maximize2,
   Minimize2,
   Minus,
-  Moon,
   Plus,
   Share2,
-  Sun,
   X,
 } from "lucide-react";
 import { Select } from "./ui/select";
@@ -27,7 +25,6 @@ import {
   imageValue,
   type ImageFormat,
   type ImagePlayers,
-  type ImageTheme,
   type StatImage,
 } from "@/lib/stat-image";
 import styles from "./stat-image-dialog.module.css";
@@ -41,12 +38,10 @@ const designs = [
 export default function StatImageDialog({
   stats,
   initialPlayer,
-  initialTheme,
   onClose,
 }: {
   stats: StatImage[];
   initialPlayer: ImagePlayers;
-  initialTheme: ImageTheme;
   onClose: () => void;
 }) {
   const data = useFootballData();
@@ -60,7 +55,6 @@ export default function StatImageDialog({
     [data.scopes[id].label, data.scopes[id].shortLabel].some(label => stats[0].context === label || stats[0].context.startsWith(`${label} ·`)),
   ) ?? "career");
   const [format, setFormat] = useState<ImageFormat>("square");
-  const [theme, setTheme] = useState<ImageTheme>(initialTheme);
   const [player, setPlayer] = useState(initialPlayer);
   const [index, setIndex] = useState("0");
   const [image, setImage] = useState<ReadyImage | null>(null);
@@ -81,10 +75,10 @@ export default function StatImageDialog({
   const comparison = { ...availableComparison, rows: comparisonRows(availableComparison, comparisonMetrics) };
   const inspectedRow = comparison.rows.find(row => row.id === inspectedStat);
   const payload = JSON.stringify(design === "comparison"
-    ? { design, scope, format, theme, showBars: showComparisonBars, metrics: comparisonMetrics }
+    ? { design, scope, format, showBars: showComparisonBars, metrics: comparisonMetrics }
     : design === "poster"
-    ? { design, scope, player: posterPlayer, format, theme }
-    : { stat, format, players: player, theme });
+    ? { design, scope, player: posterPlayer, format }
+    : { stat, format, players: player });
   const imageTitle = design === "comparison"
     ? `Messi vs Ronaldo · ${comparison.competition}`
     : design === "poster"
@@ -290,7 +284,7 @@ export default function StatImageDialog({
               <details className={styles.statistics}>
                 <summary>View statistics<ChevronDown size={15} aria-hidden="true" /></summary>
               {design === "poster" ? <div className={`${styles.summary} ${styles.posterSummary}`}>
-                <strong>{posterPlayer === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}</strong>
+                <strong data-heading>{posterPlayer === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}</strong>
                 <span>{poster.competition} · {poster.date}</span>
                 <dl>
                   {[{ label: "Goals", value: poster.goals }, ...poster.metrics].map(metric => <div key={metric.label}>
@@ -298,7 +292,7 @@ export default function StatImageDialog({
                   </div>)}
                 </dl>
               </div> : <div className={styles.summary}>
-                <strong>Messi vs Ronaldo</strong>
+                <strong data-heading>Messi vs Ronaldo</strong>
                 <span>{comparison.competition} · {comparison.date}</span>
                 <table className={styles.comparisonSummary}>
                   <caption className="sr-only">Comparison poster statistics</caption>
@@ -336,7 +330,7 @@ export default function StatImageDialog({
               </div>
             )}
             {design === "stat" && <div className={styles.summary}>
-              <strong>{stat.title}</strong>
+              <strong data-heading>{stat.title}</strong>
               <span>{stat.context}</span>
               <dl>
                 {(["messi", "ronaldo"] as const)
@@ -349,32 +343,6 @@ export default function StatImageDialog({
                   ))}
               </dl>
             </div>}
-            <fieldset className={styles.fieldset}>
-              <legend>Image theme</legend>
-              <div className={styles.themes}>
-                {(["dark", "light"] as const).map((choice) => (
-                  <button
-                    type="button"
-                    key={choice}
-                    aria-pressed={theme === choice}
-                    onClick={() => {
-                      if (choice !== theme) {
-                        setTheme(choice);
-                        setAttempt((n) => n + 1);
-                        setStatus("");
-                      }
-                    }}
-                  >
-                    {choice === "dark" ? (
-                      <Moon size={17} aria-hidden="true" />
-                    ) : (
-                      <Sun size={17} aria-hidden="true" />
-                    )}
-                    {choice === "dark" ? "Dark" : "Light"}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
             <fieldset className={styles.fieldset}>
               <legend>Image format</legend>
               <div className={styles.formats}>

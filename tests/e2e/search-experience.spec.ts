@@ -31,7 +31,7 @@ test("answers are present without JavaScript at their canonical URLs", async ({ 
   } finally { await context.close(); }
 });
 
-test("answer search, empty-state recovery and source links work in both themes", async ({ page }) => {
+test("answer search, empty-state recovery and source links work under both system color schemes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/answers");
@@ -45,8 +45,9 @@ test("answer search, empty-state recovery and source links work in both themes",
   await expect(page.getByRole("status")).toHaveText("0 answers");
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page.locator("[data-quick-answers] article")).toHaveCount(11);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
   }

@@ -32,7 +32,6 @@ export async function withStatisticsRevalidation<T>(operation: () => Promise<T>)
       revalidateTag(statisticsTag, { expire: 0 });
       // Explicitly expire generated image responses as well as their source data.
       revalidatePath("/opengraph-image/dark");
-      revalidatePath("/opengraph-image/light");
     }
   }
 }

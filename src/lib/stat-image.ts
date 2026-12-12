@@ -18,7 +18,6 @@ export const imageFormats = {
 } as const;
 export type ImageFormat = keyof typeof imageFormats;
 export type ImagePlayers = "both" | "messi" | "ronaldo";
-export type ImageTheme = "dark" | "light";
 const value = z.number().min(0).max(1e9).nullable();
 export const statImageSchema = z
   .object({
@@ -36,8 +35,7 @@ export const statImageSchema = z
       .strict(),
     format: z.enum(["square", "portrait", "story"]),
     players: z.enum(["both", "messi", "ronaldo"]),
-    // Older open previews keep the approved dark artwork until refreshed.
-    theme: z.enum(["dark", "light"]).default("dark"),
+    theme: z.literal("dark").default("dark"),
   })
   .strict();
 export type StatImageRequest = z.infer<typeof statImageSchema>;

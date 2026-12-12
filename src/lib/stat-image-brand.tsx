@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- Shared branding for server-rendered PNGs. */
+import { artworkHeadline } from "./artwork-headline";
+
 export const statImagePlayerNameStyle = {
-  fontFamily: "Inter",
-  fontWeight: 400,
-  fontSize: 21,
-  letterSpacing: 2.2,
+  ...artworkHeadline,
+  fontSize: 27,
+  letterSpacing: -0.4,
   lineHeight: "28px",
 } as const;
 
@@ -12,7 +13,7 @@ export function renderStatImageBrand(mark: string) {
     <img src={mark} width={42} height={48} alt="" />
     <div style={{ display: "flex", flexDirection: "column" }}>
       <span style={{ fontSize: 11, letterSpacing: 3.6 }}>THE</span>
-      <span style={{ fontFamily: "Condensed", fontWeight: 800, fontSize: 33 }}>RIVALRY</span>
+      <span style={{ ...artworkHeadline, fontSize: 33 }}>RIVALRY</span>
     </div>
   </div>;
 }

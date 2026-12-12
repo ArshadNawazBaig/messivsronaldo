@@ -40,8 +40,9 @@ test("archive summaries fit the viewport, remain accessible and keep interactive
   page.on("pageerror", error => errors.push(error.message));
   for (const path of ["/seasons/2012", "/seasons/2011-12"]) {
     await page.goto(path);
-    for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const scan = new AxeBuilder({ page }).include("[data-archive-summary]");
       if (!path.endsWith("2011-12")) scan.include("[data-calendar-years]");

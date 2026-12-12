@@ -220,75 +220,57 @@ test("admin previews and downloads the current stat in every format and each pla
   await expect(trigger).toBeFocused();
   expect(errors).toEqual([]);
 });
-test("image themes default to the site theme and allow independent changes", async ({
+test("image exports stay dark with a saved light preference", async ({
   page,
 }, info) => {
   test.setTimeout(90000);
   await login(page);
   await page.goto("/");
+  await page.emulateMedia({ colorScheme: "light" });
   await page.evaluate(() => localStorage.setItem("rivalry-theme", "light"));
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
   const initialRequest = page.waitForRequest((request) =>
     request.url().endsWith("/api/admin/stat-image"),
   );
   await page
     .getByRole("button", { name: "Download image: Career goals", exact: true })
     .click();
-  expect((await initialRequest).postDataJSON().theme).toBe("light");
+  expect((await initialRequest).postDataJSON()).not.toHaveProperty("theme");
   const dialog = page.getByRole("dialog");
-  const themes = dialog.getByRole("group", {
-    name: "Image theme",
+  await expect(dialog.getByRole("group", { name: "Image theme" })).toHaveCount(0);
+  const link = dialog.getByRole("link", {
+    name: "Download PNG",
     exact: true,
   });
-  const light = themes.getByRole("button", { name: "Light", exact: true });
-  const dark = themes.getByRole("button", { name: "Dark", exact: true });
-  await expect(light).toHaveAttribute("aria-pressed", "true");
-  for (const theme of ["dark", "light"] as const) {
-    const sent = page.waitForRequest(
-      (request) =>
-        request.url().endsWith("/api/admin/stat-image") &&
-        request.postDataJSON().theme === theme,
-    );
-    await (theme === "light" ? light : dark).click();
-    expect((await sent).postDataJSON().theme).toBe(theme);
-    const link = dialog.getByRole("link", {
-      name: "Download PNG",
-      exact: true,
-    });
-    await expect(link).toBeVisible({ timeout: 30000 });
-    // Inspect actual preview pixels, so changing only dialog CSS cannot pass this check.
-    const pixels = await dialog
-      .locator("img")
-      .evaluate(async (image: HTMLImageElement) => {
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = 1;
-        canvas.height = 1;
-        const ctx = canvas.getContext("2d")!;
-        return [0, 180, 1000].map((y) => {
-          ctx.clearRect(0, 0, 1, 1);
-          ctx.drawImage(image, 0, y, 1, 1, 0, 0, 1, 1);
-          return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
-        });
+  await expect(link).toBeVisible({ timeout: 30000 });
+  // Inspect actual preview pixels, so changing only dialog CSS cannot pass this check.
+  const pixels = await dialog
+    .locator("img")
+    .evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext("2d")!;
+      return [0, 180, 1000].map((y) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.drawImage(image, 0, y, 1, 1, 0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
       });
-    if (theme === "light") {
-      // Original light background, without dark bands in the header/footer fades.
-      expect(Math.min(...pixels.flat())).toBeGreaterThan(225);
-    } else expect(Math.max(...pixels[0])).toBeLessThan(35);
-    const pending = page.waitForEvent("download");
-    await link.click();
-    const download = await pending;
-    expect(download.suggestedFilename()).toContain(`-${theme}-square.png`);
-    const png = await readFile((await download.path())!);
-    expect(dimensions(png)).toEqual([1080, 1080]);
-    await mkdir(".artifacts/social-export", { recursive: true });
-    await writeFile(
-      `.artifacts/social-export/${theme}-${info.project.name}.png`,
-      png,
-    );
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  }
+    });
+  expect(Math.max(...pixels[0])).toBeLessThan(35);
+  const pending = page.waitForEvent("download");
+  await link.click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toContain("-dark-square.png");
+  const png = await readFile((await download.path())!);
+  expect(dimensions(png)).toEqual([1080, 1080]);
+  await mkdir(".artifacts/social-export", { recursive: true });
+  await writeFile(
+    `.artifacts/social-export/dark-${info.project.name}.png`,
+    png,
+  );
   await dialog.getByRole("button", { name: /Portrait/ }).click();
   await dialog.getByRole("combobox", { name: "Players in image" }).click();
   await page
@@ -296,28 +278,22 @@ test("image themes default to the site theme and allow independent changes", asy
     .click();
   await expect(dialog.locator("a[download]")).toHaveAttribute(
     "download",
-    /ronaldo-.*-light-portrait\.png/,
+    /ronaldo-.*-dark-portrait\.png/,
     { timeout: 30000 },
   );
-  await expect(light).toHaveAttribute("aria-pressed", "true");
   expect(
     (await new AxeBuilder({ page }).include("dialog").analyze()).violations.map(
       (v) => v.id,
     ),
   ).toEqual([]);
   await dialog.getByRole("button", { name: "Close image preview" }).click();
-  await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("button", { name: "Toggle light or dark theme", exact: true }).click();
-  await page.getByRole("button", { name: "Close menu" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const reopenedRequest = page.waitForRequest((request) =>
     request.url().endsWith("/api/admin/stat-image"),
   );
   await page
     .getByRole("button", { name: "Download image: Career goals", exact: true })
     .click();
-  expect((await reopenedRequest).postDataJSON().theme).toBe("dark");
-  await expect(dark).toHaveAttribute("aria-pressed", "true");
+  expect((await reopenedRequest).postDataJSON()).not.toHaveProperty("theme");
   await expect(dialog.locator("a[download]")).toHaveAttribute(
     "download",
     /-dark-square\.png/,
@@ -405,9 +381,6 @@ test("image preview supports native file sharing and session-expiry recovery", a
     });
   });
   await page.goto("/");
-  await page.evaluate(() =>
-    document.documentElement.setAttribute("data-theme", "dark"),
-  );
   await page
     .getByRole("button", { name: /^Download image:/ })
     .first()

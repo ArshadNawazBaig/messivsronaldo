@@ -3,7 +3,6 @@ import { DataProvider } from '@/components/data-provider';
 import { getPublishedData } from '@/lib/server-data';
 import type { Metadata } from 'next';
 import { fontVariables } from '@/app/fonts';
-import { ThemeInitializer } from '@/components/theme-initializer';
 import '@/app/globals.css';
 import '@/app/editorial.css';
 import '@/app/public-layout.css';
@@ -55,13 +54,9 @@ export default async function PublicLayout({
   // Start independent reads together when a page needs regeneration.
   const [data, articles] = await Promise.all([getPublishedData(), getArticleNavigation()]);
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      suppressHydrationWarning
-    >
+    <html lang="en">
       <head>
-        <ThemeInitializer />
+
         {publisher.adsenseScriptEnabled && publisher.adsensePublisherId && <PublicAdSense publisherId={publisher.adsensePublisherId} adsEnabled={publisher.adsenseAdsEnabled} />}
         <script
           type="application/ld+json"

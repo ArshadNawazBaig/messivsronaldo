@@ -114,7 +114,7 @@ export function ChartTooltip({ id, open, anchorRef, tooltipRef, x = .5, y = 0, t
 
   if (!open) return null;
   return createPortal(<div ref={tooltipRef} id={id} className={styles.tooltip} role="tooltip" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-    <div className={styles.heading}><strong>{title}</strong><span>{metric}</span></div>
+    <div className={styles.heading}><strong data-heading>{title}</strong><span>{metric}</span></div>
     <dl className={styles.values}>{entries.map(({ player, value }) => <div key={player} data-player={player}><dt><i aria-hidden="true"/>{player === "messi" ? "Messi" : "Ronaldo"}</dt><dd>{value === "—" ? <abbr title="Not available">{value}</abbr> : value}</dd></div>)}</dl>
     {footer && <p className={styles.footer}>{footer}</p>}
     {note && <p className={styles.note}>{note}</p>}

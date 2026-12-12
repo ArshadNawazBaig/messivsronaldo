@@ -72,7 +72,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
         </div>
       </div>
       <div className={styles.careerSummary}>
-        <div className={styles.summaryLabel}><span>All-time career</span><span>Through {snapshotLabel}</span></div>
+        <div className={styles.summaryLabel}><h2>All-time career</h2><span>Through {snapshotLabel}</span></div>
         <dl className={styles.summaryStats}>
           {headlineMetrics.map(metric => <div key={metric.id} data-summary-metric={metric.id}>
             <dt>{metric.label}<StatImageButton player={player} stat={{ title: metric.label, context: "Career · Club & country", values: metric.values, decimals: metric.decimals, note: metric.coverage }} /></dt><dd>{format(metric.values[player], metric.decimals)}</dd>

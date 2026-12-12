@@ -49,7 +49,7 @@ test("breadcrumbs match visible navigation across comparisons, awards, years, pr
   expect(errors).toEqual([]);
 });
 
-test("stat definitions are accessible in both themes and contextual links navigate correctly", async ({ page }) => {
+test("stat definitions are accessible under both system color schemes and contextual links navigate correctly", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -57,8 +57,9 @@ test("stat definitions are accessible in both themes and contextual links naviga
   await page.locator('.stats-footnote a[href="/glossary#freeKicks"]').click();
   await expect(page).toHaveURL(/\/glossary#freeKicks$/);
   await expect(page.locator("#freeKicks")).toBeInViewport();
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

@@ -1,6 +1,6 @@
 # Admin dashboard
 
-Open `/admin/dahsboard` and sign in with your private admin email and existing password. `/admin` and `/admin/dashboard` redirect there. The admin has its own sidebar, top bar, tool search, light/dark themes and mobile navigation, separate from the public website.
+Open `/admin/dahsboard` and sign in with your private admin email and existing password. `/admin` and `/admin/dashboard` redirect there. The admin has its own sidebar, top bar, tool search and mobile navigation, separate from the public website.
 
 Configure `ADMIN_EMAIL` alongside `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` on every host. For local setup, run `npm run admin:setup -- --email you@example.com` and restart the app. If a password already exists, this command updates the email while retaining the password and encryption secret. New credentials are saved to the ignored `.artifacts/admin-access.txt`; store the password in a password manager and delete the plaintext file. The browser never receives the password hash or configured email before authentication. There is one administrator account, with no public registration.
 
@@ -65,7 +65,7 @@ While signed in as an administrator, open a public comparison page and choose **
 
 Choose **Lionel Messi** or **Cristiano Ronaldo**, then choose a **Tournament / competition**. Messi uses Argentina's flag; Ronaldo uses Portugal's. The tournament list includes the Champions League, World Cup stats, La Liga and each player's continental championship, plus career, club and international scopes. World Cup stats cover tournament matches across all rounds, excluding qualifiers and shootouts. Copa América and the European Championship, and Inter Miami and Al Nassr, switch to the correct player automatically. Posters show goals, matches, assists, minutes and goals per game, using the same published data and assist conventions as the site. Every image includes its scope's data date and coverage notes.
 
-Choose a light or dark theme and Square (1080 × 1080), Portrait (1080 × 1350) or Story (1080 × 1920), then **Download PNG**. **Open image** and supported mobile sharing remain available. Generating a poster does not change any published data.
+All exports use a dark background. Choose Square (1080 × 1080), Portrait (1080 × 1350) or Story (1080 × 1920), then **Download PNG**. **Open image** and supported mobile sharing remain available. Generating a poster does not change any published data.
 
 Choose **Comparison poster** for a side-by-side Messi/Ronaldo design with the Player poster's textured background, blue/coral accent stripes, national flags, bold surnames and stacked logo. It initially opens in Portrait format. Career comparisons show games, goals + assists, goals, assists, team trophies, Ballon d’Or awards, European Golden Shoes, hat-tricks and free-kick goals. Tournament comparisons use that competition's match totals and scoring rates, with goal-type rows when available. Trophy totals follow the site's full honours register, including youth/Olympic and conference honours. Match statistics, goal-type records and awards keep their separate data dates in the image. The existing Stat card and Player poster designs remain selectable.
 

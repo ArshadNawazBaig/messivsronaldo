@@ -61,8 +61,9 @@ test("season pages preserve scoped links and layout", async ({ page }) => {
   expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}|NaN|Infinity/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("/club-stats/2012-2013");
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");
     const scan = await new AxeBuilder({ page }).include("[data-club-season-summary]").include("[data-club-seasons]").include("[data-period-reading]").analyze();
     expect(scan.violations.map(item => item.id)).toEqual([]);
   }

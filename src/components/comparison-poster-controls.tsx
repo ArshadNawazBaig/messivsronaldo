@@ -24,7 +24,7 @@ export function ComparisonPosterControls({ poster, metrics, showBars, onMetricsC
   return <div className={styles.posterControls}>
     <fieldset className={styles.fieldset}>
       <legend>Comparison style</legend>
-      <div className={styles.themes}>
+      <div className={styles.barModes}>
         <button type="button" aria-pressed={showBars} onClick={() => onBarsChange(true)}><ChartNoAxesCombined size={16} aria-hidden="true" />Visual bars</button>
         <button type="button" aria-pressed={!showBars} onClick={() => onBarsChange(false)}><List size={16} aria-hidden="true" />Clean table</button>
       </div>

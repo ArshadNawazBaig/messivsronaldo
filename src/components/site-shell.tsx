@@ -1,5 +1,4 @@
 "use client";
-import { toggleTheme } from "./theme-initializer";
 import { SocialLinks } from "./social-links";
 import { NavigationIcon } from "./ui/navigation-icon";
 import { useFootballData } from "@/components/data-provider";
@@ -9,7 +8,7 @@ import Link from "@/components/public-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Moon, Search, Shield, Sun, Swords, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
 const comparisonItems = [
     { href: "/", label: "Overview" },
     { href: "/compare", label: "Compare stats" },
@@ -69,9 +68,6 @@ const shortcuts = [
     { href: "/international", label: "International", mobile: "Country", icon: Globe2 },
     { href: "/head-to-head", label: "Head to head", mobile: "H2H", icon: Swords },
 ];
-function ThemeButton() {
-    return <button className="icon-button theme-toggle" aria-label="Toggle light or dark theme" onClick={toggleTheme}><Moon size={19} className="theme-light-icon" aria-hidden="true"/><Sun size={19} className="theme-dark-icon" aria-hidden="true"/></button>;
-}
 function SiteHeader({ pathname, onSearch }: {
     pathname: string;
     onSearch: () => void;
@@ -147,7 +143,7 @@ function SiteHeader({ pathname, onSearch }: {
     </div>
     <div className={`site-navigation ${menuOpen ? "is-open" : ""}`} id="main-navigation" hidden={!menuOpen}>
       <nav className="primary-navigation" aria-label="Main navigation">
-        <div className="rivalry-menu-title">Explore The Rivalry<ThemeButton/></div>
+        <div className="rivalry-menu-title" data-heading>Explore The Rivalry</div>
         <ul className="primary-nav-list">
           {navigationGroups.map(group => {
             const active = group.href ? isActivePath(pathname, group.href) : group.items?.some(item => isActivePath(pathname, item.href));

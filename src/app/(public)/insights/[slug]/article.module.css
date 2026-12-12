@@ -1,11 +1,11 @@
 .summary { max-width: 760px; padding: var(--panel-space); border-radius: var(--panel-radius); border: 1px solid var(--border); background: var(--panel); }
-.summary h2 { color: var(--accent); font-family: var(--font-reading); font-size: 17px; font-weight: 600; line-height: 1.4; margin: 0 0 10px; }
+.summary h2 { color: var(--accent); font-size: 17px; line-height: 1.4; margin: 0 0 10px; }
 .summary p { font-size: 16px; line-height: 1.8; max-width: 850px; margin: 0; }
 .contents { max-width: 760px; margin: 28px 0; padding-block: 20px; border-block: 1px solid var(--border); font-size: 14px; }
 .contents ul { display: grid; gap: 10px; padding-inline-start: 20px; margin-top: 12px; }
 .contents a, .rowSources a, .inlineSources a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .tableSection { margin-block: 32px; min-width: 0; }
-.tableSection h2 { font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; letter-spacing: -.025em; line-height: 1.3; margin-bottom: 18px; }
+.tableSection h2 { font-size: var(--section-heading-size,24px); line-height: 1.3; margin-bottom: 18px; }
 .tableSection h2, .body h2 { scroll-margin-top: 230px; }
 .tableWrap { border-block: 1px solid var(--border); overflow-x: auto; }
 .tableWrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
