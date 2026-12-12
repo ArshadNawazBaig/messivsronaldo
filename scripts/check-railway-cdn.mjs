@@ -23,7 +23,7 @@ const js = html.match(/src="([^"]*\/_next\/static\/[^"]+\.js)"/)?.[1];
 const css = html.match(/href="([^"]*\/_next\/static\/[^"]+\.css)"/)?.[1];
 assert.ok(js && css, "Find deployed JavaScript and CSS assets");
 const assets = [js, css, "/fonts/og/inter-latin-400.woff", "/images/brand/the-rivalry-mark-lime.svg",
-  "/_next/image?url=%2Fimages%2Fplayers%2Fmessi-world-cup-2026-cutout.webp&w=256&q=75"];
+  "/_next/image?url=%2Fimages%2Fbrand%2Frivalry-duo.png&w=256&q=75"];
 for (const path of assets) {
   const headers = { accept: "image/webp,*/*" };
   const first = await read(path, headers);

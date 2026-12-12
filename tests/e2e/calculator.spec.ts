@@ -72,7 +72,7 @@ test("new tools and guides are discoverable and the sitemap lists their URLs", a
   await page.goto("/");
   await page.locator('.home-page a[href="/scoring-calculator"]').first().click();
   await expect(page).toHaveURL(/\/scoring-calculator$/);
-  await page.locator(".header-search").click();
+  await page.getByRole("button", { name: "Search the site" }).click();
   await page.getByRole("textbox", { name: "Search pages", exact: true }).fill("2012");
   await page.locator('.search-results a[href="/insights/messi-2012-vs-ronaldo-2013-goals"]').click();
   await expect(page.getByTestId("messi-projection")).toHaveText("65.94");

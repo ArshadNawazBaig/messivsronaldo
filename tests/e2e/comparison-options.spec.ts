@@ -1,3 +1,4 @@
+import { primaryCard, showStats } from "./comparison-helpers";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { focusLabels, type FocusMetric } from "../../src/lib/comparison-focus";
@@ -11,30 +12,34 @@ test("every comparison route loads the same styled and working options", async (
   for (const { path, scope, focusMetric } of routes) {
     await test.step(path, async () => {
       await page.goto(path);
+      if (path === "/") await showStats(page);
       const trigger = page.getByRole("button", { name: "Options", exact: true });
       await trigger.click();
       const options = page.getByRole("dialog", { name: "Comparison options" });
       // Catch missing CSS: an unstyled portalled panel overlays the player cards.
       await expect(options).toHaveCSS("display", "flex");
-      await expect(options).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await expect(options).toHaveCSS("background-color", "rgb(20, 25, 33)");
       await expect(options).toHaveCSS("border-top-width", "1px");
       if (!focusMetric) await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toHaveCSS("opacity", "0");
       const bounds = await options.boundingBox();
       expect(bounds!.width).toBeLessThanOrEqual(392);
       if (!focusMetric) {
         await options.getByRole("radio", { name: "Goals per appearance", exact: true }).check();
-        await expect(page.locator(".player-matchup")).toContainText("GOALS / APPEARANCE");
+        await expect(page.locator('[data-stat="goals"]').first()).toContainText("Goals / game");
         await options.getByRole("radio", { name: "Goals per 90 minutes", exact: true }).check();
       } else {
         await expect(options.getByRole("radio")).toHaveCount(0);
-        await expect(options).toContainText("The player cards show totals for this statistic.");
+        await expect(options).toContainText("This comparison shows totals for the selected statistic.");
       }
       await options.getByRole("switch", { name: "Hide tied metrics" }).check();
       await expect(page).toHaveURL(new RegExp(`scope=${scope}&mode=${focusMetric ? "total" : "per-90"}&view=.+&different=1`));
       await options.getByRole("button", { name: "Reset options" }).click();
       if (!focusMetric) await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeChecked();
-      const label = focusMetric === "penalties" ? "Latest verified penalty goals" : focusMetric ? focusLabels[focusMetric] : "TOTAL GOALS";
-      await expect(page.locator(".player-matchup")).toContainText(label);
+      if (focusMetric) {
+        await expect(page.locator('[data-focus-score="messi"]').locator("..")).toContainText(focusLabels[focusMetric]);
+      } else {
+        await expect(page.locator("[data-comparison-card]").first().getByRole("button", { name: "Totals" })).toHaveAttribute("aria-pressed", "true");
+      }
       await expect(page).toHaveURL(new RegExp(`scope=${scope}&mode=total&view=`));
       await options.getByRole("button", { name: "Done", exact: true }).click();
       await expect(options).not.toBeVisible();
@@ -52,7 +57,7 @@ test("options styles load when navigating from a page without comparison control
     await page.getByRole("button", { name: "Options", exact: true }).click();
     const options = page.getByRole("dialog", { name: "Comparison options" });
     await expect(options).toHaveCSS("display", "flex");
-    await expect(options).toHaveCSS("background-color", theme === "light" ? "rgb(255, 255, 255)" : "rgb(29, 36, 31)");
+    await expect(options).toHaveCSS("background-color", theme === "light" ? "rgb(255, 255, 255)" : "rgb(20, 25, 33)");
     await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(options).not.toBeVisible();
@@ -70,7 +75,7 @@ test("options support keyboard selection, persist settings and reset without cha
   await page.keyboard.press("ArrowDown");
   await expect(options.getByRole("radio", { name: "Goals per 90 minutes", exact: true })).toBeChecked();
   await options.getByRole("switch", { name: "Hide tied metrics" }).check();
-  await expect(page.locator(".big-score").first()).toHaveText("0.93");
+  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("0.93");
   await expect(page).toHaveURL(/scope=2026&mode=per-90&view=scoring&different=1/);
   await page.keyboard.press("Escape");
   await expect(options).not.toBeVisible();
@@ -85,19 +90,20 @@ test("options support keyboard selection, persist settings and reset without cha
   await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeChecked();
   await expect(options.getByRole("switch", { name: "Hide tied metrics" })).not.toBeChecked();
   await expect(page).toHaveURL(/scope=2026&mode=total&view=scoring$/);
-  await expect(page.locator(".big-score").first()).toHaveText("34");
+  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("34");
   await options.getByRole("button", { name: "Done", exact: true }).click();
   await expect(trigger.locator("[data-option-count]")).toHaveCount(0);
   await expect(page.getByRole("rowheader", { name: "Penalty goals", exact: true })).toBeVisible();
 
   await trigger.click();
-  await page.locator(".page-intro h1").click();
+  await page.locator("#page-introduction h1").click();
   await expect(options).not.toBeVisible();
 });
 
 test("the options panel is accessible in both themes and scrolls on small screens", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
+  await showStats(page);
   const trigger = page.getByRole("button", { name: "Options", exact: true });
   for (const theme of ["light", "dark"]) {
     await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);

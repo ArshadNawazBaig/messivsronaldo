@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Local images embedded into a server-rendered PNG. */
 import { loadPlayerPortrait } from "./player-portrait-assets";
-import { renderPhotoCredit } from "./photo-credit-renderer";
+import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -38,7 +38,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
   const story = format === "story";
   const statsTop = height - 338;
   const portraitTop = format === "square" ? 220 : story ? 445 : 265;
-  const portraitHeight = (statsTop + 100 - portraitTop) * 1.12;
+  const portraitHeight = Math.min(825, statsTop + 25 - portraitTop);
   // Both approved crops use the same portrait framing and preserve their ratio.
   const portrait = playerPortraits[player];
   const photoHeight = portraitHeight;
@@ -48,7 +48,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
   const flagTop = story ? 264 : 190;
   const nameTop = flagTop + (story ? 245 : 168);
   const date = new Date(`${poster.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  // Fade the cutout into the canvas without washing out the player's face.
+  // Blend the bottom edge into the canvas.
   const photo = uri(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}">
     <defs>
       <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="${statsTop - 120}" x2="0" y2="${statsTop + 35}">
@@ -106,7 +106,7 @@ export async function renderPlayerPoster(request: PlayerPosterRequest, poster: P
         <span style={{ fontWeight: 800, fontSize: 20 }}>messivsronaldo17.com</span>
         <span style={{ color: colors.muted, fontSize: 17 }}>AS OF {date.toUpperCase()}</span>
       </div>
-      {renderPhotoCredit(colors.muted, { player })}
+      {renderArtworkCredit(colors.muted)}
     </div>,
     { width, height, fonts: [
       { name: "Inter", data: regular, weight: 400 },

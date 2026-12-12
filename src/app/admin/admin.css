@@ -1,16 +1,14 @@
-/* Shared admin tokens and controls, isolated from the public editorial shell. */
-.admin-document { --bg: #f5f6f8; --panel: #fff; --panel-raised: #edf2ed; --border: #e0e5e1; --border-subtle: #edf0ed; --text: #25332b; --muted: #627168; --subtle: #68776c; --accent: #345b3f; --admin-card-padding: 24px; --admin-section-gap: 24px; --admin-gutter: 32px; color-scheme: light; background: var(--bg); color: var(--text); font-family: var(--font-inter),sans-serif; }
-html[data-theme=dark] .admin-document { --bg: #101913; --panel: #17231b; --panel-raised: #203226; --border: #34463a; --border-subtle: #293b30; --text: #e4ece4; --muted: #afbeb1; --subtle: #acbdaf; --accent: #c5dea4; color-scheme: dark; }
+.admin-document { --admin-card-padding: 24px; --admin-section-gap: 24px; --admin-gutter: 32px; background: var(--bg); color: var(--text); font-family: var(--font-inter),sans-serif; }
 .admin-document h1,.admin-document h2,.admin-document h3,.admin-document h4 { font-family: var(--font-inter),sans-serif; }
 .admin-document :is(button,a,input,textarea,select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .admin-document .admin-page.page-container { width: 100%; max-width: none; padding: 0; margin: 0; }
-.admin-document .panel { border-radius: 10px; min-width: 0; }
+.admin-document .panel { border-radius: 14px; min-width: 0; }
 .admin-document .admin-button { min-height: 40px; padding: 9px 14px; border-radius: 8px; font: 550 12px/1.5 var(--font-inter),sans-serif; gap: 8px; }
-.admin-document .admin-button.primary { background: #345b3f; color: #fff; border-color: #345b3f; }
-.admin-document .admin-button.primary:hover:not(:disabled) { background: #274b31; }
+.admin-document .admin-button.primary, :root[data-theme=light] .admin-document .admin-button.primary { background: var(--brand-accent); color: #0a0d12; border-color: var(--brand-accent); }
+.admin-document .admin-button.primary:hover:not(:disabled) { background: #deff54; }
 .admin-document .admin-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin: 0 0 var(--admin-section-gap); padding: 0; border: 0; }
 .admin-document .admin-heading > div:first-child { flex: 1 1 320px; min-width: 0; }
-.admin-document .admin-heading h1 { font-size: 28px; letter-spacing: -1px; margin: 0 0 8px; font-weight: 650; line-height: 1.25; }
+.admin-document .admin-heading h1 { font: italic 800 34px/1.1 var(--font-headline),sans-serif; letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 8px; }
 .admin-document .admin-heading p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; max-width: 720px; }
 .admin-document .admin-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: auto; }
 .admin-document .admin-page h2 { font-size: 16px; letter-spacing: -.3px; font-weight: 600; line-height: 1.5; }

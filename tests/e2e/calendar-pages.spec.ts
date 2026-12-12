@@ -34,10 +34,10 @@ test("every published year has its own crawlable page and consistent search meta
       if (year.year < 2026) {
         expect(description).toContain(`${year.career.goals.messi} vs ${year.career.goals.ronaldo} goals`);
         expect(description).toContain(`${year.career.assists.messi} vs ${year.career.assists.ronaldo} assists`);
-        await expect(page.locator(".inner-intro p")).toContainText("A full January-to-December comparison.");
+        await expect(page.locator("#page-introduction p")).toContainText("A full January-to-December comparison.");
       } else {
         expect(description).toContain("Year to date through");
-        await expect(page.locator(".inner-intro p")).toContainText("Year to date through");
+        await expect(page.locator("#page-introduction p")).toContainText("Year to date through");
       }
       await expect(page.locator('[data-calendar-years] [aria-current="page"]')).toHaveText(String(year.year));
       await expect(page.locator("[data-scope-reading]")).toContainText("must not be added again");

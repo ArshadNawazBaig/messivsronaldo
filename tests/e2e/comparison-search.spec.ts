@@ -21,7 +21,7 @@ test("search answers and matching statistics render without JavaScript", async (
     const response = await page.goto(path);
     expect(response!.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".big-score")).toHaveText(values);
+    await expect(page.locator("[data-focus-score]")).toHaveText(values);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", new RegExp(values.join(".*")));
     await expect(page.locator('[data-record-answers] h2')).toHaveCount(2);
     await expect(page.locator('[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
@@ -36,7 +36,7 @@ test("focused cards retain the right metric through interactions and reloads", a
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/free-kicks#scope=career&mode=per-90&view=scoring");
-  await expect(page.locator(".big-score")).toHaveText(values);
+  await expect(page.locator("[data-focus-score]")).toHaveText(values);
   await expect(page.locator(".stats-table tbody tr").first()).toContainText("Direct free-kick goals");
   await page.getByRole("button", { name: "Options", exact: true }).click();
   const options = page.getByRole("dialog", { name: "Comparison options" });
@@ -45,12 +45,12 @@ test("focused cards retain the right metric through interactions and reloads", a
   await options.getByRole("switch").check();
   await page.keyboard.press("Escape");
   await page.reload();
-  await expect(page.locator(".big-score")).toHaveText(values);
+  await expect(page.locator("[data-focus-score]")).toHaveText(values);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   for (const slug of ["assists", "penalties"] as const) {
     await page.goto(`/${slug}`);
-    if (slug === "assists") await expect(page.locator(".big-score")).toHaveText(assists);
-    await expect(page.locator(".player-matchup")).not.toContainText("TOTAL GOALS");
+    if (slug === "assists") await expect(page.locator("[data-focus-score]")).toHaveText(assists);
+    await expect(page.locator('[data-focus-score="messi"]').locator("..")).toContainText(slug === "assists" ? "Assists" : "Penalty goals");
   }
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,223 @@
+.showdown {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pitch,
+.texture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.pitch {
+  max-width: 1730px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 510px;
+  background: radial-gradient(ellipse 27% 104% at calc(50% - 315px) 51%, #00d0c81a, transparent 81%),
+    radial-gradient(ellipse 27% 104% at calc(50% + 315px) 51%, #ff236613, transparent 81%);
+  mask-image: linear-gradient(to bottom, #000e 0%, #000 72%, transparent);
+}
+.texture {
+  background: radial-gradient(circle, #e1f2ff23 0.88px, transparent 1.08px) 0 0/7px 7px;
+  mask-image: radial-gradient(ellipse 235px 118px at calc(50% - 348px) 50%, black, transparent),
+    radial-gradient(ellipse 235px 118px at calc(50% + 348px) 50%, black, transparent);
+}
+.pitch i {
+  font: italic 800 246px/0.85 var(--font-headline);
+  position: absolute;
+  bottom: 13%;
+  color: transparent;
+  letter-spacing: -0.055em;
+  user-select: none;
+}
+.pitch i:first-of-type {
+  right: calc(50% + 292px);
+  -webkit-text-stroke: 1.4px #00e9de33;
+}
+.pitch i:last-of-type {
+  left: calc(50% + 313px);
+  -webkit-text-stroke: 1.4px #ff357237;
+}
+.mast {
+  display: flex;
+  align-items: center;
+  width: min(94%, 654px);
+  justify-content: center;
+  gap: 5%;
+  padding: 17px 0 18px;
+  margin: auto;
+  container-type: inline-size;
+}
+.portrait {
+  flex: none;
+  width: 25.5%;
+  aspect-ratio: 3/4;
+  position: relative;
+  overflow: hidden;
+}
+.messi {
+  filter: drop-shadow(0 0 17px #01cfd31a);
+}
+.ronaldo {
+  filter: drop-shadow(0 0 17px #ff25771c);
+}
+.mast h1 {
+  margin: 0;
+  width: 39%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  text-transform: uppercase;
+  font: italic 800 11.4cqw/0.79 var(--font-headline), sans-serif;
+  color: white;
+  letter-spacing: -0.012em;
+}
+.mast h1 em {
+  display: flex;
+  width: 68%;
+  gap: 1.95cqw;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--brand-accent);
+  font-size: 3.75cqw;
+  line-height: 0.85;
+  letter-spacing: 0;
+}
+.mast h1 em:before,
+.mast h1 em:after {
+  content: "";
+  display: block;
+  height: 2px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, #62e7ea99);
+}
+.mast h1 em:after {
+  background: linear-gradient(to left, transparent, #f3458199);
+}
+
+.portrait img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: 200%;
+  max-width: none;
+}
+.ronaldo img {
+  left: auto;
+  right: 0;
+}
+.portrait:focus-visible {
+  outline-offset: -3px;
+}
+:global([data-theme="light"]) .showdown {
+  background: #0d131e;
+}
+@media (max-width: 1140px) {
+  .mast {
+    width: 620px;
+  }
+  .pitch i {
+    font-size: 219px;
+  }
+  .pitch i:first-of-type {
+    right: calc(50% + 276px);
+  }
+  .pitch i:last-of-type {
+    left: calc(50% + 294px);
+  }
+}
+@media (max-width: 980px) {
+  .mast {
+    width: 566px;
+  }
+  .pitch i {
+    font-size: 174px;
+  }
+  .pitch i:first-of-type {
+    right: calc(50% + 244px);
+  }
+  .pitch i:last-of-type {
+    left: calc(50% + 276px);
+  }
+}
+@media (max-width: 760px) {
+  .mast {
+    width: min(88%, 492px);
+    padding-block: 13px;
+  }
+  .pitch i {
+    display: none;
+  }
+  .pitch {
+    background: radial-gradient(ellipse 31% 95% at 18% 50%, #00d0c823, transparent),
+      radial-gradient(ellipse 31% 95% at 82% 50%, #ff236622, transparent);
+  }
+  .texture {
+    mask-image: radial-gradient(ellipse 25% 50% at 16% 50%, #000, transparent),
+      radial-gradient(ellipse 25% 50% at 84% 50%, #000, transparent);
+    background-size: 6px 6px;
+  }
+}
+@media (max-width: 580px) {
+  .mast {
+    width: 91%;
+    gap: 4.6%;
+    padding: 12px 0 15px;
+  }
+  .portrait {
+    width: 26.5%;
+  }
+  .mast h1 em {
+    font-size: 4.45cqw;
+  }
+  .mast h1 {
+    gap: 1.8cqw;
+  }
+}
+
+.compact .pitch i {
+  display: none;
+}
+.compact .mast {
+  width: min(100%, 820px);
+  gap: 3%;
+  padding: 3px 0 12px;
+}
+.compact .portrait {
+  width: 17%;
+}
+.compact .mast h1 {
+  display: block;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  width: 60%;
+  line-height: 1;
+  font-size: clamp(24px, 5.7cqw, 46px);
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+:global([data-theme="light"]) .compact {
+  border-radius: 14px;
+}
+@media (max-width: 580px) {
+  .compact .mast {
+    width: 100%;
+    padding-block: 7px;
+    gap: 2%;
+  }
+  .compact .portrait {
+    width: 20%;
+  }
+  .compact .mast h1 {
+    width: 56%;
+    font-size: clamp(18px, 6cqw, 27px);
+  }
+}

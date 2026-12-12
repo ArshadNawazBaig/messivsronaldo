@@ -1,3 +1,4 @@
+import { primaryCard, showStats, toggleTheme } from "./comparison-helpers";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -13,7 +14,7 @@ test("server markup hydrates without browser errors", async ({ page }) => {
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   for (const route of ["/", "/honours", "/seasons", "/players/messi"]) {
     await page.goto(route, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+    await toggleTheme(page);
   }
   expect(errors).toEqual([]);
 });
@@ -28,21 +29,23 @@ test("statistics are available in HTML without JavaScript", async ({ request }) 
 });
 test("comparison changes, plain statistic labels, and share state survive reload", async ({ page }) => {
   await page.goto("/");
+  const goals = primaryCard(page).locator('[data-stat="goals"] b');
+  await showStats(page);
   await page.getByRole("button", { name: "Champions League", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("129");
-  await expect(page.locator(".big-score").last()).toHaveText("140");
+  await expect(goals.first()).toHaveText("129");
+  await expect(goals.last()).toHaveText("140");
   await expect(page.getByRole("rowheader", { name: "Assists", exact: true })).toBeVisible();
   await expect(page.locator(".stats-table tbody button")).toHaveCount(0);
   await expect(page.locator(".source-dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Options", exact: true }).click();
   await page.getByRole("radio", { name: "Goals per appearance", exact: true }).check();
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("0.79");
+  await expect(goals.first()).toHaveText("0.79");
   await page.reload();
-  await expect(page.locator(".big-score").first()).toHaveText("0.79");
-  await expect(page.locator(".big-score").last()).toHaveText("0.77");
+  await expect(goals.first()).toHaveText("0.79");
+  await expect(goals.last()).toHaveText("0.77");
   await page.getByRole("button", { name: "Career", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("0.79");
+  await expect(goals.first()).toHaveText("0.79");
   await expect(page).toHaveURL(/mode=per-game/);
 });
 test("search navigates to editorial content and theme persists", async ({ page }) => {
@@ -52,10 +55,10 @@ test("search navigates to editorial content and theme persists", async ({ page }
   await page.getByRole("dialog").getByRole("link", { name: "Understanding assists" }).click();
   await expect(page).toHaveURL(/\/assists$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Messi vs Ronaldo Career Assists & Goal Contributions");
-  await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await toggleTheme(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 test("support form retains a failed report and confirms only after a successful response", async ({ page }) => {
   await page.route("**/api/support", route => {
@@ -94,7 +97,7 @@ test("routes, metadata endpoints and invalid scopes have correct behavior", asyn
 });
 test("pages fit the viewport and chart switches to annual data", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".player-photo img").first()).toBeVisible();
+  await expect(page.locator("#page-introduction img").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("button", { name: "By year", exact: true }).click();
   await expect(page.getByRole("img", { name: "Annual Ballon d’Or awards, 2008 to 2025" })).toBeVisible();
@@ -107,42 +110,44 @@ test("pages fit the viewport and chart switches to annual data", async ({ page }
   await expect(plot).toHaveAccessibleDescription(/2008: Messi 0, Ronaldo 1/);
   await plot.press("End");
   await expect(plot).toHaveAccessibleDescription(/2025: Messi 0, Ronaldo 0/);
-  for (const path of ["/methodology", "/honours", "/players/ronaldo"]) {
+  for (const path of ["/methodology", "/honours", "/players/messi", "/players/ronaldo", "/insights", "/vote"]) {
     await page.goto(path);
+    const portraits = page.locator("#page-introduction img");
+    await expect(portraits).toHaveCount(path.startsWith("/players/") ? 1 : 2);
+    await portraits.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
   }
 });
 test("season selections use weighted rates and keep competition state", async ({ page }) => {
   await page.goto("/seasons/2013-14");
-  await expect(page.locator(".player-matchup .big-score").first()).toHaveText("28");
-  await expect(page.locator(".player-matchup .big-score").last()).toHaveText("31");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("28");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("31");
   await page.getByRole("checkbox", { name: "Per appearance" }).check();
-  await expect(page.locator(".player-matchup .big-score").first()).toHaveText("0.90");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("0.90");
   await page.getByRole("button", { name: "Champions League", exact: true }).click();
   await chooseOption(page, "Season", "2013/14");
   await expect(page).toHaveURL(/seasons\/2013-14/);
-  await expect(page.locator(".player-matchup .big-score").last()).toHaveText("1.55");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("1.55");
   await page.reload();
-  await expect(page.locator(".player-matchup .big-score").last()).toHaveText("1.55");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("1.55");
 });
 test("core pages pass automated accessibility checks in dark and light themes", async ({ page }) => {
   await page.goto("/");
   let results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations).toEqual([]);
-  await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+  await toggleTheme(page);
   results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations).toEqual([]);
 });
-test("website navigation opens from the top and supports keyboard navigation", async ({ page, isMobile }) => {
+test("website navigation opens from the top and supports keyboard navigation", async ({ page }) => {
   await page.goto("/");
   const navigation = page.getByRole("navigation", { name: "Main navigation", exact: true });
   await expect(page.getByRole("link", { name: "The Rivalry home", exact: true })).toBeVisible();
   await expect(page.locator(".site-body")).toHaveCSS("margin-left", "0px");
-  if (isMobile) {
-    await expect(navigation).not.toBeVisible();
-    await page.getByRole("button", { name: "Open menu" }).click();
-  }
+  await expect(navigation).not.toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await expect(navigation).toBeVisible();
+  expect(await page.locator("#main-navigation").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   const years = navigation.getByRole("button", { name: "Years & seasons", exact: true });
   await years.focus();
   await page.keyboard.press("ArrowDown");
@@ -167,39 +172,37 @@ test("website navigation opens from the top and supports keyboard navigation", a
   await page.keyboard.press("Escape");
   await expect(years).toBeFocused();
   await expect(years).toHaveAttribute("aria-expanded", "false");
-  if (isMobile) {
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
-    await expect(navigation).not.toBeVisible();
-    await page.getByRole("button", { name: "Open menu" }).click();
-  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await expect(navigation).not.toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await years.click();
   await navigation.getByRole("link", { name: "Years & seasons", exact: true }).click();
   await expect(page).toHaveURL(/\/seasons$/);
-  if (isMobile) {
-    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
-    await page.getByRole("button", { name: "Open menu" }).click();
-  }
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Open menu" }).click();
   await years.click();
   await expect(navigation.getByRole("link", { name: "Years & seasons", exact: true })).toHaveAttribute("aria-current", "page");
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  const header = await page.locator(".site-header").boundingBox();
+  const header = await page.locator(".rivalry-header").boundingBox();
   await page.mouse.click(8, header!.y + header!.height + 8);
   await expect(page.locator("#nav-trigger-years")).toHaveAttribute("aria-expanded", "false");
-  if (isMobile) await expect(navigation).not.toBeVisible();
+  await expect(navigation).not.toBeVisible();
 });
 
 
 test("2026 comparison, per-90 display and detailed scoring filters persist", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".big-score").first()).toHaveText("930");
-  await expect(page.locator(".big-score").last()).toHaveText("979");
+  const goals = primaryCard(page).locator('[data-stat="goals"] b');
+  await showStats(page);
+  await expect(goals.first()).toHaveText("930");
+  await expect(goals.last()).toHaveText("979");
   await page.getByRole("button", { name: "2026", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("34");
+  await expect(goals.first()).toHaveText("34");
   await page.getByRole("button", { name: "Options", exact: true }).click();
   await page.getByRole("radio", { name: "Goals per 90 minutes", exact: true }).check();
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("0.93");
+  await expect(goals.first()).toHaveText("0.93");
   await page.getByRole("button", { name: "Goal types & set pieces", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("rowheader", { name: "Penalty goals", exact: true })).toBeVisible();
@@ -207,8 +210,8 @@ test("2026 comparison, per-90 display and detailed scoring filters persist", asy
   await page.getByRole("button", { name: "Options", exact: true }).click();
   await page.getByRole("radio", { name: "Total goals", exact: true }).check();
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.locator(".big-score").first()).toHaveText("21");
-  await expect(page.locator(".big-score").last()).toHaveText("11");
+  await expect(goals.first()).toHaveText("21");
+  await expect(goals.last()).toHaveText("11");
   await page.goto("/penalties");
   await page.getByRole("button", { name: "Overview", exact: true }).click();
   await page.reload();
@@ -216,42 +219,42 @@ test("2026 comparison, per-90 display and detailed scoring filters persist", asy
 });
 test("calendar explorer includes current years, restores filters and handles no appearances", async ({ page }) => {
   await page.goto("/seasons");
-  await expect(page.locator(".player-matchup .big-score").first()).toHaveText("930");
-  await expect(page.locator(".player-matchup .big-score").last()).toHaveText("979");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("930");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("979");
   await expect(page.locator(".year-table tbody tr")).toHaveCount(25);
   await expect(page.locator(".year-table thead th")).toHaveText(["YEAR", "MESSI", "RONALDO", "DIFFERENCE"]);
-  await expect(page.locator(".player-photo img")).toHaveCount(2);
-  await expect(page.locator(".player-card.messi")).toContainText("All years · 2002–2026 · Club + country");
-  await expect(page.locator(".player-card.messi")).toContainText("1,176 appearances · 96,747 minutes");
+  await expect(page.locator("#page-introduction img")).toHaveCount(2);
+  await expect(page.locator(".calendar-matchup h2")).toContainText("All years · 2002–2026 · Club + country");
+  await expect(page.locator('.calendar-matchup [data-player="messi"]')).toContainText("1,176 appearances · 96,747 minutes");
   await chooseOption(page, "Calendar statistic", "Goals + assists");
-  await expect(page.locator(".big-score")).toHaveText(["1,354", "1,240"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["1,354", "1,240"]);
   await chooseOption(page, "Calendar statistic", "Appearances");
-  await expect(page.locator(".big-score")).toHaveText(["1,176", "1,337"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["1,176", "1,337"]);
   await expect(page.getByRole("checkbox", { name: "Per 90 minutes" })).toBeDisabled();
   await chooseOption(page, "Calendar statistic", "Assists");
   await page.getByRole("button", { name: "Club", exact: true }).click();
   await chooseOption(page, "Calendar year", "2025");
-  await expect(page.locator(".player-matchup .big-score").first()).toHaveText("25");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("25");
   await page.reload();
-  await expect(page.locator(".player-matchup .big-score").last()).toHaveText("4");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("4");
   await page.getByRole("checkbox", { name: "Per 90 minutes" }).check();
   await chooseOption(page, "Calendar year", "2002");
-  await expect(page.locator(".player-matchup .big-score").first()).toHaveText("—");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("—");
   await expect(page.getByRole("button", { name: /download/i })).toHaveCount(0);
   await chooseOption(page, "Calendar year", "All years · 2002–2026");
   await chooseOption(page, "Calendar statistic", "Goals");
   await page.getByRole("button", { name: "Club + country", exact: true }).click();
-  await expect(page.locator(".big-score")).toHaveText(["0.87", "0.81"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["0.87", "0.81"]);
   await page.reload();
-  await expect(page.locator(".big-score")).toHaveText(["0.87", "0.81"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["0.87", "0.81"]);
   await page.getByRole("checkbox", { name: "Per 90 minutes" }).uncheck();
-  await expect(page.locator(".big-score")).toHaveText(["930", "979"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["930", "979"]);
 });
 
 
 test("all-years cards sum each scope and weight per-90 rates by combined minutes", async ({ page }) => {
   await page.goto("/seasons");
-  const scores = page.locator(".player-matchup .big-score");
+  const scores = page.locator("[data-focus-score]");
   const rate = page.getByRole("checkbox", { name: "Per 90 minutes" });
   async function tableTotals() {
     return page.locator(".year-table tbody tr").evaluateAll(rows => rows.reduce((totals, row) => {
@@ -286,6 +289,8 @@ test("expanded year, club, honours and tournament pages remain accessible", asyn
 
 test("custom dropdown supports keyboard selection, dismissal, long lists and accessible open menus", async ({ page }) => {
   await page.goto("/");
+  const goals = primaryCard(page).locator('[data-stat="goals"] b');
+  await primaryCard(page).locator("summary").press("Enter");
   const scope = page.getByRole("combobox", { name: "More comparisons", exact: true });
   await scope.focus();
   await page.keyboard.press("ArrowDown");
@@ -297,14 +302,14 @@ test("custom dropdown supports keyboard selection, dismissal, long lists and acc
   await expect(page.getByRole("option", { name: "International", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(scope).toHaveText("International");
-  await expect(page.locator(".big-score").first()).toHaveText("125");
+  await expect(goals.first()).toHaveText("125");
   await scope.click();
   await page.keyboard.press("Escape");
   await expect(scope).toBeFocused();
   await expect(page.locator(".site-body")).not.toHaveAttribute("inert");
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await scope.click();
-  await page.locator(".page-intro h1").click({ force: true });
+  await page.locator("#page-introduction h1").click({ force: true });
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await page.goto("/seasons");
   await chooseOption(page, "Calendar year", "2002");
@@ -312,7 +317,7 @@ test("custom dropdown supports keyboard selection, dismissal, long lists and acc
   const year = page.getByRole("combobox", { name: "Calendar year", exact: true });
   await expect(year).toHaveText("2002");
   for (const theme of ["dark", "light"]) {
-    if (await page.locator("html").getAttribute("data-theme") !== theme) await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+    if (await page.locator("html").getAttribute("data-theme") !== theme) await toggleTheme(page);
     await year.click();
     await expect(page.getByRole("option", { name: "2002", exact: true })).toHaveAttribute("aria-selected", "true");
     const box = await page.getByRole("listbox").boundingBox();

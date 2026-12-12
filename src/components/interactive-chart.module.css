@@ -1,4 +1,4 @@
-.panel { margin-block: var(--section-space,32px); border-block: 1px solid var(--border); background: transparent; overflow: hidden; }
+.panel { margin-block: var(--section-space,32px); border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--panel); padding-inline: var(--panel-space); overflow: hidden; }
 .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: var(--panel-space,24px) 0; border-bottom: 1px solid var(--border-subtle); }
 .header > div { min-width: 0; }
 .header h2 { margin: 6px 0 10px; font-family: var(--font-reading); font-size: var(--section-heading-size,24px); font-weight: 650; letter-spacing: -.025em; line-height: 1.3; }

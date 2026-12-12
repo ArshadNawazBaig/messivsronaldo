@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { playerArtworkColors, playerPortraits } from "./player-artwork";
 import { loadPlayerPortrait } from "./player-portrait-assets";
-import { renderPhotoCredit } from "./photo-credit-renderer";
+import { renderArtworkCredit } from "./artwork-credit-renderer";
 
 type Player = "messi" | "ronaldo";
 type SocialImageData = { goals: Record<Player, number>; asOf: string };
@@ -19,14 +19,14 @@ const uri = (buffer: Buffer, type = "image/png") =>
 function portraitLayer(images: Record<Player, Buffer>) {
   // Fade the sides and lower shirt into either theme without washing out faces.
   const cropHeight = 350;
-  const imageHeight = 600;
+  const imageHeight = cropHeight;
   const edges = [20, 830].map((left, index) =>
     `<clipPath id="portrait-${index}"><rect x="${left}" width="350" height="${cropHeight}"/></clipPath><mask id="portrait-sides-${index}" maskUnits="userSpaceOnUse" x="${left}" y="0" width="350" height="${cropHeight}"><rect x="${left}" width="350" height="${cropHeight}" fill="url(#side-fade)"/></mask>`,
   ).join("");
   const pictures = players.map((player, index) => {
     const imageWidth = imageHeight * playerPortraits[player].width / playerPortraits[player].height;
     const center = index === 0 ? 205 : 995;
-    const top = player === "messi" ? -55 : -20;
+    const top = 0;
     return `<g clip-path="url(#portrait-${index})" mask="url(#portrait-sides-${index})"><image href="${uri(images[player])}" x="${center - imageWidth / 2}" y="${top}" width="${imageWidth}" height="${imageHeight}"/></g>`;
   }).join("");
   return uri(Buffer.from(
@@ -70,7 +70,7 @@ export async function renderSocialImage(
         display: "flex", position: "absolute", inset: 0,
         backgroundImage: `linear-gradient(110deg,${c.messiTint} 0%,${c.canvas} 45%,${c.canvas} 55%,${c.ronaldoTint} 100%)`,
       }}/>
-      {/* Original geometric artwork provides depth without extra photography. */}
+      {/* Background pattern behind the portraits. */}
       <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", top: 0, left: 0 }}>
         <circle cx="194" cy="305" r="196" fill={c.messi} opacity={dark ? 0.055 : 0.045}/>
         <circle cx="194" cy="305" r="217" fill="none" stroke={c.messi} strokeWidth="1" opacity="0.15"/>
@@ -120,14 +120,12 @@ export async function renderSocialImage(
       <div style={{ display: "flex", position: "absolute", top: 404, left: 48, right: 48, gap: 20 }}>
         {players.map(player => {
           const value = goals[player].toLocaleString("en-US");
-          const blue = player === "messi";
+          const tint = player === "messi" ? c.messiTint : c.ronaldoTint;
           return <div key={player} style={{
             display: "flex", position: "relative", width: 542, height: 146,
             overflow: "hidden", borderRadius: 22,
-            border: `1px solid ${dark ? (blue ? "#507e995c" : "#a570765c") : (blue ? "#c9ddea" : "#e8d1cb")}`,
-            backgroundImage: dark
-              ? (blue ? "linear-gradient(125deg,#1c3544,#12212d)" : "linear-gradient(125deg,#402e37,#271b23)")
-              : (blue ? "linear-gradient(125deg,#ffffff,#e7f2fc)" : "linear-gradient(125deg,#ffffff,#fbece5)"),
+            border: `1px solid ${c.border}`,
+            backgroundImage: `linear-gradient(125deg,${tint},${c.badge})`,
             boxShadow: dark ? "0 8px 20px #00000030" : "0 6px 14px #24364a0c",
             padding: "16px 28px", alignItems: "center", justifyContent: "space-between",
           }}>
@@ -140,7 +138,7 @@ export async function renderSocialImage(
                 ALL-TIME CAREER
               </span>
               <span style={{ fontSize: 24, color: c.ink, fontWeight: 800, letterSpacing: -0.5 }}>
-                {blue ? "Lionel Messi" : "Cristiano Ronaldo"}
+                {player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}
               </span>
               <span style={{ fontSize: 15, color: c.muted }}>Club + international</span>
             </div>
@@ -166,7 +164,7 @@ export async function renderSocialImage(
         <span style={{ fontSize: 21, fontWeight: 800 }}>messivsronaldo17.com</span>
         <span style={{ fontSize: 16, color: c.muted }}>Stats as of {date}</span>
       </div>
-      {renderPhotoCredit(c.muted, { compact: true, bottom: 6 })}
+      {renderArtworkCredit(c.muted, { compact: true, bottom: 6 })}
     </div>,
     {
       width, height,

@@ -3,7 +3,7 @@ import { StatImageButton } from "@/components/admin-stat-export";
 import Link from "@/components/public-link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { awardsReviewed, awardComparisons, awardRows, awardTotals, honoursNavigation, type AwardSlug } from "@/lib/awards";
-import { PlayerMatchup } from "./player-matchup";
+import { FeaturedStat } from "./comparison-card";
 import { AwardChart } from "./award-chart";
 import { InteractiveChart } from "./interactive-chart";
 import styles from "./award-comparison.module.css";
@@ -25,7 +25,7 @@ export async function AwardComparison({ slug }: { slug: AwardSlug }) {
   });
   return <section className={styles.comparison} aria-label={award.label}>
     {slug === "ballon-dor" && articleAvailable && <Link className="text-link" href="/insights/ballon-dor-2026-contenders-stats">Ballon d’Or 2026: contenders, stats and voting guide<ArrowUpRight size={16} aria-hidden="true"/></Link>}
-    <PlayerMatchup values={awardTotals(slug)} label={award.cardLabel} accessibleLabel={award.cardLabel} context={award.context} exportData={{ title: award.cardLabel, context: award.context, date: awardsReviewed, note: award.note }} />
+    <FeaturedStat stat={{ values:awardTotals(slug), title: award.cardLabel, context: award.context, date: awardsReviewed, note: award.note }} />
     <div className={styles.coverage}><span className="section-kicker">Comparison scope</span><p>{award.note}</p></div>
     {slug !== "ballon-dor" && <InteractiveChart title={award.wins ? "Winning editions" : award.label}
       metrics={award.wins ? [{ id: "cumulative", label: "Cumulative" }, { id: "annual", label: "Annual totals" }] : rows.map((row, index) => ({ id: String(index), label: row.label, unit: row.percent ? "%" : undefined }))}

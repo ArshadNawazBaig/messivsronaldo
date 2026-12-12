@@ -33,7 +33,7 @@ This workspace's ignored `.env.local` sets the preview origin to `http://localho
 - `/club-stats` links to 25 separate two-year club-season pages, from `/club-stats/2002-2003` to `/club-stats/2026-2027`. Each includes all-competition club goals, assists, appearances, minutes, derived rates, source attribution and search metadata. This separate snapshot was reviewed on 29 September 2026; 2026/2027 is incomplete. From 2023/2024, Messi's figures use Ronaldo's season period, not a complete MLS season.
 - Eight club records and a team-honours table with participation and counting notes.
 - An interactive Ballon d'Or chart, accessible data table, and award history through the latest completed edition, 2025.
-- Player profiles, original explanatory articles, methodology and source register, coverage matrix, privacy information, photo credits, and a local correction-report generator.
+- Player profiles, original explanatory articles, methodology and source register, coverage matrix, privacy information, artwork credits, and a local correction-report generator.
 - Keyboard-accessible search, a mobile navigation drawer, persistent light/dark themes, visible focus states and reduced-motion support.
 - Shared styled dropdowns for comparison scope, scoring rate, calendar year/statistic and archived seasons, with keyboard navigation, selected checkmarks and responsive menus.
 - Canonical metadata, sitemap, robots controls, Open Graph image, JSON-LD, meaningful HTML content, a read-only comparison JSON endpoint, and an optional `llms.txt` content index.
@@ -128,7 +128,7 @@ src/lib/seasons.ts       Shared-era season data and aggregation
 src/lib/articles.ts      Original explanatory articles
 src/lib/site.ts          Origin, indexing controls and metadata helpers
 tests/                   Data checks and Playwright browser checks
-public/images/           Attributed player photographs
+public/images/           Player illustrations, flags and editorial graphics
 ```
 
 Photograph licenses and original authors are documented in `ASSET_LICENSES.md` and displayed at `/credits`.

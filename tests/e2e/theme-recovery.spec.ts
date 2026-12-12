@@ -1,3 +1,4 @@
+import { toggleTheme } from "./comparison-helpers";
 import { expect, test } from "@playwright/test";
 
 test("404 fallbacks preserve saved themes without React script or hydration errors", async ({ page }) => {
@@ -14,12 +15,12 @@ test("404 fallbacks preserve saved themes without React script or hydration erro
     expect(response?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { name: "A little wide of the mark." })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+    await toggleTheme(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(errors, path).toEqual([]);
   }
   await page.getByRole("link", { name: "Back to the overview" }).click();
-  await expect(page.locator(".player-matchup")).toBeVisible();
+  await expect(page.locator('[data-comparison-card="career"]')).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(errors).toEqual([]);
 });
@@ -38,8 +39,11 @@ test("client navigation into and out of a 404 retains the theme without script w
   page.on("console", message => {
     if (message.type() === "error" && !/^Failed to load resource: the server responded with a status of 404/.test(message.text())) errors.push(message.text());
   });
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("rivalry-theme")) localStorage.setItem("rivalry-theme", "light");
+  });
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+  await toggleTheme(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   // Use Next's exposed app router so the fallback is mounted through client
   // navigation, rather than making another full-document page.goto request.
@@ -49,7 +53,7 @@ test("client navigation into and out of a 404 retains the theme without script w
   });
   await expect(page.getByRole("heading", { name: "A little wide of the mark." })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+  await toggleTheme(page);
   await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Terms of use" }).click();
   await expect(page.getByRole("heading", { name: "Terms of use." })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -66,7 +70,7 @@ test("404 recovery still works when browser storage is unavailable", async ({ pa
   });
   await page.goto("/404", { waitUntil: "networkidle" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "Toggle light or dark theme" }).click();
+  await toggleTheme(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(errors).toEqual([]);
 });

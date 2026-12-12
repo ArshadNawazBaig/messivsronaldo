@@ -1,0 +1,393 @@
+:root:has(.rivalry-header) {
+  scroll-padding-top: 80px;
+}
+.rivalry-header {
+  background: var(--rivalry-chrome);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.rivalry-bar,
+.rivalry-brand,
+.rivalry-shortcuts,
+.rivalry-shortcuts a,
+.rivalry-tools,
+.rivalry-tools button,
+.rivalry-menu-title {
+  display: flex;
+  align-items: center;
+}
+.rivalry-bar {
+  width: min(calc(100% - 88px), 1216px);
+  height: 64px;
+  margin: auto;
+  justify-content: space-between;
+}
+.rivalry-brand {
+  font: italic 800 25px/1 var(--font-headline), sans-serif;
+  text-transform: uppercase;
+  gap: 9px;
+  white-space: nowrap;
+}
+.rivalry-shortcuts {
+  height: 100%;
+  gap: clamp(18px, 2.3vw, 38px);
+}
+.rivalry-shortcuts a,
+.rivalry-tools button {
+  position: relative;
+  height: 100%;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--rivalry-link);
+  white-space: nowrap;
+  letter-spacing: -0.012em;
+}
+.rivalry-shortcuts a:hover,
+.rivalry-tools button:hover {
+  color: var(--text);
+}
+.rivalry-shortcuts [aria-current] {
+  color: var(--accent);
+}
+.rivalry-shortcuts [aria-current]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 1px;
+  right: 1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.rivalry-tools {
+  gap: 18px;
+  height: 100%;
+}
+.rivalry-tools button {
+  background: none;
+  border: none;
+  padding: 0;
+  min-width: 28px;
+  justify-content: center;
+  color: var(--text);
+}
+.rivalry-tools .rivalry-menu {
+  background: var(--panel-raised);
+  gap: 8px;
+  border: 1px solid var(--border);
+  padding: 0 14px;
+  height: 36px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.rivalry-tools .rivalry-menu svg {
+  width: 18px;
+}
+.rivalry-tools .rivalry-menu:hover {
+  border-color: var(--muted);
+}
+.rivalry-header .mobile-label,
+.rivalry-tools .mobile-years,
+.rivalry-shortcuts svg {
+  display: none;
+}
+.rivalry-header .site-navigation[hidden] {
+  display: none;
+}
+.rivalry-header .site-navigation.is-open {
+  display: block;
+  position: absolute;
+  inset: calc(100% + 6px) max(20px, calc(50vw - 608px)) auto auto;
+  width: min(380px, calc(100% - 24px));
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 14px;
+}
+.rivalry-menu-title {
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 4px 0 8px 4px;
+}
+.rivalry-header .primary-navigation {
+  display: block;
+  padding: 10px 16px;
+}
+.rivalry-header .primary-nav-list {
+  display: block;
+}
+.rivalry-header .primary-nav-group {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 0;
+}
+.rivalry-header .primary-nav-trigger {
+  justify-content: space-between;
+  font-size: 13px;
+  width: 100%;
+  text-align: left;
+  min-height: 45px;
+  padding: 0 4px;
+  border: 0;
+}
+.rivalry-header .nav-dropdown {
+  position: static;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  box-shadow: none;
+  padding: 0 0 6px;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.rivalry-header .nav-dropdown a {
+  min-height: 40px;
+  padding-inline: 10px;
+}
+.rivalry-header .mobile-profile-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+.rivalry-header .mobile-profile-links a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.rivalry-header + .site-body {
+  --panel-radius: 14px;
+}
+.site-body .page-container.inner-page {
+  max-width: calc(960px + 2 * var(--page-gutter));
+  --section-space: 24px;
+  --panel-space: clamp(14px, 3vw, 24px);
+  --section-heading-size: clamp(19px, 3vw, 22px);
+}
+.rivalry-header + .site-body .section-kicker {
+  color: var(--accent);
+}
+@media (max-width: 1140px) {
+  .rivalry-bar {
+    width: calc(100% - 52px);
+  }
+  .rivalry-shortcuts {
+    gap: 2vw;
+  }
+}
+@media (max-width: 980px) {
+  .rivalry-shortcuts .archive-link {
+    display: none;
+  }
+  .rivalry-shortcuts {
+    gap: 3vw;
+  }
+}
+@media (max-width: 850px) {
+  .rivalry-bar {
+    width: calc(100% - 37px);
+  }
+  .rivalry-brand {
+    font-size: 22px;
+  }
+  .rivalry-shortcuts {
+    gap: 2.6vw;
+  }
+  .rivalry-tools {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  :root:has(.rivalry-header) {
+    --rivalry-bottom: calc(60px + env(safe-area-inset-bottom));
+    scroll-padding: 12px 0 calc(var(--rivalry-bottom) + 10px);
+  }
+  .rivalry-header {
+    position: relative;
+  }
+  .rivalry-header + .site-body {
+    padding-bottom: var(--rivalry-bottom);
+  }
+  .rivalry-bar {
+    width: calc(100% - 28px);
+    height: 54px;
+  }
+  .rivalry-brand {
+    font-size: 23px;
+    gap: 7px;
+  }
+  .rivalry-brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .rivalry-header .desktop-label {
+    display: none;
+  }
+  .rivalry-header .mobile-label,
+  .rivalry-tools .mobile-years,
+  .rivalry-shortcuts svg {
+    display: block;
+  }
+  .rivalry-tools .mobile-years {
+    padding: 4px;
+  }
+  .rivalry-tools {
+    gap: 13px;
+  }
+  .rivalry-shortcuts {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--rivalry-bottom);
+    padding: 0 20% env(safe-area-inset-bottom) 0;
+    background: var(--rivalry-chrome);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -5px 20px #060a111a;
+    gap: 0;
+  }
+  .rivalry-shortcuts a {
+    width: 25%;
+  }
+  .rivalry-shortcuts a,
+  .rivalry-tools .rivalry-menu {
+    justify-content: center;
+    flex-direction: column;
+    font-size: 11px;
+    gap: 5px;
+    line-height: 1.1;
+    color: var(--rivalry-link);
+  }
+  .rivalry-shortcuts [aria-current],
+  .rivalry-tools .rivalry-menu[aria-expanded="true"] {
+    color: var(--accent);
+  }
+  .rivalry-shortcuts [aria-current]:after {
+    top: -1px;
+    height: 2.5px;
+    left: 19%;
+    right: 19%;
+    border-radius: 0 0 5px 5px;
+  }
+  .rivalry-tools .rivalry-menu {
+    position: fixed;
+    width: 20%;
+    bottom: env(safe-area-inset-bottom);
+    right: 0;
+    padding: 0;
+    height: 59px;
+    border: 0;
+    background: none;
+  }
+  .rivalry-tools .rivalry-menu svg {
+    width: 20px;
+  }
+  .rivalry-header .site-navigation.is-open {
+    position: fixed;
+    inset: auto 12px calc(var(--rivalry-bottom) + 8px) auto;
+    max-height: calc(100dvh - var(--rivalry-bottom) - 22px);
+  }
+}
+
+.comparison-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+.comparison-feed .comparison-filters {
+  margin-block: 22px 16px;
+}
+.comparison-feed .comparison-toolbar {
+  flex-wrap: wrap;
+}
+.comparison-feed .comparison-toolbar .scope-tabs {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.site-body .comparison-feed .numbers-panel {
+  margin-block: 20px;
+}
+.comparison-feed .answer-card {
+  margin-bottom: 0;
+}
+.rivalry-header + .site-body .comparison:not(:has(.comparison-feed)) .comparison-filters {
+  margin-bottom: 18px;
+}
+@media (max-width: 760px) {
+  .comparison-feed {
+    gap: 13px;
+  }
+}
+@media (max-width: 369px) {
+  .comparison-feed {
+    gap: 10px;
+  }
+}
+
+.site-body .page-container.inner-page {
+  padding-top: 18px;
+}
+.site-body .inner-page > [data-breadcrumbs] {
+  margin-bottom: 8px;
+}
+.site-body .page-intro.comparison-intro {
+  display: block;
+  margin: 0 0 22px;
+}
+.site-body .page-intro.comparison-intro p {
+  margin: 12px auto 0;
+  max-width: 78ch;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.site-body .page-container .comparison > .comparison-filters {
+  margin-block: 24px 0;
+}
+.site-body :is(.comparison-filters, .inner-page) .scope-tabs button.selected {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+.site-body :is(.inner-page, .comparison-toolbar) :is(.select-trigger, .filter-button) {
+  border-radius: 8px;
+}
+.site-body .comparison > .snapshot-line {
+  margin-bottom: 12px;
+}
+.site-body .comparison > .data-update-note {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.site-body .comparison-feed details > .comparison-filters {
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .site-body .page-container.inner-page {
+    padding: 12px 12px 30px;
+  }
+  .site-body .inner-page > [data-breadcrumbs] {
+    font-size: 12px;
+  }
+  .site-body .page-intro.comparison-intro p {
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    margin: 10px 4px 0;
+  }
+  .site-body .page-intro.comparison-intro {
+    margin-bottom: 15px;
+  }
+}

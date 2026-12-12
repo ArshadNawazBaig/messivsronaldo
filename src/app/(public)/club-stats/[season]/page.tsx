@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/rivalry-hero";
 import { notFound } from "next/navigation";
 import { SummaryTable } from "@/components/archive-summary";
 import { ScoringAnalysis } from "@/components/scoring-analysis";
@@ -8,7 +9,7 @@ import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { EarlySeasonComparison } from "@/components/early-season-comparison";
 import Link from "@/components/public-link";
 import { PageContext } from "@/components/page-context";
-import { PlayerMatchup } from "@/components/player-matchup";
+import { FeaturedStat } from "@/components/comparison-card";
 import { clubSeasons, clubSeasonReviewDate, clubSeasonTitle, clubSeasonDescription, clubSeasonRows } from "@/lib/club-seasons";
 import { formatDate } from "@/lib/calendar";
 import { pageMetadata } from "@/lib/site";
@@ -39,20 +40,12 @@ export default async function ClubSeasonPage({ params }: Props) {
   const next = clubSeasons[index + 1];
   const startYear = Number(slug.slice(0, 4));
   const historicalSlug = `${startYear}-${String(startYear + 1).slice(2)}`;
-  const fmt = (value: number) => value.toLocaleString("en-US");
   return <div className="page-container inner-page">
     <PageContext path={`/club-stats/${slug}`} title={title} description={description} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/club-stats", name: "Club seasons" }, { path: `/club-stats/${slug}`, name: season.label }]} />
-    <div className="page-intro inner-intro"><div>
-      <span className="eyebrow">CLUB SEASON IN FOCUS</span>
-      <h1>{title}</h1>
-      <p>{description}</p>
+    <PageIntro heading={title}><p>{description}</p>
       {slug === "2008-2009" && <p><Link href="#ronaldo-2008-messi-2009">Ronaldo 2008 vs Messi 2009: comparing different seasons</Link></p>}
-      {season.alignedPeriod && <p>Messi’s club figures cover the same period as Ronaldo’s season. This is not a complete MLS calendar season.</p>}
-    </div></div>
-    <PlayerMatchup values={season.stats.goals} label="Goals" accessibleLabel="goals" context={`${season.label} · ${"All club competitions"}`} details={{
-      messi: `${fmt(season.stats.appearances.messi)} appearances · ${fmt(season.stats.minutes.messi)} minutes`,
-      ronaldo: `${fmt(season.stats.appearances.ronaldo)} appearances · ${fmt(season.stats.minutes.ronaldo)} minutes`,
-    }} exportData={{ title: "Club season goals", context: `${season.label} · All club competitions`, note: `Source reviewed ${clubSeasonReviewDate(season)}${season.inProgress ? " · Incomplete season" : ""}${season.alignedPeriod ? " · Messi in the same period as Ronaldo's season" : ""}` }} />
+      {season.alignedPeriod && <p>Messi’s club figures cover the same period as Ronaldo’s season. This is not a complete MLS calendar season.</p>}</PageIntro>
+    <FeaturedStat stat={{ values: season.stats.goals, title: "Club season goals", context: `${season.label} · All club competitions`, note: `Source reviewed ${clubSeasonReviewDate(season)}${season.inProgress ? " · Incomplete season" : ""}${season.alignedPeriod ? " · Messi in the same period as Ronaldo's season" : ""}` }} details={season.stats} />
     <section className={styles.clubSummary} aria-labelledby="club-season-summary" data-club-season-summary>
       <header className={styles.seasonHeading}>
         <div>

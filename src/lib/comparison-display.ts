@@ -1,0 +1,110 @@
+import { calendarDate, isCalendarDate } from "./calendar";
+import { players, type GoalMode, type Metric, type Pair, type Scope } from "./football";
+
+// ICU abbreviates September as either "Sept" or "Sep" depending on the host.
+// Use the same three-letter dates during server rendering and hydration.
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function formatCardDate(value: string) {
+  if (!isCalendarDate(value)) return value;
+  const date = calendarDate(value);
+  return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+export function hasFullCoverage(metric: Metric, scope: Scope, baselineDate: string) {
+  if (metric.group === "overview") return true;
+  return (
+    (metric.updatedThrough ?? baselineDate) >= scope.updatedThrough &&
+    !metric.coverage?.includes("partial coverage")
+  );
+}
+
+// Convert counts only. A partial scoring sample cannot be divided by minutes
+// or appearances from the entire competition.
+export function comparisonMetrics(scope: Scope, mode: GoalMode, baselineDate: string): Metric[] {
+  if (mode === "total") return scope.metrics;
+  const byTime = mode === "per-90";
+  const sample = byTime ? scope.minutes : scope.appearances;
+  if (sample.messi <= 0 || sample.ronaldo <= 0) return [];
+  const factor = byTime ? 90 : 1;
+  return scope.metrics
+    .filter(
+      (m) =>
+        !m.unit &&
+        !m.decimals &&
+        m.id !== "appearances" &&
+        m.id !== "minutes" &&
+        hasFullCoverage(m, scope, baselineDate)
+    )
+    .map((m) => ({
+      ...m,
+      decimals: 2,
+      values: {
+        messi: (m.values.messi * factor) / sample.messi,
+        ronaldo: (m.values.ronaldo * factor) / sample.ronaldo,
+      },
+    }));
+}
+
+export const displayModes = { total: "Totals", "per-90": "Per 90", "per-game": "Per game" };
+
+export function formatStat(value: number | null, decimals = 0) {
+  if (value === null || !Number.isFinite(value)) return "—";
+  return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function leader(pair: Pair) {
+  return pair.messi === pair.ronaldo ? null : pair.messi > pair.ronaldo ? "messi" : "ronaldo";
+}
+const gap = (pair: Pair) => Math.abs(pair.messi - pair.ronaldo);
+
+export function comparisonInsight(scope: Scope, mode: GoalMode, baselineDate: string) {
+  const goals = scope.goals;
+  const winner = leader(goals);
+  if (
+    mode === "per-90" &&
+    goals.messi > 0 &&
+    goals.ronaldo > 0 &&
+    scope.minutes.messi > 0 &&
+    scope.minutes.ronaldo > 0
+  ) {
+    const intervals = {
+      messi: Math.round(scope.minutes.messi / goals.messi),
+      ronaldo: Math.round(scope.minutes.ronaldo / goals.ronaldo),
+    };
+    const [first, second] =
+      intervals.messi <= intervals.ronaldo
+        ? (["messi", "ronaldo"] as const)
+        : (["ronaldo", "messi"] as const);
+    if (intervals[first] === intervals[second])
+      return `Both average a goal every ${intervals[first]} minutes, rounded to the nearest minute.`;
+    return `${players[first].short} averages a goal every ${intervals[first]} minutes, compared with ${intervals[second]} for ${players[second].short}.`;
+  }
+  if (mode === "per-game" && scope.appearances.messi && scope.appearances.ronaldo) {
+    return `Messi averages ${formatStat(
+      goals.messi / scope.appearances.messi,
+      2
+    )} goals per appearance and Ronaldo averages ${formatStat(
+      goals.ronaldo / scope.appearances.ronaldo,
+      2
+    )}.`;
+  }
+  const assists = scope.metrics.find((metric) => metric.id === "assists")?.values;
+  const nonPenalty = scope.metrics.find((metric) => metric.id === "non-penalty-goals");
+  const difference = gap(goals);
+  const first = winner
+    ? `${players[winner].short} leads by ${difference} ${difference === 1 ? "goal" : "goals"}.`
+    : `Both have scored ${goals.messi} goals.`;
+  if (nonPenalty && hasFullCoverage(nonPenalty, scope, baselineDate)) {
+    const other = leader(nonPenalty.values);
+    if (other && winner && other !== winner)
+      return first + ` Excluding penalties, ${players[other].short} leads by ${gap(nonPenalty.values)}.`;
+  }
+  if (!assists) return first;
+  const provider = leader(assists);
+  if (!provider) return first + ` Both have ${assists.messi} assists.`;
+  return (
+    first +
+    ` ${players[provider].short} has ${gap(assists)} more ${gap(assists) === 1 ? "assist" : "assists"}.`
+  );
+}

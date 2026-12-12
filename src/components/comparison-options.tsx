@@ -38,9 +38,9 @@ export function ComparisonOptions({ mode, onlyDifferences, onChange, totalLabel 
           <Popover.Close className={styles["options-close"]} aria-label="Close options"><X size={18} aria-hidden="true"/></Popover.Close>
         </div>
         <div className={styles["comparison-options-body"]}>
-          {totalLabel ? <div className={styles["options-display"]}><strong>{totalLabel}</strong><p className={styles["options-section-note"]}>The player cards show totals for this statistic.</p></div> : <fieldset ref={choices} className={styles["options-display"]}>
+          {totalLabel ? <div className={styles["options-display"]}><strong>{totalLabel}</strong><p className={styles["options-section-note"]}>This comparison shows totals for the selected statistic.</p></div> : <fieldset ref={choices} className={styles["options-display"]}>
             <legend>Goal display</legend>
-            <p className={styles["options-section-note"]}>Shown on the two player cards.</p>
+            <p className={styles["options-section-note"]}>Applies to goals, assists and other counts with complete records.</p>
             <div className={styles["options-display-choices"]}>{displays.map(({ value, label, description, icon: Icon }) => <label key={value} className={styles["options-display-choice"]} data-selected={mode === value || undefined}>
               <input type="radio" className={styles["options-native-control"]} name={`${uid}-goal-display`} value={value} checked={mode === value} onChange={() => onChange(value, onlyDifferences)} aria-label={label} aria-describedby={`${uid}-${value}-help`}/>
               <span className={styles["options-choice-icon"]}><Icon size={18} aria-hidden="true"/></span>
@@ -49,7 +49,7 @@ export function ComparisonOptions({ mode, onlyDifferences, onChange, totalLabel 
             </label>)}</div>
           </fieldset>}
           <label className={styles["options-tied-toggle"]}>
-            <span><strong>Hide tied metrics</strong><span id={`${uid}-ties-help`}>Only show stats where the totals differ.</span></span>
+            <span><strong>Hide tied metrics</strong><span id={`${uid}-ties-help`}>Only show table rows where the values differ.</span></span>
             <input ref={ties} type="checkbox" role="switch" className={styles["options-native-control"]} aria-label="Hide tied metrics" aria-describedby={`${uid}-ties-help`} checked={onlyDifferences} onChange={event => onChange(mode, event.target.checked)}/>
             <span className={styles["options-switch-track"]} aria-hidden="true"><span /></span>
           </label>

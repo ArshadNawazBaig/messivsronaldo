@@ -396,11 +396,10 @@ rollback releases, and the migration preview; check assigned aliases before
 deletion. No deployments were removed by this audit. Review retention under
 **Project → Settings → Security → Deployment Retention Policy**.
 
-The bundle optimization now uses literal cutout asset paths so Next's file
-tracing includes only renderer inputs instead of unrelated public photos/fonts.
-When replacing the cutout filenames, update `player-portrait-assets.ts` as well
-as `public/images/players/licenses.json`. Public originals remain available as
-static assets. Vercel builds also exclude the unused SQLite native addon; all
+The image renderers read the paired illustration from `public/images/brand/rivalry-duo.png`.
+Next pre-renders the individual portraits from the same source. When replacing it,
+keep the two equal frames or update the frame sizes in `src/lib/player-artwork.ts`.
+Vercel builds also exclude the unused SQLite native addon; all
 production database access requires PostgreSQL, while local SQLite remains
 supported. The local store rejects accidental Vercel use before opening a file.
 

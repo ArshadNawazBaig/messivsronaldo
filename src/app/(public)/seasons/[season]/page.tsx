@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/rivalry-hero";
 import { CalendarSummary, SeasonSummary } from "@/components/archive-summary";
 import { PageContext } from "@/components/page-context";
 import { RelatedReading } from "@/components/related-reading";
@@ -40,11 +41,7 @@ export default async function SeasonPage({ params }: {
         const title = calendarYearTitle(year.year);
         return <div className="page-container inner-page">
             <PageContext path={`/seasons/${season}`} title={title} description={`${comparison} ${coverage}`} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/seasons", name: "Years & seasons" }, { path: `/seasons/${season}`, name: String(year.year) }]} />
-            <div className="page-intro inner-intro"><div>
-                <span className="eyebrow">CALENDAR YEAR IN FOCUS</span>
-                <h1>{title}</h1>
-                <p>{comparison} {year.year === Number(snapshotDate.slice(0, 4)) ? `Year to date through ${snapshotLabel}.` : "A full January-to-December comparison."}</p>
-            </div></div>
+            <PageIntro heading={title}><p>{comparison} {year.year === Number(snapshotDate.slice(0, 4)) ? `Year to date through ${snapshotLabel}.` : "A full January-to-December comparison."}</p></PageIntro>
             <CalendarExplorer selected={season}/>
             <CalendarSummary year={year} years={calendarYears} hasUpdates={Boolean(coverageNote)} inProgress={year.year === Number(snapshotDate.slice(0, 4))} />
             <CalendarScopeReading year={year} />
@@ -57,5 +54,5 @@ export default async function SeasonPage({ params }: {
     if (!item)
         notFound();
     const fullSeason = `${season.slice(0, 4)}-${Number(season.slice(0, 4)) + 1}`;
-    return <div className="page-container inner-page"><PageContext path={`/seasons/${season}`} title={`Messi vs Ronaldo ${item.label}: Goals & Scoring Rates`} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/seasons", name: "Years & seasons" }, { path: `/seasons/${season}`, name: item.label }]} /><div className="page-intro inner-intro"><div><span className="eyebrow">SEASON IN FOCUS</span><h1>{`Messi vs Ronaldo, ${item.label}.`}</h1><p>A closer look at their league and Champions League campaigns, with the competition boundaries kept clear.</p><div className="archive-link"><Link href={`/club-stats/${fullSeason}`}>All club competitions</Link></div></div></div><SeasonExplorer selected={season}/><SeasonSummary season={item} /><CompetitionScopeReading season={item} /><RelatedReading path={`/seasons/${season}`} /></div>;
+    return <div className="page-container inner-page"><PageContext path={`/seasons/${season}`} title={`Messi vs Ronaldo ${item.label}: Goals & Scoring Rates`} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/seasons", name: "Years & seasons" }, { path: `/seasons/${season}`, name: item.label }]} /><PageIntro heading={`Messi vs Ronaldo, ${item.label}.`}><p>A closer look at their league and Champions League campaigns, with the competition boundaries kept clear.</p><div className="archive-link"><Link href={`/club-stats/${fullSeason}`}>All club competitions</Link></div></PageIntro><SeasonExplorer selected={season}/><SeasonSummary season={item} /><CompetitionScopeReading season={item} /><RelatedReading path={`/seasons/${season}`} /></div>;
 }

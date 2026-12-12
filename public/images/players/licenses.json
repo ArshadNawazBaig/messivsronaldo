@@ -4,7 +4,7 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "creditsUrl": "https://messivsronaldo17.com/credits",
-  "siteChanges": "Original JPEG files are unchanged. Background removed by The Rivalry using local foreground masks. Full-resolution cutout masters retain original visible RGB pixels; web copies are resized and encoded as lossless WebP. Website and export presentation may resize, compress, crop, mask edges, and overlay text. Photo adaptations and generated artwork incorporating these photos are licensed under CC BY-SA 4.0.",
+  "siteChanges": "Archived photography from earlier editions. Original JPEG files are unchanged. Background removed by The Rivalry using local foreground masks. Full-resolution cutout masters retain original visible RGB pixels; web copies are resized and encoded as lossless WebP. Website and export presentation may resize, compress, crop, mask edges, and overlay text. Photo adaptations and generated artwork incorporating these photos are licensed under CC BY-SA 4.0.",
   "photos": {
     "messi": {
       "width": 2059,
@@ -19,9 +19,7 @@
       "description": "Argentina v Egypt at the 2026 FIFA World Cup.",
       "cropCredit": "THIAGOW13",
       "sourceChanges": "Cropped by THIAGOW13. We use the original 2,059 × 3,088 crop uploaded on 13 July 2026, before the later upscaled revision.",
-      "src": "/images/players/messi-world-cup-2026.jpg",
       "cutout": {
-        "src": "/images/players/messi-world-cup-2026-cutout.webp",
         "width": 1200,
         "height": 1800,
         "sha256": "0cf309a741838901c4b0730ce364b8c1568bf4a8f424e39ba0f8436879d0aad6",
@@ -42,9 +40,7 @@
       "description": "Croatia v Portugal at the 2026 FIFA World Cup.",
       "cropCredit": "Bryan Berlin",
       "sourceChanges": "Cropped and rotated −0.3° by Bryan Berlin (Berlination), uploaded on 13 July 2026.",
-      "src": "/images/players/ronaldo-world-cup-2026.jpg",
       "cutout": {
-        "src": "/images/players/ronaldo-world-cup-2026-cutout.webp",
         "width": 1201,
         "height": 1800,
         "sha256": "bd3d9da59d3a3fbac10b880e4bb0aea0418c2a4a50cd40ff7da801ac0f3b5859",

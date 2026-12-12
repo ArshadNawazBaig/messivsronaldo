@@ -1,0 +1,26 @@
+import Link from "@/components/public-link";
+
+export function ArtworkCredits() {
+  return (
+    <div className="prose panel">
+      <h2>Player illustrations</h2>
+      <p>
+        We created the teal <Link href="/players/messi">Lionel Messi</Link> and pink{" "}
+        <Link href="/players/ronaldo">Cristiano Ronaldo</Link> portraits for The Rivalry with OpenAI ImageGen.
+        The same illustrations appear in comparisons, player profiles and graphics shared from the site.
+      </p>
+      <h2>Typography and icons</h2>
+      <p>
+        Barlow Condensed sets the headlines, Exo 2 sets the scores, and Inter and Roboto Condensed carry the
+        supporting text. We host these fonts locally under the SIL Open Font License. Lucide provides the
+        interface icons under the ISC license.
+      </p>
+      <h2>Earlier editions</h2>
+      <p>
+        Older graphics featuring photography by Bryan Berlin / WikiPortraits retain their original attribution
+        and CC BY-SA 4.0 terms. The <a href="/images/players/licenses.json">archived credits</a> identify the
+        original sources and crop authors.
+      </p>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function openHonours(page: Page) {
-  if (!await page.locator("#nav-trigger-honours").isVisible()) await page.locator(".header-menu-toggle").click();
+  if (!await page.locator("#nav-trigger-honours").isVisible()) await page.getByRole("button", { name: "Open menu" }).click();
   await page.locator("#nav-trigger-honours").click();
   await expect(page.locator("#nav-panel-honours")).toBeVisible();
   // A touch click in WebKit does not focus buttons for keyboard events.
@@ -41,9 +41,9 @@ test("award pages show scoped records, paired portraits and search metadata", as
     const response = await page.goto(`/${slug}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).not.toBeEmpty();
-    await expect(page.locator(".player-matchup .player-card")).toHaveCount(2);
-    await expect(page.locator(".messi .big-score")).toHaveText(messi);
-    await expect(page.locator(".ronaldo .big-score")).toHaveText(ronaldo);
+    await expect(page.locator("#page-introduction img")).toHaveCount(2);
+    await expect(page.locator('[data-focus-score="messi"]')).toHaveText(messi);
+    await expect(page.locator('[data-focus-score="ronaldo"]')).toHaveText(ronaldo);
     await expect(page.locator(".year-table thead th")).toHaveCount(3);
     await expect(page.getByRole("columnheader", { name: "Evidence", exact: true })).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/${slug}$`));
@@ -58,7 +58,7 @@ test("award pages show scoped records, paired portraits and search metadata", as
 
 test("new award pages are searchable and included in the sitemap", async ({ page, request }) => {
   await page.goto("/");
-  await page.locator(".header-search").click();
+  await page.getByRole("button", { name: "Search the site" }).click();
   await page.getByRole("textbox", { name: "Search pages" }).fill("Golden");
   await page.locator('.search-results a[href="/golden-boots"]').click();
   await expect(page).toHaveURL(/\/golden-boots$/);

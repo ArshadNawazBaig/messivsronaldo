@@ -88,7 +88,7 @@ export function comparisonQuestions(slug: string, data: PublishedData) {
   const scopeByPage: Record<string, ScopeId> = {
     "champions-league": "champions-league", international: "international", assists: "career", "2026": "2026",
     "world-cup": "world-cup", "copa-america-vs-euros": "copa-euros", "head-to-head": "head-to-head",
-    clubs: "current-clubs", penalties: "career", "hat-tricks": "career", league: "league", "european-clubs": "european-clubs", records: "career",
+    clubs: "club", penalties: "career", "hat-tricks": "career", league: "league", "european-clubs": "european-clubs", records: "career",
   };
   const id = scopeByPage[slug];
   if (!id) return [];

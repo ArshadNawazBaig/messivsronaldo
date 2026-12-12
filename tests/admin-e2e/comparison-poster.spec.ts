@@ -150,8 +150,9 @@ test("admin previews both players, changes competition and downloads a compariso
 test("export studio zooms without regenerating and keeps the previous preview while updating", async ({ page }, info) => {
   test.setTimeout(90000);
   await login(page);
+  await page.addInitScript(() => localStorage.setItem("rivalry-theme", "light"));
   await page.goto("/");
-  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: /^Download image:/ }).first().click();
   const dialog = page.getByRole("dialog", { name: "A stat worth sharing." });
   await dialog.getByRole("button", { name: "Comparison poster", exact: true }).click();

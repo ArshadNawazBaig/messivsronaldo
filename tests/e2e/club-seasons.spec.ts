@@ -36,7 +36,7 @@ test("all club seasons return their own stats, sources and search metadata witho
       await expect(page.locator('[data-club-seasons] [aria-current="page"]')).toHaveText(season.inProgress ? `${season.label} · In progress` : season.label);
       const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
       expect(schemas.find(node => node["@type"] === "WebPage").description).toBe(description);
-      if (season.alignedPeriod) await expect(page.locator(".inner-intro")).toContainText("not a complete MLS calendar season");
+      if (season.alignedPeriod) await expect(page.locator("#page-introduction")).toContainText("not a complete MLS calendar season");
     }
     await page.goto("/club-stats/2002-2003");
     await expect(page.locator('[data-club-season-summary] tbody tr').last().locator("td").first()).toHaveText("—");

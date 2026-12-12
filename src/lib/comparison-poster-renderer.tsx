@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Embedded local artwork for ImageResponse. */
 import { loadPlayerPortrait } from "./player-portrait-assets";
-import { renderPhotoCredit } from "./photo-credit-renderer";
+import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -50,7 +50,7 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
   const portraitBottom = tableBottom + 12;
   const halfWidth = width / 2;
   const portraitWidth = 384 * layout.photoScale;
-  const portraitHeight = 576 * layout.photoScale;
+  const portraitHeight = Math.min(512 * layout.photoScale, layout.tableHeaderTop - layout.headTop + 26);
   // Every row uses the same size, including long counts and decimal rates.
   const valueFontSize = Math.min(
     layout.valueSize,
@@ -144,7 +144,7 @@ export async function renderComparisonPoster(request: ComparisonPosterRequest, p
       <div style={{ display: "flex", position: "absolute", top: tableBottom + 14, left: frame.left, width: frame.width, fontSize: story ? 16 : 13, lineHeight: 1.4, color: colors.muted }}>
         {poster.notes.join(" ")}
       </div>
-      {renderPhotoCredit(colors.muted)}
+      {renderArtworkCredit(colors.muted)}
     </div>,
     { width, height, fonts: [
       { name: "Inter", data: regular, weight: 400 },

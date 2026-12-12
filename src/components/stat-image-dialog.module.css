@@ -19,7 +19,7 @@
   animation: studio-enter 220ms ease-out;
 }
 .dialog::backdrop {
-  background: #08120ec4;
+  background: #080d15c4;
   backdrop-filter: blur(9px);
 }
 .shell {
@@ -155,16 +155,16 @@
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 4px;
-  background: linear-gradient(115deg, #dbeaf0, #fafaf7 55%, #eed6d0);
+  background: linear-gradient(115deg, #d6f6f4, #f5f7fa 55%, #ffe6f0);
   box-shadow: 0 2px 4px #0001;
-  color: #20667d;
+  color: #007472;
   direction: ltr;
 }
 .designArt b { position: absolute; top: 3px; inset-inline-start: 8px; font: 800 29px/1.1 var(--font-display), sans-serif; }
-.miniMessi, .miniRonaldo { position: absolute; top: 5px; left: 7px; width: 30px; height: 37px; background: url('/images/players/messi-world-cup-2026-cutout.webp') center top / 100% auto no-repeat; }
-.miniRonaldo { left: 20px; background-image: url('/images/players/ronaldo-world-cup-2026-cutout.webp'); background-size: 100% auto; background-position: center top; }
+.miniMessi, .miniRonaldo { position: absolute; top: 5px; left: 7px; width: 30px; height: 37px; background: url('/images/illustrations/messi.png') center top / 100% auto no-repeat; }
+.miniRonaldo { left: 20px; background-image: url('/images/illustrations/ronaldo.png'); background-size: 100% auto; background-position: center top; }
 [data-design='comparison'] .miniMessi { left: -2px; }
-.miniLines { position: absolute; bottom: 6px; left: 7px; right: 7px; height: 8px; border-top: 2px solid #315a4059; border-bottom: 2px solid #315a4030; background: #f7faf0bb; }
+.miniLines { position: absolute; bottom: 6px; left: 7px; right: 7px; height: 8px; border-top: 2px solid #14192459; border-bottom: 2px solid #315a4030; background: #f7faf0bb; }
 .themes { display: flex; gap: 6px; padding: 4px; background: var(--bg); border-radius: 10px; }
 .themes button {
   display: flex;
@@ -295,8 +295,8 @@
 .exportInfo strong { font-size: 12px; font-weight: 600; }
 .exportInfo span { color: var(--muted); font-size: 10px; }
 .actions { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; }
-.primary { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; min-width: 160px; border: 0; border-radius: 8px; background: #315a40; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; padding: 12px 18px; transition: background 160ms, transform 160ms; }
-.primary:hover { background: #244630; transform: translateY(-1px); }
+.primary { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; min-width: 160px; border: 0; border-radius: 8px; background: var(--brand-accent); color: #0a0d12; font-size: 12px; font-weight: 600; text-decoration: none; padding: 12px 18px; transition: background 160ms, transform 160ms; }
+.primary:hover { background: #deff54; transform: translateY(-1px); }
 .primary:disabled { opacity: .6; transform: none; }
 .secondaryActions { display: flex; gap: 8px; }
 .secondaryActions :is(a, button), .error button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); font-size: 11px; text-decoration: none; }

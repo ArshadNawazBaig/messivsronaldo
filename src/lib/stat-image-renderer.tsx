@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- ImageResponse renders local assets with Satori, not next/image. */
 import { loadPlayerPortrait } from "./player-portrait-assets";
-import { renderPhotoCredit } from "./photo-credit-renderer";
+import { renderArtworkCredit } from "./artwork-credit-renderer";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -39,16 +39,16 @@ function portraitLayer(
   const half = 1080 / shown.length;
   const pictures = shown
     .map((player, index) => {
-      const h = imageHeight * 1.45;
+      const h = imageHeight;
       const w = (h * playerPortraits[player].width) / playerPortraits[player].height;
       const left = index * half;
-      return `<g clip-path="url(#crop${index})"><image href="${dataUri(player === "messi" ? messi : ronaldo)}" x="${left + (half - w) / 2}" y="${-imageHeight * 0.03}" width="${w}" height="${h}" mask="url(#sides${index})"/></g>`;
+      return `<g clip-path="url(#crop${index})"><image href="${dataUri(player === "messi" ? messi : ronaldo)}" x="${left + (half - w) / 2}" y="0" width="${w}" height="${h}" mask="url(#sides${index})"/></g>`;
     })
     .join("");
   const defs = shown
     .map((player, index) => {
       const imageWidth =
-        (imageHeight * 1.45 * playerPortraits[player].width) / playerPortraits[player].height;
+        (imageHeight * playerPortraits[player].width) / playerPortraits[player].height;
       const maskWidth = Math.min(half, imageWidth);
       const maskLeft = index * half + (half - maskWidth) / 2;
       return `<clipPath id="crop${index}"><rect x="${index * half}" width="${half}" height="${height}"/></clipPath><mask id="sides${index}" maskUnits="userSpaceOnUse" x="${index * half}" y="0" width="${half}" height="${height}"><rect x="${maskLeft}" width="${maskWidth}" height="${height}" fill="url(#horizontal)"/></mask>`;
@@ -395,7 +395,7 @@ export async function renderStatImage({
           AS OF {dateLabel}
         </span>
       </div>
-      {renderPhotoCredit(colors.muted, { player: players === "both" ? undefined : players, bottom: story ? 103 : 12 })}
+      {renderArtworkCredit(colors.muted, { bottom: story ? 103 : 12 })}
     </div>,
     {
       width,

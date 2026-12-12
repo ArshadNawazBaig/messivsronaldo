@@ -1,17 +1,15 @@
 "use client";
 import { toggleTheme } from "./theme-initializer";
-import { playerPhotoLicense } from "@/lib/player-artwork";
 import { SocialLinks } from "./social-links";
 import { NavigationIcon } from "./ui/navigation-icon";
 import { useFootballData } from "@/components/data-provider";
-import { players } from "@/lib/football";
 import { honoursNavigation } from "@/lib/awards";
 import { toolLinks } from "@/lib/tools";
 import Link from "@/components/public-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Moon, Search, Shield, Sun, Swords, X } from "lucide-react";
 const comparisonItems = [
     { href: "/", label: "Overview" },
     { href: "/compare", label: "Compare stats" },
@@ -51,9 +49,6 @@ function isActivePath(pathname: string, href: string) {
     return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }
 const searchItems = [{ href: "/glossary", label: "Football statistics glossary" }, { href: "/answers", label: "Quick answers" }, { href: "/tools", label: "Tools & games" }, ...toolLinks.filter(tool => tool.href !== "/scoring-calculator").map(tool => ({ href: tool.href, label: tool.label })), { href: "/scoring-calculator", label: "Scoring calculator" }, ...[["terms", "Terms of use"], ["privacy", "Privacy policy"], ["cookies", "Cookie policy"], ["disclaimer", "Editorial disclaimer"], ["accessibility", "Accessibility"], ["contact", "Contact & corrections"], ["sitemap", "Site map"]].map(([slug, label]) => ({ href: `/${slug}`, label })), ...navItems, { href: "/penalties", label: "Penalties & conversion" }, { href: "/free-kicks", label: "Free kicks & goal types" }, { href: "/hat-tricks", label: "Hat-tricks" }, { href: "/head-to-head", label: "Direct head-to-head meetings" }, { href: "/copa-america-vs-euros", label: "Copa América vs Euros" }, { href: "/european-clubs", label: "European club records" }, { href: "/league", label: "All domestic leagues" }, { href: "/records", label: "Records & race to 1,000" }, { href: "/goals", label: "Career goals" }, { href: "/assists", label: "Understanding assists" }, { href: "/methodology", label: "Sources & methodology" }, { href: "/insights", label: "The reading room" }, { href: "/players/messi", label: "Lionel Messi profile" }, { href: "/players/ronaldo", label: "Cristiano Ronaldo profile" }];
-export function Brand() {
-    return <Link href="/" className="brand" aria-label="The Rivalry home"><Image className="brand-symbol" src="/images/brand/the-rivalry-mark-lime.svg" width={40} height={40} alt="" unoptimized/><span>THE<span className="brand-second">RIVALRY<span className="brand-period">.</span></span></span></Link>;
-}
 const navigationGroups: {
     id: string;
     label: string;
@@ -68,6 +63,15 @@ const navigationGroups: {
     { id: "honours", label: "Trophies & awards", items: honoursItems },
     { id: "reading", label: "Read & research", items: [...editorialItems, { href: "/updates", label: "Update log" }, { href: "/about", label: "About the project" }] },
 ];
+const shortcuts = [
+    { href: "/", label: "All time", icon: ChartNoAxesColumn },
+    { href: "/clubs", label: "Club", icon: Shield },
+    { href: "/international", label: "International", mobile: "Country", icon: Globe2 },
+    { href: "/head-to-head", label: "Head to head", mobile: "H2H", icon: Swords },
+];
+function ThemeButton() {
+    return <button className="icon-button theme-toggle" aria-label="Toggle light or dark theme" onClick={toggleTheme}><Moon size={19} className="theme-light-icon" aria-hidden="true"/><Sun size={19} className="theme-dark-icon" aria-hidden="true"/></button>;
+}
 function SiteHeader({ pathname, onSearch }: {
     pathname: string;
     onSearch: () => void;
@@ -85,13 +89,13 @@ function SiteHeader({ pathname, onSearch }: {
             }
         };
         // A resize must not leave focus inside a menu that is becoming hidden.
-        const media = window.matchMedia("(max-width: 1000px)");
+        const media = window.matchMedia("(max-width: 760px)");
         const resetNavigation = () => {
             if (header.current?.contains(document.activeElement)) {
                 if (media.matches)
                     menuButton.current?.focus();
                 else
-                    header.current?.querySelector<HTMLElement>(".brand")?.focus();
+                    header.current?.querySelector<HTMLElement>("a")?.focus();
             }
             setMenuOpen(false);
             setOpenGroup(null);
@@ -103,7 +107,7 @@ function SiteHeader({ pathname, onSearch }: {
             media.removeEventListener("change", resetNavigation);
         };
     }, []);
-    return <header ref={header} className="site-header" onKeyDown={event => {
+    return <header ref={header} className="rivalry-header" onKeyDown={event => {
             if (event.key !== "Escape")
                 return;
             if (openGroup) {
@@ -118,22 +122,32 @@ function SiteHeader({ pathname, onSearch }: {
                 event.preventDefault();
             }
         }}>
-    <div className="site-masthead">
-      <div className="masthead-identity"><Brand /><p>Two careers.<br /><strong>Every chapter.</strong></p></div>
-      <div className="header-players" aria-label="Player profiles">
-        {(["messi", "ronaldo"] as const).map(player => <Link href={`/players/${player}`} key={player} className="header-player" aria-label={`${player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"} profile`} aria-current={pathname === `/players/${player}` ? "page" : undefined} onClick={closeNavigation}>
-          <span className={`header-player-photo ${player}`}><Image src={players[player].image} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="60px" loading="lazy"/></span>
-          <span>{player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}<small>{player === "messi" ? "Argentina · No. 10" : "Portugal · No. 7"}</small></span>
-        </Link>)}
-      </div>
-      <div className="header-tools">
-        <button className="header-search" onClick={() => { closeNavigation(); onSearch(); }} aria-label="Search the site"><Search size={18} aria-hidden="true"/><span>Search</span><kbd>⌘ K</kbd></button>
-        <button className="icon-button theme-toggle" aria-label="Toggle light or dark theme" onClick={toggleTheme}><Moon size={19} className="theme-light-icon" aria-hidden="true"/><Sun size={19} className="theme-dark-icon" aria-hidden="true"/></button>
-        <button className="header-menu-toggle" ref={menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(!menuOpen); setOpenGroup(null); }}>{menuOpen ? <X size={21} aria-hidden="true"/> : <Menu size={21} aria-hidden="true"/>}<span>Menu</span></button>
+    <div className="rivalry-bar">
+      <Link href="/" className="rivalry-brand" aria-label="The Rivalry home" onClick={closeNavigation}>
+        <Image src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt="" unoptimized/>The Rivalry
+      </Link>
+      <nav className="rivalry-shortcuts" aria-label="Comparisons">
+        {shortcuts.map(({ href, label, mobile, icon: Icon }) =>
+          <Link key={href} href={href} onClick={closeNavigation} aria-current={isActivePath(pathname, href) ? "page" : undefined}>
+            <Icon size={20} aria-hidden="true"/>
+            {mobile ? <><span className="desktop-label">{label}</span><span className="mobile-label">{mobile}</span></> : label}
+          </Link>
+        )}
+        <Link className="archive-link" href="/seasons" aria-current={isActivePath(pathname, "/seasons") ? "page" : undefined} onClick={closeNavigation}>By year</Link>
+        <Link className="archive-link" href="/honours" aria-current={pathname === "/honours" ? "page" : undefined} onClick={closeNavigation}>Honours</Link>
+      </nav>
+      <div className="rivalry-tools">
+        <Link className="mobile-years" href="/seasons" aria-label="Stats by year" onClick={closeNavigation}><CalendarDays size={20}/></Link>
+        <button onClick={() => { closeNavigation(); onSearch(); }} aria-label="Search the site"><Search size={20} aria-hidden="true"/></button>
+        <button className="rivalry-menu" ref={menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(!menuOpen); setOpenGroup(null); }}>
+          {menuOpen ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}
+          <span className="desktop-label">Menu</span><span className="mobile-label">More</span>
+        </button>
       </div>
     </div>
-    <div className={`site-navigation ${menuOpen ? "is-open" : ""}`} id="main-navigation">
+    <div className={`site-navigation ${menuOpen ? "is-open" : ""}`} id="main-navigation" hidden={!menuOpen}>
       <nav className="primary-navigation" aria-label="Main navigation">
+        <div className="rivalry-menu-title">Explore The Rivalry<ThemeButton/></div>
         <ul className="primary-nav-list">
           {navigationGroups.map(group => {
             const active = group.href ? isActivePath(pathname, group.href) : group.items?.some(item => isActivePath(pathname, item.href));
@@ -141,8 +155,12 @@ function SiteHeader({ pathname, onSearch }: {
             return <li key={group.id} className={`primary-nav-group ${active ? "is-current" : ""}`} onBlur={event => {
                     // Safari can blur to no target when a menu link is tapped.
                     // Keep it mounted for the click; outside pointers already dismiss it.
-                    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
-                        setOpenGroup(current => current === group.id ? null : current);
+                    const next = event.relatedTarget;
+                    if (!next || event.currentTarget.contains(next)) return;
+                    // Collapsing on pointer down moves the other button before click
+                    // in a bottom-anchored menu. Its own click switches the group.
+                    if (next.matches("#main-navigation :active")) return;
+                    setOpenGroup(current => current === group.id ? null : current);
                 }}>
               {group.href ? <Link className="primary-nav-trigger" href={group.href} aria-current={active ? "page" : undefined} onClick={closeNavigation}>{group.label}</Link> : <>
                 <button id={`nav-trigger-${group.id}`} className="primary-nav-trigger" aria-expanded={expanded} aria-controls={`nav-panel-${group.id}`} onClick={() => setOpenGroup(expanded ? null : group.id)} onKeyDown={event => {
@@ -213,13 +231,12 @@ export function SiteShell({ children, articleLinks }: {
     <div className="site-body">
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
-        <div className="footer-intro"><span className="footer-brand">THE RIVALRY<span>.</span></span><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
+        <div className="footer-intro"><Link href="/" className="rivalry-brand"><Image src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt="" unoptimized/>The Rivalry</Link><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
         <nav className="footer-navigation" aria-label="Footer navigation">
-          <div><span className="section-kicker">THE PROJECT</span><div className="footer-links"><Link href="/about">About</Link><Link href="/methodology">Our data</Link><Link href="/glossary">Football statistics glossary</Link><Link href="/updates">Update log</Link><Link href="/credits">Photo credits</Link></div></div>
+          <div><span className="section-kicker">THE PROJECT</span><div className="footer-links"><Link href="/about">About</Link><Link href="/methodology">Our data</Link><Link href="/glossary">Football statistics glossary</Link><Link href="/updates">Update log</Link><Link href="/credits">Artwork credits</Link></div></div>
           <div><span className="section-kicker">INFORMATION</span><div className="footer-links"><Link href="/terms">Terms of use</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookies</Link><Link href="/disclaimer">Disclaimer</Link></div></div>
           <div><span className="section-kicker">FIND YOUR WAY</span><div className="footer-links"><Link href="/contact">Contact &amp; corrections</Link><Link href="/accessibility">Accessibility</Link><Link href="/sitemap">Site map</Link><Link href="/admin">Admin</Link></div></div>
         </nav>
-        <p className="photo-attribution" lang="en">Player photos: {playerPhotoLicense.credit} · <a href={playerPhotoLicense.licenseUrl} rel="license">CC BY-SA 4.0</a> · <Link href="/credits">Sources, crops &amp; reuse</Link></p>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} The Rivalry. An independent football project.</span><Link className="footer-update" href="/updates"><span>Last updated <time dateTime={lastUpdatedAt}>{lastUpdatedLabel}</time></span><ArrowUpRight size={13} aria-hidden="true"/></Link></div>
       </footer>
     </div>

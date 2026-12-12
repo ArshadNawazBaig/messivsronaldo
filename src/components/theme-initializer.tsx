@@ -5,18 +5,17 @@ import { useServerInsertedHTML } from "next/navigation";
 
 // Keep this function self-contained: it also runs before paint in the server HTML.
 function initializeTheme() {
-  let preference = "system";
+  let preference = "dark";
   try {
     const saved = localStorage.getItem("rivalry-theme");
     if (saved === "dark" || saved === "light") preference = saved;
-  } catch { /* System preference still works when storage is blocked. */ }
+  } catch { preference = "system"; }
   const root = document.documentElement;
   root.dataset.themePreference = preference;
   root.dataset.theme = preference === "system"
     ? window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
     : preference;
 }
-const themeScript = `(${initializeTheme.toString()})();`;
 
 export function toggleTheme() {
   const root = document.documentElement;
@@ -33,7 +32,7 @@ export function ThemeInitializer() {
     inserted.current = true;
     // Emit executable JavaScript only into the initial server HTML. A 404 can
     // remount the root layout on the client, where inline script JSX is inert.
-    return <script id="rivalry-theme-init" dangerouslySetInnerHTML={{ __html: themeScript }} />;
+    return <script id="rivalry-theme-init" dangerouslySetInnerHTML={{ __html: `(${initializeTheme.toString()})();` }} />;
   });
 
   useLayoutEffect(() => {

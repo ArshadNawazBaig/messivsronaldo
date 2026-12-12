@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("every sitemap URL is unique, loads successfully, and has a matching canonical", async ({ request }) => {
+test("every sitemap URL has a unique canonical and uses the illustrated site layout", async ({ request }) => {
   test.setTimeout(120_000);
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
@@ -14,7 +14,16 @@ test("every sitemap URL is unique, loads successfully, and has a matching canoni
   for (const [index, path] of paths.entries()) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
-    const canonical = (await response.text()).match(/rel="canonical" href="([^"]+)"/)?.[1];
+    const html = await response.text();
+    expect(html, path).toContain('class="rivalry-header"');
+    expect(html, path).toContain('id="page-introduction"');
+    expect(html.match(/<h1\b/g), path).toHaveLength(1);
+    const artwork = path.startsWith("/players/")
+      ? `/images/illustrations/${path.split("/").at(-1)}.png`
+      : "/images/brand/rivalry-duo.png";
+    expect(html.replaceAll(/%2F/gi, "/"), path).toContain(artwork);
+    expect(html, path).not.toMatch(/world-cup-2026(?:-cutout)?\.(?:jpg|webp)/);
+    const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     expect(canonical, path).toBe(urls[index]);
   }
 });
@@ -61,7 +70,7 @@ test("unknown routes return a branded 404 and let visitors recover", async ({ pa
   }
   await page.getByRole("link", { name: "Back to the overview" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.locator(".player-matchup")).toBeVisible();
+  await expect(page.locator('[data-comparison-card="career"]')).toBeVisible();
   expect(errors, "recovering from a missing page").toEqual([]);
 });
 

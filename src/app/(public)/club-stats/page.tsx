@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/rivalry-hero";
 import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { ClubSeasonChart } from "@/components/record-charts";
 import Link from "@/components/public-link";
@@ -13,7 +14,7 @@ export async function generateMetadata() { return pageMetadata(title, descriptio
 export default function ClubSeasonsPage() {
   return <div className="page-container inner-page">
     <PageContext path="/club-stats" title={title} description={description} kind="CollectionPage" players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/club-stats", name: "Club seasons" }]} />
-    <div className="page-intro inner-intro"><div><span className="eyebrow">CLUB SEASON IN FOCUS</span><h1>{title}</h1><p>{description}</p></div></div>
+    <PageIntro heading={title}><p>{description}</p></PageIntro>
     <ClubSeasonNavigation />
     <ClubSeasonChart />
     <section className="panel"><div className="panel-heading"><h2>Club season goals</h2></div>

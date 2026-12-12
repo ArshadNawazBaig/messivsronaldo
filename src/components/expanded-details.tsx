@@ -9,7 +9,7 @@ export async function CurrentHighlights() {
     const { scopes, snapshotLabel } = await getPublishedData();
     const highlights = [
         { href: "/2026", title: "2026 goals", values: scopes["2026"].goals, detail: "Club & country this calendar year" },
-        { href: "/clubs", title: "Current club goals", values: scopes["current-clubs"].goals, detail: "Inter Miami / Al Nassr" },
+        { href: "/clubs#scope=current-clubs", title: "Current club goals", values: scopes["current-clubs"].goals, detail: "Inter Miami / Al Nassr" },
         { href: "/records", title: "Goals to reach 1,000", values: { messi: Math.max(0, 1000 - scopes.career.goals.messi), ronaldo: Math.max(0, 1000 - scopes.career.goals.ronaldo) }, detail: `Career totals through ${snapshotLabel}` },
     ];
     return <section className="current-strip" aria-label="2026 highlights">{highlights.map(item => <article className="current-tile" key={item.href}><Link href={item.href}><span className="current-title">{item.title}<ArrowUpRight size={15}/></span><strong><span className="messi-text"><small>Messi</small>{item.values.messi}</span><span className="ronaldo-text"><small>Ronaldo</small>{item.values.ronaldo}</span></strong><p>{item.detail}</p></Link><StatImageButton stat={{ title: item.title, context: item.detail, values: item.values, lowerIsBetter: item.href === "/records" }}/></article>)}</section>;

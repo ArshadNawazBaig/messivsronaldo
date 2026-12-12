@@ -124,6 +124,9 @@ test("admin previews and downloads the current stat in every format and each pla
     if (request.url().endsWith("/api/admin/stat-image"))
       responses.push(request.postDataJSON());
   });
+  await expect(page.getByRole("button", { name: "Download image: Goals per 90 minutes", exact: true })).toBeVisible();
+  // Minutes per goal is already a rate and is listed with the unscaled records.
+  await page.getByRole("region", { name: "International career" }).getByRole("button", { name: "Totals", exact: true }).click();
   const trigger = page.getByRole("button", {
     name: "Download image: Minutes per goal",
     exact: true,
@@ -303,9 +306,9 @@ test("image themes default to the site theme and allow independent changes", asy
     ),
   ).toEqual([]);
   await dialog.getByRole("button", { name: "Close image preview" }).click();
-  await page
-    .getByRole("button", { name: "Toggle light or dark theme", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Toggle light or dark theme", exact: true }).click();
+  await page.getByRole("button", { name: "Close menu" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const reopenedRequest = page.waitForRequest((request) =>
     request.url().endsWith("/api/admin/stat-image"),

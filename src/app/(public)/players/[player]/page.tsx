@@ -1,6 +1,5 @@
 import { PageContext } from "@/components/page-context";
 import { playerEntity } from "@/lib/page-semantics";
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
@@ -9,11 +8,10 @@ import { ClubBreakdown, teamTrophyTotals } from "@/components/expanded-details";
 import Link from "@/components/public-link";
 import { players, type PlayerId, type ScopeId } from "@/lib/data";
 import { awardComparisons, awardsReviewed } from "@/lib/awards";
-import { playerArtworkStyle, playerPortraits } from "@/lib/player-artwork";
+import { playerPortraits } from "@/lib/player-artwork";
 import { getPublishedData } from "@/lib/server-data";
 import { jsonLd, pageMetadata, siteUrl } from "@/lib/site";
 import styles from "./profile.module.css";
-import portraitStyles from "@/components/player-portrait.module.css";
 import { PlayerCareerChart } from "@/components/record-charts";
 
 export function generateStaticParams() { return []; }
@@ -45,14 +43,14 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
   const headlineMetrics = scopes.career.metrics.filter(metric => ["goals", "assists", "appearances"].includes(metric.id));
   const detailMetrics = scopes.career.metrics.filter(metric => ["minutes", "goals-per-game", "goals-per-90", "minutes-per-goal"].includes(metric.id));
   const sections = [
-    { id: "career-stats", label: "Career overview" },
-    { id: "career-timeline", label: "Career timeline" },
-    { id: "competition-records", label: "Competition records" },
-    { id: "recognition", label: "Trophies & awards" },
-    { id: "club-records", label: "Club by club" },
+    { id: "career-stats", label: "Career overview", short: "Overview" },
+    { id: "career-timeline", label: "Career timeline", short: "Timeline" },
+    { id: "competition-records", label: "Competition records", short: "Records" },
+    { id: "recognition", label: "Trophies & awards", short: "Awards" },
+    { id: "club-records", label: "Club by club", short: "Clubs" },
   ];
 
-  return <div className={`page-container inner-page ${styles.page}`} data-player={player} style={playerArtworkStyle(player) as CSSProperties}>
+  return <div className={`page-container inner-page ${styles.page}`} data-player={player}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...playerEntity(player, siteUrl), mainEntityOfPage: { "@id": `${siteUrl}/players/${player}#webpage` }, birthDate: p.born, nationality: { "@type": "Country", name: p.country }, image: `${siteUrl}${portrait.src}`, url: `${siteUrl}/players/${player}` }) }} />
 
     <div className={styles.profileNavigation}>
@@ -60,9 +58,12 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
       <Link className={styles.otherPlayer} href={`/players/${player === "messi" ? "ronaldo" : "messi"}`}>{other.name}<ArrowRight size={14} aria-hidden="true" /></Link>
     </div>
 
-    <header className={styles.hero}>
+    <header className={styles.hero} id="page-introduction">
       <div className={styles.heroStage}>
-        <div className={`${styles.portrait} ${portraitStyles.frame}`}><Image className={portraitStyles.image} src={portrait.src} alt={p.imageAlt} width={portrait.width} height={portrait.height} priority quality={85} sizes="(max-width: 720px) 260px, 440px" /></div>
+        <div className={styles.portrait}>
+          <span aria-hidden="true">{p.number}</span>
+          <Image src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" quality={85} sizes="(max-width: 620px) 34vw, 206px" />
+        </div>
         <div className={styles.heroCopy}>
           <div className={styles.nationality}><span className={`country-flag ${player}`} aria-hidden="true" />{`${p.countryCode} · PLAYER PROFILE`}</div>
           <h1 className={styles.name}><span>{player === "messi" ? "Lionel" : "Cristiano"} </span>{p.short}</h1>
@@ -71,7 +72,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
         </div>
       </div>
       <div className={styles.careerSummary}>
-        <div className={styles.summaryLabel}><span>Career</span><span>Club + country</span></div>
+        <div className={styles.summaryLabel}><span>All-time career</span><span>Through {snapshotLabel}</span></div>
         <dl className={styles.summaryStats}>
           {headlineMetrics.map(metric => <div key={metric.id} data-summary-metric={metric.id}>
             <dt>{metric.label}<StatImageButton player={player} stat={{ title: metric.label, context: "Career · Club & country", values: metric.values, decimals: metric.decimals, note: metric.coverage }} /></dt><dd>{format(metric.values[player], metric.decimals)}</dd>
@@ -81,7 +82,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
     </header>
 
     <nav className={styles.sectionNav} aria-label="Player profile sections">
-      {sections.map(section => <a href={`#${section.id}`} key={section.id}>{section.label}</a>)}
+      {sections.map(section => <a href={`#${section.id}`} key={section.id}>
+        <span className={styles.fullLabel}>{section.label}</span>
+        <span className={styles.shortLabel}>{section.short}</span>
+      </a>)}
     </nav>
 
     <section id="career-stats" className={styles.section} aria-labelledby="career-heading">

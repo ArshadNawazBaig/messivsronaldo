@@ -2,12 +2,13 @@ import { getArticleNavigation } from '@/lib/blog/server';
 import { DataProvider } from '@/components/data-provider';
 import { getPublishedData } from '@/lib/server-data';
 import type { Metadata } from 'next';
-import localFont from 'next/font/local';
+import { fontVariables } from '@/app/fonts';
 import { ThemeInitializer } from '@/components/theme-initializer';
 import '@/app/globals.css';
 import '@/app/editorial.css';
 import '@/app/public-layout.css';
 import '@/app/public-components.css';
+import '@/app/rivalry.css';
 import { SiteShell } from '@/components/site-shell';
 import { indexable, jsonLd, publisherOrganization, siteName, siteUrl } from '@/lib/site';
 import { AdminExportProvider } from '@/components/admin-stat-export';
@@ -16,19 +17,6 @@ import { PublicAdSense } from '@/components/public-adsense';
 import { PublicNavigationProvider } from '@/components/public-link';
 import { publisherConfiguration } from '@/lib/publisher-config';
 import { socialImageAlt, socialImagePath } from '@/lib/social-image';
-
-const inter = localFont({
-  src: '../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-  variable: '--font-inter',
-  display: 'swap',
-  weight: '100 900',
-});
-const display = localFont({
-  src: '../../../node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2',
-  variable: '--font-display',
-  display: 'swap',
-  weight: '100 900',
-});
 
 const publisher = publisherConfiguration(process.env);
 export const metadata: Metadata = {
@@ -69,7 +57,7 @@ export default async function PublicLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       suppressHydrationWarning
     >
       <head>
@@ -92,7 +80,7 @@ export default async function PublicLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${display.variable}`}>
+      <body className={fontVariables}>
         <DataProvider value={data}>
           <AdminExportProvider>
             <PublicNavigationProvider adsEnabled={publisher.adsenseAdsEnabled}>

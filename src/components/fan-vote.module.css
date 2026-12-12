@@ -1,18 +1,18 @@
 .poll { margin-block: 28px 40px; }
 .disclosure { padding: 0 0 22px; margin: 0 0 24px; background: transparent; border: 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 13px; line-height: 1.8; }
-.cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px; }
-.card { min-width: 0; padding: 24px 0; border-top: 2px solid var(--vote-color); background: transparent; }
+.cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.card { min-width: 0; padding: var(--panel-space); border: 1px solid var(--border); border-radius: var(--panel-radius); background: linear-gradient(140deg, color-mix(in srgb,var(--vote-color) 9%,transparent), transparent 56%),var(--panel); }
 .messi { --vote-color: var(--messi); }
 .ronaldo { --vote-color: var(--ronaldo); }
 .identity { display: flex; align-items: center; gap: 20px; min-height: 100px; }
-.identity img { width: 88px; height: 100px; object-fit: cover; object-position: top; border-radius: 0; background: transparent; }
+.identity img { width: 88px; height: 100px; object-fit: contain; object-position: top; border-radius: 0; background: transparent; }
 .identity > div { min-width: 0; }
-.identity h2 { margin: 8px 0 0; font-size: clamp(28px,3vw,38px); font-weight: 650; letter-spacing: -.025em; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
-.count { display: block; margin-top: 28px; color: var(--vote-color); font-size: clamp(44px,6vw,76px); font-family: var(--font-display),sans-serif; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
+.identity h2 { margin: 8px 0 0; font-size: clamp(28px,3vw,38px); font-family: var(--font-headline),sans-serif; font-style: italic; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
+.count { display: block; margin-top: 28px; color: var(--vote-color); font-size: clamp(44px,6vw,76px); font-family: var(--font-score),sans-serif; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
 .totalLabel,.breakdown { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .totalLabel { display: block; margin-top: 8px; }
 .breakdown { margin: 14px 0 24px; }
-.voteButton { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--vote-color); border-radius: 6px; background: color-mix(in srgb,var(--vote-color) 8%,var(--panel)); color: var(--text); font-size: 15px; font-weight: 650; cursor: pointer; }
+.voteButton { border-radius: 9px; display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--vote-color); background: color-mix(in srgb,var(--vote-color) 8%,var(--panel)); color: var(--text); font-size: 15px; font-weight: 650; cursor: pointer; }
 .voteButton:hover:enabled { background: color-mix(in srgb,var(--vote-color) 18%,var(--panel)); }
 .voteButton:disabled { cursor: default; opacity: .7; }
 .feedback { padding-block: 20px; min-height: 64px; font-size: 14px; line-height: 1.8; }

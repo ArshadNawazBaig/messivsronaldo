@@ -31,7 +31,7 @@ test("login, dashboard navigation, theme and logout work on desktop and mobile",
   const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
   await signIn(page);
   await expect(page).toHaveURL(/\/admin\/dahsboard$/);
-  await expect(page.locator(".site-header,.site-footer")).toHaveCount(0);
+  await expect(page.locator(".rivalry-header,.site-footer")).toHaveCount(0);
   await navigate(page,"Data updates");
   await expect(page.getByRole("button",{name:"Update latest stats"})).toBeDisabled();
   await page.getByText("Check a specific match date",{exact:true}).click();
@@ -46,8 +46,9 @@ test("login, dashboard navigation, theme and logout work on desktop and mobile",
     const audit=await new AxeBuilder({page}).analyze();expect(audit.violations.map(v=>v.id),name).toEqual([]);
   }
   await expect(page.getByLabel("API-Football key")).toHaveValue("");
-  await page.getByRole("button",{name:"Toggle light or dark theme"}).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+  await page.getByRole("button",{name:"Toggle light or dark theme"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
   expect((await new AxeBuilder({page}).analyze()).violations.map(v=>v.id)).toEqual([]);
   await expect(page.locator("a[download], a[href=\"/api/admin/backup\"]")).toHaveCount(0);
   expect((await page.request.get("/api/admin/backup")).status()).toBe(404);

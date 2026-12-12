@@ -1,5 +1,5 @@
 import { EditorialResponsibility } from "@/components/editorial-responsibility";
-import { PhotographyCredits } from "@/components/photography-credits";
+import { ArtworkCredits } from "@/components/artwork-credits";
 import { getPublishedArticles } from "@/lib/blog/server";
 import { PageContext } from "@/components/page-context";
 import { StatGlossary } from "@/components/stat-glossary";
@@ -9,7 +9,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, ShieldCheck } from "lucide-react";
 import { ClubBreakdown, TeamHonours, CurrentHighlights, teamTrophyTotals } from "@/components/expanded-details";
 import { Comparison } from "@/components/comparison";
-import { PlayerMatchup } from "@/components/player-matchup";
+import { PageIntro } from "@/components/rivalry-hero";
+import { FeaturedStat } from "@/components/comparison-card";
 import { AwardChart } from "@/components/award-chart";
 import { AwardComparison, HonoursNavigation } from "@/components/award-comparison";
 import { isAwardSlug } from "@/lib/awards";
@@ -41,8 +42,12 @@ async function getPage(slug: string) {
     const data = await getPublishedData();
 
     const introduction = comparisonIntro(slug, data, teamTrophyTotals);
-    if (introduction) return { ...page, description: introduction };
-    return { ...page, description: comparisonDescription(page, data) };
+    return {
+        ...page,
+        // The card already shows the record date. Keep the cutoff in search metadata.
+        introduction: introduction ?? page.description,
+        description: introduction ?? comparisonDescription(page, data),
+    };
 }
 export function generateStaticParams() { return []; }
 export async function generateMetadata({ params }: {
@@ -78,7 +83,7 @@ export default async function ContentPage({ params }: {
       players={page.scope || slug === "honours" || isAwardSlug(slug) || slug === "answers" ? ["messi", "ronaldo"] : undefined}
       mainEntityId={page.scope ? "#comparison-dataset" : slug === "glossary" ? "#terms" : undefined}
       breadcrumbs={[{ path: "/", name: "Overview" }, ...(parent ? [parent] : []), { path: `/${slug}`, name: page.heading }]} />
-    <div className="page-intro inner-intro" id="page-introduction"><div><span className="eyebrow"><span className="tiny-dot"/>{page.eyebrow}</span><h1>{heading}</h1><p>{page.description}</p></div></div>
+    <PageIntro heading={heading}><p>{page.introduction}</p></PageIntro>
     {slug === "glossary" && <StatGlossary />}
     {slug === "answers" && <RecordAnswers answers={buildRecordAnswers(liveData)} />}
     {page.scope && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(comparisonDataset(liveData, page.scope, `/${slug}`, siteUrl, page.scoring)) }}/>}
@@ -97,7 +102,7 @@ export default async function ContentPage({ params }: {
     {slug === "honours" && <>
       <section className="honours-comparison" aria-label="Player honours comparison">
         <div className="snapshot-line"><span><span className="snapshot-dot"/> Team trophies · Through September 2026</span><Link href="/methodology">Sources &amp; counting rules <ShieldCheck size={12}/></Link></div>
-        <PlayerMatchup values={teamTrophyTotals} label="OVERALL TROPHIES" accessibleLabel="overall team trophies" context="Club &amp; country · Through Sep 2026" exportData={{ title: "Overall trophies", context: "Club & country · Team honours", date: "2026-09-21", note: "Includes youth/Olympic titles and MLS conference championship. Individual awards excluded." }}/>
+        <FeaturedStat stat={{ values:teamTrophyTotals, title: "Overall trophies", context: "Club & country · Team honours", date: "2026-09-21", note: "Includes youth/Olympic titles and MLS conference championship. Individual awards excluded." }}/>
       </section>
       <TeamHonours />
       <RelatedReading path="/honours" />
@@ -106,12 +111,12 @@ export default async function ContentPage({ params }: {
       <AwardChart full/><div className="prose panel"><h2>What this timeline measures</h2><p>Men’s Ballon d’Or and FIFA Ballon d’Or wins through the latest completed edition, 2025. These are individual awards, not team trophies. No Ballon d’Or was awarded in 2020.</p><p>Between 2008 and 2025, 17 awards were presented. Messi and Ronaldo won 13. The 2026 ceremony has not taken place at this snapshot date, so no 2026 winner is assumed.</p><a href={sources.ballon.url} target="_blank" rel="noreferrer">See the complete winners list at UEFA <ArrowUpRight size={14}/></a></div>
     </>}
     {slug === "methodology" && <Methodology />}
-    {slug === "about" && <div className="prose panel"><h2>Perspective before verdicts</h2><p>The Rivalry is an independent football comparison project. We make statistics easier to explore without turning a choice of metrics into an objective verdict about the greatest player.</p><p>{`Our dataset includes published match records through ${liveData.snapshotLabel}. It covers 25 calendar years, eight clubs, goals, assists, minutes, scoring breakdowns and international tournaments. Each statistic shows its coverage; unknown classifications remain unverified.`}</p><h2>Made to be questioned</h2><p>Every comparison names its scope and links to supporting sources. Derived figures are explained, assist definitions stay attached to their provider, and categories that overlap are labelled.</p><h2>Independent by design</h2><p>This website is not affiliated with, endorsed by, or operated by either player, their clubs, national associations, UEFA or FIFA. Photographs and source names identify the subjects and evidence; they do not imply endorsement.</p><Link href="/methodology">Explore our methodology <ArrowRight size={14}/></Link></div>}
+    {slug === "about" && <div className="prose panel"><h2>Perspective before verdicts</h2><p>The Rivalry is an independent football comparison project. We make statistics easier to explore without turning a choice of metrics into an objective verdict about the greatest player.</p><p>{`Our dataset includes published match records through ${liveData.snapshotLabel}. It covers 25 calendar years, eight clubs, goals, assists, minutes, scoring breakdowns and international tournaments. Each statistic shows its coverage; unknown classifications remain unverified.`}</p><h2>Made to be questioned</h2><p>Every comparison names its scope and links to supporting sources. Derived figures are explained, assist definitions stay attached to their provider, and categories that overlap are labelled.</p><h2>Independent by design</h2><p>This website is not affiliated with, endorsed by, or operated by either player, their clubs, national associations, UEFA or FIFA. Illustrations identify the players, and source links document the records.</p><Link href="/methodology">Explore our methodology <ArrowRight size={14}/></Link></div>}
     {slug === "about" && <EditorialResponsibility />}
     {Object.hasOwn(policies, slug) && <PolicyContent policy={policies[slug]}/>}
     {slug === "about" && <section className="contact-summary"><h2>Follow The Rivalry</h2><SocialLinks showHandles /></section>}
     {slug === "contact" && <><div className="contact-summary"><h2>Contact the publisher</h2><p>Send general questions, corrections, privacy, accessibility or image-rights requests using the form below. Your message goes to the publisher’s private support inbox.</p><SocialLinks showHandles /></div><CorrectionForm/><div className="prose panel"><h2>Useful evidence makes a difference</h2><p>Include the competition, cutoff date and assist or goal definition. A different total can reflect a different scope rather than an error. A direct match record or source explanation is especially helpful.</p><p>When we adopt a correction, it belongs in the dataset’s revision history with the original value, new value, reason and source.</p></div></>}
-    {slug === "credits" && <PhotographyCredits />}
+    {slug === "credits" && <ArtworkCredits />}
   </div>;
 }
 async function Methodology() {

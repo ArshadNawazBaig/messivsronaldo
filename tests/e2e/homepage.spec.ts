@@ -1,18 +1,18 @@
 import { expect, test } from "@playwright/test";
+import { primaryCard, showStats } from "./comparison-helpers";
 
-test("homepage player summaries follow the selected competition and preserve totals in rate mode", async ({ page, request }) => {
-  const response = await request.get("/api/comparison/champions-league");
-  const { comparison } = await response.json();
+test("the first card follows the selected competition and preserves appearances in rate mode", async ({ page, request }) => {
+  const { comparison } = await (await request.get("/api/comparison/champions-league")).json();
   await page.goto("/");
+  const card = primaryCard(page);
+  await showStats(page);
   await page.getByRole("button", { name: "Champions League", exact: true }).click();
-
+  await expect(card).toHaveAttribute("data-comparison-card", "champions-league");
+  const stat = (player: string, metric: string) => card.locator(`[data-stat="${metric}"][data-player="${player}"] b`);
   for (const player of ["messi", "ronaldo"] as const) {
-    const card = page.locator(`.player-card.${player}`);
-    await expect(card.locator(".big-score")).toHaveText(String(comparison.goals[player]));
-    for (const label of ["Assists", "Appearances"]) {
-      const metric = comparison.metrics.find((item: { label: string }) => item.label === label);
-      const stat = card.locator(".player-supporting-stats > div").filter({ has: page.getByText(label, { exact: true }) });
-      await expect(stat.locator("dd")).toHaveText(metric.values[player].toLocaleString("en-US"));
+    for (const id of ["goals", "assists", "appearances"]) {
+      const metric = comparison.metrics.find((item: { id: string }) => item.id === id);
+      await expect(stat(player, id)).toHaveText(metric.values[player].toLocaleString("en-US"));
     }
   }
 
@@ -21,11 +21,62 @@ test("homepage player summaries follow the selected competition and preserve tot
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.reload();
   for (const player of ["messi", "ronaldo"] as const) {
-    const card = page.locator(`.player-card.${player}`);
-    await expect(card.locator(".big-score")).toHaveText((comparison.goals[player] / comparison.appearances[player]).toFixed(2));
-    const appearances = card.locator(".player-supporting-stats > div").filter({ has: page.getByText("Appearances", { exact: true }) });
-    await expect(appearances.locator("dd")).toHaveText(comparison.appearances[player].toLocaleString("en-US"));
+    await expect(stat(player, "goals")).toHaveText((comparison.goals[player] / comparison.appearances[player]).toFixed(2));
+    await expect(stat(player, "appearances")).toHaveText(comparison.appearances[player].toLocaleString("en-US"));
   }
+  await expect(page.getByRole("button", { name: "Options", exact: true })).toBeVisible();
+});
+
+test("the stacked comparisons have independent units and expandable tables", async ({ page, request }) => {
+  const { comparison } = await (await request.get("/api/comparison/club")).json();
+  await page.goto("/");
+  const career = primaryCard(page);
+  const club = page.getByRole("region", { name: "Club career", exact: true });
+  await expect(page.locator("[data-comparison-card]")).toHaveCount(8);
+  await club.getByRole("button", { name: "Per 90" }).click();
+  await expect(club.locator('[data-stat="goals"] b')).toHaveText(
+    ["messi", "ronaldo"].map(id => (90 * comparison.goals[id] / comparison.minutes[id]).toFixed(2))
+  );
+  await expect(career.getByRole("button", { name: "Totals" })).toHaveAttribute("aria-pressed", "true");
+  await expect(club.getByRole("table")).toBeHidden();
+  await club.locator("summary").press("Enter");
+  await expect(club.getByRole("columnheader", { name: "Per 90" })).toBeVisible();
+  await expect(career.getByRole("table")).toBeHidden();
+  await club.getByRole("button", { name: "Totals" }).click();
+  await expect(club.locator('[data-stat="goals"] b')).toHaveText([String(comparison.goals.messi), String(comparison.goals.ronaldo)]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("the 1,000 goal tracker uses career totals and rounds match estimates up", async ({ page, request }) => {
+  const { comparison } = await (await request.get("/api/comparison/career")).json();
+  await page.goto("/");
+  const race = page.getByRole("button", { name: /Race to 1,000/ });
+  await race.click();
+  const dialog = page.getByRole("dialog", { name: "Race to 1,000 goals" });
+  const pace = dialog.getByLabel("Goals per appearance");
+  await pace.fill("0");
+  await expect(dialog).toContainText("Enter a rate");
+  await pace.fill("0.7");
+  for (const player of ["messi", "ronaldo"]) {
+    const left = 1000 - comparison.goals[player];
+    await expect(race).toContainText(left > 0 ? `${left} to go` : "Reached");
+    await expect(dialog).toContainText(left > 0 ? `${Math.ceil(left * 10 / 7)} more match` : "Target reached");
+  }
+  await expect(dialog.getByRole("link")).toHaveAttribute("href", "/milestone-planner");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("the Club shortcut shows whole careers and the current-club link opens the narrower record", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Comparisons", exact: true });
+  await nav.getByRole("link", { name: "Club", exact: true }).click();
+  await expect(page).toHaveURL(/\/clubs$/);
+  await expect(page.locator('[data-comparison-card="club"]')).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Club", exact: true })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "All time" }).click();
+  await page.getByRole("link", { name: /Current club goals/ }).click();
+  await expect(page.locator('[data-comparison-card="current-clubs"]')).toBeVisible();
 });
 
 test("homepage timeline and contextual answers can be explored with the keyboard", async ({ page }) => {

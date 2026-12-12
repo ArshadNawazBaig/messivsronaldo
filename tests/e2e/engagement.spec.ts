@@ -116,7 +116,7 @@ test("tools serve crawlable content and appear in search, homepage and sitemap",
   await page.goto("/");
   await page.getByRole("region", { name: "Tools & games" }).getByRole("link", { name: /Football quiz/ }).click();
   await expect(page).toHaveURL(/\/football-quiz$/);
-  await page.locator(".header-search").click();
+  await page.getByRole("button", { name: "Search the site" }).click();
   await page.getByRole("textbox", { name: "Search pages", exact: true }).fill("Milestone planner");
   await page.locator('.search-results a[href="/milestone-planner"]').click();
   await expect(page.getByTestId("milestone-planner")).toBeVisible();
