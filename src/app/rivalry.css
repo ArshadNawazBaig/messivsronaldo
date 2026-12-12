@@ -305,7 +305,7 @@
   margin-bottom: 32px;
 }
 .comparison-feed .comparison-filters {
-  margin-block: 22px 16px;
+  margin-block: 22px 0;
 }
 .comparison-feed .comparison-toolbar {
   flex-wrap: wrap;
@@ -313,9 +313,6 @@
 .comparison-feed .comparison-toolbar .scope-tabs {
   flex-wrap: wrap;
   row-gap: 4px;
-}
-.site-body .comparison-feed .numbers-panel {
-  margin-block: 20px;
 }
 .comparison-feed .answer-card {
   margin-bottom: 0;

@@ -1,7 +1,7 @@
 import { publisherConfiguration } from "@/lib/publisher-config";
 import Link from "@/components/public-link";
 import { ArrowUpRight } from "lucide-react";
-import { policyUpdated, policyUpdatedLabel, type Policy } from "@/lib/policies";
+import type { Policy } from "@/lib/policies";
 export function PolicyContent({ policy }: {
     policy: Policy;
 }) {
@@ -11,7 +11,6 @@ export function PolicyContent({ policy }: {
     <aside className="policy-index">
       <span className="section-kicker">ON THIS PAGE</span>
       <nav aria-label="On this page"><ol>{policy.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol></nav>
-      <p>Last updated<br /><time dateTime={policyUpdated}>{policyUpdatedLabel}</time></p>
     </aside>
     <article className="policy-body">
       {policy.sections.map((section, index) => <section key={section.id} id={section.id} className="policy-section">

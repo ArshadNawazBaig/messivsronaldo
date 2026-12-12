@@ -41,7 +41,7 @@ export default async function SeasonPage({ params }: {
         const title = calendarYearTitle(year.year);
         return <div className="page-container inner-page">
             <PageContext path={`/seasons/${season}`} title={title} description={`${comparison} ${coverage}`} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/seasons", name: "Years & seasons" }, { path: `/seasons/${season}`, name: String(year.year) }]} />
-            <PageIntro heading={title}><p>{comparison} {year.year === Number(snapshotDate.slice(0, 4)) ? `Year to date through ${snapshotLabel}.` : "A full January-to-December comparison."}</p></PageIntro>
+            <PageIntro heading={title}><p>{comparison} {year.year === Number(snapshotDate.slice(0, 4)) ? "Year in progress." : "A full January-to-December comparison."}</p></PageIntro>
             <CalendarExplorer selected={season}/>
             <CalendarSummary year={year} years={calendarYears} hasUpdates={Boolean(coverageNote)} inProgress={year.year === Number(snapshotDate.slice(0, 4))} />
             <CalendarScopeReading year={year} />

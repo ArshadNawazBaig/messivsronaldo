@@ -435,7 +435,7 @@ html {
   align-items: center;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
   font-size: 10px;
   letter-spacing: 1.1px;
   font-weight: 600;
@@ -539,7 +539,7 @@ html {
 .numbers-panel {
   margin-top: 30px;
   border: 0;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: transparent;
   border-radius: 0;
@@ -581,7 +581,7 @@ html {
 }
 .metric-tabs button.selected {
   background: transparent;
-  border-bottom-color: var(--text);
+  border-bottom-color: var(--accent);
   color: var(--text);
 }
 .comparison-legend {
@@ -609,12 +609,6 @@ html {
 }
 .stats-table tbody td:last-child {
   padding-left: 38px;
-}
-.metric-number {
-  font-size: 32px;
-  font-weight: 650;
-  letter-spacing: -0.5px;
-  gap: 9px;
 }
 .metric-label {
   font-size: 12px;
@@ -726,7 +720,7 @@ html {
 .award-chart {
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border);
 }
 .award-chart h2 {
   font-size: 28px;
@@ -816,7 +810,7 @@ html {
   align-items: baseline;
   margin-bottom: 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border);
 }
 .section-title-row .text-link {
   font-size: 12px;
@@ -939,7 +933,7 @@ html {
   padding: 22px 0;
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   gap: 25px;
@@ -1054,14 +1048,6 @@ html {
 .policy-index a:hover {
   color: var(--text);
 }
-.policy-index p {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.9;
-}
-.policy-index time {
-  color: var(--text);
-}
 .policy-section {
   padding: 0 0 30px;
   margin-bottom: 30px;
@@ -1126,7 +1112,7 @@ html {
   align-items: start;
 }
 .sitemap-group {
-  border-top: 2px solid var(--text);
+  border-top: 1px solid var(--border);
   padding-top: 20px;
 }
 .sitemap-group-heading {
@@ -1533,10 +1519,6 @@ html {
   }
   .stats-table tbody td:last-child {
     padding-left: 10px;
-  }
-  .metric-number {
-    font-size: clamp(20px, 6.4vw, 27px);
-    gap: 5px;
   }
   .metric-label {
     font-size: 11px;

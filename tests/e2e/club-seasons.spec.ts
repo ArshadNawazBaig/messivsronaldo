@@ -23,6 +23,8 @@ test("all club seasons return their own stats, sources and search metadata witho
       expect(description).toContain(`Messi ${season.stats.goals.messi} goals and ${season.stats.assists.messi} assists`);
       expect(description).toContain(`Ronaldo ${season.stats.goals.ronaldo} goals and ${season.stats.assists.ronaldo} assists`);
       expect(description!.includes("In progress;")).toBe(season.inProgress);
+      await expect(page.locator("main")).not.toContainText(/source reviewed/i);
+      if (season.inProgress) await expect(page.locator("#page-introduction")).toContainText("Season in progress.");
       const summary = page.locator("[data-club-season-summary]");
       const interpretation = page.locator("[data-period-reading]");
       await expect(interpretation).toContainText(clubSeasonNotes[season.slug]);

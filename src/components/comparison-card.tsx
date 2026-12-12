@@ -5,8 +5,8 @@ import { ChevronDown, ChevronRight, Info, Lightbulb } from "lucide-react";
 import {
   comparisonInsight,
   comparisonMetrics,
+  coverageLabel,
   displayModes,
-  formatCardDate,
   formatStat,
   hasFullCoverage,
 } from "@/lib/comparison-display";
@@ -51,7 +51,7 @@ function StatLine({ metric, label, incomplete }: { metric: Metric; label: string
       {bar("messi")}
       <span className={styles.metricName}>
         {label}
-        {incomplete && <span title={metric.coverage || "Earlier cutoff"}> *</span>}
+        {incomplete && <span title={coverageLabel(metric.coverage) ?? "Partial coverage"}> *</span>}
       </span>
       {bar("ronaldo")}
       <strong>
@@ -60,6 +60,11 @@ function StatLine({ metric, label, incomplete }: { metric: Metric; label: string
       </strong>
     </div>
   );
+}
+
+export function MetricCoverage({ metric }: { metric: Metric }) {
+  const label = coverageLabel(metric.coverage);
+  return label ? <small className="metric-coverage">{label}</small> : null;
 }
 
 function DetailTable({ metrics, mode }: { metrics: Metric[]; mode: GoalMode }) {
@@ -76,15 +81,15 @@ function DetailTable({ metrics, mode }: { metrics: Metric[]; mode: GoalMode }) {
         <tbody>
           {metrics.map((metric) => (
             <tr key={metric.id}>
-              <td>
+              <td className="metric-number">
                 {formatStat(metric.values.messi, metric.decimals)}
                 {metric.unit}
               </td>
               <th scope="row">
                 {metric.label}
-                {metric.coverage && <small>{metric.coverage}</small>}
+                <MetricCoverage metric={metric} />
               </th>
-              <td>
+              <td className="metric-number">
                 {formatStat(metric.values.ronaldo, metric.decimals)}
                 {metric.unit}
               </td>
@@ -125,11 +130,6 @@ export function FeaturedStat({
     <section className={`${styles.card} ${styles.focusCard}`} aria-label={stat.title}>
       <div className={styles.heading}>
         <h2>{title}</h2>
-        {stat.date && (
-          <Link className={styles.date} href={scopeId ? "/updates" : "/methodology"}>
-            {scopeId ? "Through" : "Reviewed"} <time dateTime={stat.date}>{formatCardDate(stat.date)}</time>
-          </Link>
-        )}
       </div>
       <PlayerNames />
       <div className={`${styles.figures} ${styles.focusScore}`} aria-live="polite">
@@ -256,12 +256,7 @@ export function ComparisonCard({
               <Info size={15} />
             </button>
           </div>
-          <p className={styles.date}>
-            <Link href="/updates">
-              Through <time dateTime={scope.updatedThrough}>{formatCardDate(scope.updatedThrough)}</time>
-            </Link>
-            <span className={styles.scopeNote}>{subtitle}</span>
-          </p>
+          <p className={styles.scopeNote}>{subtitle}</p>
         </div>
         <div className={styles.tools} role="group" aria-label={`${title} units`}>
           {(["total", mode === "per-game" ? "per-game" : "per-90"] as const).map((unit) => (
@@ -291,7 +286,7 @@ export function ComparisonCard({
             <StatLine key={line.metric.id} {...line} />
           ))}
           {breakdown.some((row) => row.incomplete) && (
-            <p className={styles.note}>* Earlier or partial coverage. See the breakdown for dates.</p>
+            <p className={styles.note}>* Some matches are missing from this breakdown.</p>
           )}
         </div>
       </div>

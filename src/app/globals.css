@@ -1,3 +1,19 @@
+/* Mixed text uses only the digits. Numeric fields also use the matching punctuation. */
+@font-face {
+  font-family: "Exo 2";
+  src: url("/fonts/exo-2-numbers.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Exo 2 Symbols";
+  src: url("/fonts/exo-2-numbers.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0025, U+002B-002F, U+003A, U+00B1, U+00D7, U+2013, U+2212;
+}
+
 :root {
   --bg: #0a0d12;
   --panel: #141921;
@@ -97,6 +113,10 @@ html {
   scroll-padding-top: 95px;
 }
 body {
+  --font-digits: "Exo 2";
+  --font-score: var(--font-digits), "Exo 2 Symbols", var(--font-body);
+  --font-inter: var(--font-digits), var(--font-body);
+  --font-display: var(--font-digits), var(--font-condensed);
   margin: 0;
   font-family: var(--font-inter), Arial, sans-serif;
   background: var(--bg);
@@ -104,6 +124,10 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+code,
+pre {
+  font-family: var(--font-digits), monospace;
 }
 button,
 input,
@@ -153,7 +177,7 @@ h1, h2, h3, h4, h5, h6, p {
 /* Keep the face consistent while components set the size for their available space. */
 :is(h1, h2, h3, h4, h5, h6, caption, [role="heading"]),
 :root [data-heading] {
-  font-family: var(--font-headline), "Arial Narrow", sans-serif;
+  font-family: var(--font-digits), var(--font-headline), "Arial Narrow", sans-serif;
   font-weight: 800;
   font-style: italic;
   text-transform: uppercase;
@@ -764,15 +788,18 @@ kbd {
   text-align: right;
 }
 .metric-number {
-  font-family: var(--font-display), sans-serif;
-  font-size: 23px;
-  letter-spacing: -0.7px;
-  font-weight: 650;
-  line-height: 1.2;
+  font: 760 14px/1.45 var(--font-score), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 580px) {
+  .metric-number {
+    font-size: 12px;
+  }
+}
+.stats-table .metric-number {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
+  gap: 9px;
 }
 .stats-table td:last-child .metric-number {
   justify-content: flex-end;
@@ -2419,9 +2446,6 @@ dialog::backdrop {
   .stats-table tbody td:last-child {
     padding-left: 8px;
   }
-  .metric-number {
-    font-size: 22px;
-  }
   .metric-label {
     font-size: 9px;
     gap: 4px;
@@ -3350,9 +3374,6 @@ dialog::backdrop {
   .leader-mark svg {
     width: 12px;
     height: 12px;
-  }
-  .metric-number {
-    gap: 5px;
   }
 }
 

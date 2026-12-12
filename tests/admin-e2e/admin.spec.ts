@@ -143,6 +143,7 @@ test("verified free-kick corrections publish through the editor and undo restore
   await visitor.route("**/api/data-version", route => route.continue());
   await visitor.goto("/free-kicks");
   await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("75");
+  await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveText("Earlier records only");
   await navigate(page,"Match records");
   await page.getByRole("button",{name:"Edit messi match on 2026-09-22"}).click();
   await expect(page.getByLabel("Direct free-kick goals",{exact:true})).toHaveValue("");
@@ -157,7 +158,9 @@ test("verified free-kick corrections publish through the editor and undo restore
     await visitor.clock.fastForward(61_000);
     await visitor.evaluate(()=>window.dispatchEvent(new Event("focus")));
     await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("76");
-    await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("Updated 22 September 2026");
+    await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveCount(0);
+    await expect(visitor.locator(".stats-table")).not.toContainText(/Updated|Verified records to|Through \d/i);
+    await expect(visitor.locator(".footer-update time")).toBeVisible();
     const version=await visitor.request.get("/api/data-version");
     expect(version.headers()["cache-control"]).toBe("public, max-age=30, s-maxage=30");
     expect((await version.json()).version).toContain(`+r${state.revision}`);

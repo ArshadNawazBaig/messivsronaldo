@@ -33,7 +33,7 @@
 .value { min-width: 0; color: var(--messi); }
 .value[data-player='ronaldo'] { color: var(--ronaldo); }
 .value > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.value strong { display: block; font: 700 clamp(32px,4vw,48px)/1.25 var(--font-display),sans-serif; font-variant-numeric: tabular-nums; margin: 8px 0 12px; }
+.value strong { display: block; font: 700 clamp(32px,4vw,48px)/1.25 var(--font-score),sans-serif; font-variant-numeric: tabular-nums; margin: 8px 0 12px; }
 .track { background: var(--border-subtle); height: 3px; border-radius: 0; overflow: hidden; }
 .track span { display: block; height: 100%; background: currentColor; }
 .readout > p { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }

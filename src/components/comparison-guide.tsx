@@ -5,11 +5,10 @@ import { jsonLd, siteUrl } from "@/lib/site";
 import { awardComparisons, awardTotals } from "@/lib/awards";
 import type { ScopeId } from "@/lib/football";
 import styles from "./comparison-guide.module.css";
-import { formatDate } from "@/lib/calendar";
 import { ChevronDown } from "lucide-react";
 export async function ComparisonGuide() {
     const data = await getPublishedData();
-    const { scopes, snapshotLabel, snapshotDate } = data;
+    const { scopes } = data;
     const goals = scopes.career.goals;
     const assists = scopes.career.metrics.find(metric => metric.id === "assists")!.values;
     const records: { scope: ScopeId; metric: string; label: string; href: string }[] = [
@@ -22,7 +21,7 @@ export async function ComparisonGuide() {
     const rows = records.flatMap(record => {
       const scope = scopes[record.scope];
       const metric = scope.metrics.find(item => item.id === record.metric);
-      return metric ? [{ ...record, metric, date: metric.updatedThrough ?? scope.updatedThrough }] : [];
+      return metric ? [{ ...record, metric }] : [];
     });
     const awards = awardTotals("ballon-dor");
     const rate = scopes.career.metrics.find(metric => metric.id === "goals-per-game");
@@ -31,14 +30,14 @@ export async function ComparisonGuide() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(comparisonDataset(data, "career", "/", siteUrl)) }}/>
     <span className="section-kicker">THE COMPARISON, IN CONTEXT</span>
     <h2 id="comparison-guide-title">Ronaldo vs Messi: how do their records compare?</h2>
-    <p>Compare Lionel Messi and Cristiano Ronaldo across their careers, clubs and national teams. The published figures below run through <time dateTime={snapshotDate}>{snapshotLabel}</time>. Each competition has its own boundary and supporting sources.</p>
+    <p>Compare Lionel Messi and Cristiano Ronaldo across their careers, clubs and national teams. Each competition has its own boundary and supporting sources.</p>
     <div className={styles.columns}><div>
     <table className={styles.table}>
       <caption>Messi vs Ronaldo: key career and competition records</caption>
       <thead><tr><th scope="col">Record</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead>
       <tbody>
         {rows.map(row => <tr key={row.label}>
-          <th scope="row"><Link href={row.href}>{row.label}</Link><span className={styles.coverage}>Data cutoff: <time dateTime={row.date}>{formatDate(row.date) ?? row.date}</time></span></th>
+          <th scope="row"><Link href={row.href}>{row.label}</Link></th>
           <td>{format(row.metric.values.messi, row.metric.decimals)}</td><td>{format(row.metric.values.ronaldo, row.metric.decimals)}</td>
         </tr>)}
         <tr><th scope="row"><Link href="/ballon-dor">Ballon d’Or awards</Link><span className={styles.coverage}>{awardComparisons["ballon-dor"].context}</span></th><td>{format(awards.messi)}</td><td>{format(awards.ronaldo)}</td></tr>

@@ -1,14 +1,11 @@
-import { calendarDate, isCalendarDate } from "./calendar";
 import { players, type GoalMode, type Metric, type Pair, type Scope } from "./football";
 
-// ICU abbreviates September as either "Sept" or "Sep" depending on the host.
-// Use the same three-letter dates during server rendering and hydration.
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-export function formatCardDate(value: string) {
-  if (!isCalendarDate(value)) return value;
-  const date = calendarDate(value);
-  return `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+// Keep the full verification dates in the published records and exports.
+// Public comparisons only need a note when the figures cover fewer matches.
+export function coverageLabel(coverage?: string) {
+  if (coverage?.includes("partial coverage")) return "Partial coverage";
+  if (coverage?.startsWith("Through ")) return "Earlier records only";
+  return undefined;
 }
 
 export function hasFullCoverage(metric: Metric, scope: Scope, baselineDate: string) {

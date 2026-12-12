@@ -27,7 +27,7 @@
     radial-gradient(ellipse 235px 118px at calc(50% + 348px) 50%, black, transparent);
 }
 .pitch i {
-  font: italic 800 246px/0.85 var(--font-headline);
+  font: italic 800 246px/0.85 var(--font-score);
   position: absolute;
   bottom: 13%;
   color: transparent;

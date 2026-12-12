@@ -45,7 +45,7 @@ test("publication invalidates warmed pages", async ({ request, playwright }) => 
   }
 });
 
-test("a single-stat edit refreshes the homepage and footer publication date for open and new visits", async ({ page, request }) => {
+test("a single-stat edit refreshes only the footer publication date for open and new visits", async ({ page, request }) => {
   await request.post("/api/admin/login", { headers: { origin }, data: { email: "admin@example.com", password: "integration-test-password-only" } });
   const before = await (await request.get("/api/admin/state")).json();
   const coverage = await (await request.get("/api/comparison/career")).json();
@@ -53,12 +53,12 @@ test("a single-stat edit refreshes the homepage and footer publication date for 
   await page.route("**/api/data-version", route => route.continue());
   await page.goto("/");
   // Wait for hydration before checking the existing page's refresh behavior.
-  await page.locator(".header-search").click();
+  await page.getByRole("button", { name: "Search the site" }).click();
   await expect(page.locator(".search-dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
-  const heroDate = page.locator('.home-page a[href$="/updates"] time');
+  const homeDates = page.locator(".home-page time");
   const footerDate = page.locator(".footer-update time");
-  const previousAt = await heroDate.getAttribute("datetime");
+  const previousAt = await footerDate.getAttribute("datetime");
   const record = { ...before.records[0], assists: before.records[0].assists + 1 };
   const saved = await request.post("/api/admin/match", { headers: { origin }, data: { revision: before.revision, record } });
   expect(saved.status()).toBe(200);
@@ -69,13 +69,12 @@ test("a single-stat edit refreshes the homepage and footer publication date for 
     expect(publishedAt.slice(0, 10)).not.toBe(record.date);
     await page.clock.fastForward(61_000);
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await expect(heroDate).toHaveAttribute("datetime", publishedAt);
+    await expect(homeDates).toHaveCount(0);
     await expect(footerDate).toHaveAttribute("datetime", publishedAt);
     for (const [path, locale] of [["/", "en-GB"]]) {
       await page.goto(path);
       const label = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(publishedAt));
-      await expect(heroDate).toHaveAttribute("datetime", publishedAt);
-      await expect(heroDate).toHaveText(label);
+      await expect(homeDates).toHaveCount(0);
       await expect(footerDate).toHaveAttribute("datetime", publishedAt);
       await expect(footerDate).toHaveText(label);
     }
@@ -101,7 +100,7 @@ test("anonymous browsing avoids session requests and prefetches and polls every 
   await page.goto("/goals");
   // Wait for client hydration before advancing timers; server HTML alone does
   // not mean DataProvider has installed its polling interval yet.
-  await page.locator(".header-search").click();
+  await page.getByRole("button", { name: "Search the site" }).click();
   await expect(page.locator(".search-dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.clock.fastForward(1_000);

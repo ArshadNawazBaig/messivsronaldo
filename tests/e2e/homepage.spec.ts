@@ -101,3 +101,71 @@ test("homepage timeline and contextual answers can be explored with the keyboard
   await page.keyboard.press("Space");
   await expect(answer.getByRole("link", { name: "See assists, goal contributions and counting rules" })).toBeVisible();
 });
+
+test("scores, secondary totals, details and inline digits share the numeric font", async ({ page }) => {
+  await page.goto("/");
+  const card = primaryCard(page);
+  await showStats(page);
+  const score = card.locator('[data-stat="goals"] b').first();
+  const scoreFamily = await score.evaluate(el => getComputedStyle(el).fontFamily);
+  expect(scoreFamily).toMatch(/^["']?Exo 2["']?,/);
+  await expect(card.locator("strong").first()).toHaveCSS("font-family", scoreFamily);
+  await expect(card.locator("#statistics")).toHaveCSS("border-top-width", "0px");
+  const table = card.locator(".stats-table");
+  const column = table.getByRole("columnheader", { name: /^career$/i });
+  await expect(column).toHaveCSS("text-align", "center");
+  await expect(table.getByRole("rowheader").first()).toHaveCSS("text-align", "center");
+  const primaryNumber = table.locator(".metric-number").first();
+  await expect(primaryNumber).toHaveCSS("font-family", scoreFamily);
+  const clubCard = page.locator('[data-comparison-card="club"]');
+  await clubCard.locator("summary").click();
+  const clubNumber = clubCard.locator("tbody td").first();
+  await expect(clubNumber).toBeVisible();
+  for (const property of ["font-family", "font-weight", "font-size", "line-height", "letter-spacing"]) {
+    const reference = await clubNumber.evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
+    await expect(primaryNumber).toHaveCSS(property, reference);
+  }
+  await expect(primaryNumber).toHaveCSS("font-size", await page.evaluate(() => innerWidth <= 580 ? "12px" : "14px"));
+
+  for (const path of ["/", "/players/messi", "/club-stats/2012-2013", "/scoring-calculator", "/insights", "/404", "/maintenance"]) {
+    if (path !== "/") await page.goto(path);
+    await expect(page.locator("h1").first()).toBeVisible();
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const family = (value: string) => value.split(",")[0].trim().replace(/["']/g, "");
+      const numbers = [...document.querySelectorAll("body *")].filter(el =>
+        el.getClientRects().length && [...el.childNodes].some(node =>
+          node.nodeType === Node.TEXT_NODE && /\d/.test(node.textContent || ""),
+        ),
+      );
+      return {
+        loaded: [...document.fonts].some(font => family(font.family) === "Exo 2" && font.status === "loaded"),
+        count: numbers.length,
+        mismatches: numbers.filter(el => family(getComputedStyle(el).fontFamily) !== "Exo 2")
+          .map(el => el.textContent?.slice(0, 50)),
+      };
+    });
+    expect(result.loaded, path).toBe(true);
+    expect(result.count, path).toBeGreaterThan(0);
+    expect(result.mismatches, path).toEqual([]);
+  }
+});
+
+test("stat update dates appear only in the footer", async ({ page }) => {
+  for (const path of ["/", "/free-kicks", "/penalties", "/players/messi", "/seasons", "/scoring-calculator"]) {
+    await page.goto(path);
+    if (path === "/") {
+      await showStats(page);
+      await page.locator('[data-comparison-card="club"] summary').click();
+    }
+    const footer = page.locator("footer .footer-update");
+    await expect(footer).toHaveAttribute("href", "/updates");
+    await expect(footer.locator("time")).toHaveText(/^\d{1,2} [A-Za-z]+ \d{4}$/);
+    const main = page.locator("main");
+    await expect(main.locator("time")).toHaveCount(0);
+    await expect(main).not.toContainText(/(?:Updated(?: through)?|Verified records to|Through|Source reviewed|Data cutoff:)\s*\d{1,2} [A-Za-z]+ \d{4}/i);
+    for (const note of await main.locator(".metric-coverage").allTextContents()) {
+      expect(note).toMatch(/^(Partial coverage|Earlier records only)$/);
+    }
+  }
+});

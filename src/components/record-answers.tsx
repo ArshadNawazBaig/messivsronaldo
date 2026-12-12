@@ -19,7 +19,6 @@ export function RecordAnswers({ answers, compact = false }: { answers: RecordAns
       {shown.map(answer => <article key={answer.id} id={answer.id} className={styles.answer}>
         <span className={styles.context}>{answer.context}</span><h2>{answer.question}</h2>
         <p className={styles.direct}>{answer.answer}</p>{!compact && <p>{answer.detail}</p>}
-        <div className={styles.coverage}>Data cutoff: <time dateTime={answer.date}>{answer.date}</time></div>
         <Link href={answer.href}>Explore the comparison<ArrowUpRight size={16} aria-hidden="true"/></Link>
         {!compact && <details><summary>Sources &amp; counting rules</summary><ul>{answer.sourceIds.map(id => <li key={id}>{sources[id].url.startsWith("/") ? <Link href={sources[id].url}>{sources[id].name}</Link> : <a href={sources[id].url} target="_blank" rel="noreferrer">{sources[id].name}<ArrowUpRight size={12} aria-hidden="true"/></a>}</li>)}<li><Link href="/methodology">How we count</Link></li></ul></details>}
       </article>)}

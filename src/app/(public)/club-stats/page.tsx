@@ -3,8 +3,7 @@ import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { ClubSeasonChart } from "@/components/record-charts";
 import Link from "@/components/public-link";
 import { PageContext } from "@/components/page-context";
-import { clubSeasons, clubSeasonsReviewed } from "@/lib/club-seasons";
-import { formatDate } from "@/lib/calendar";
+import { clubSeasons } from "@/lib/club-seasons";
 import { pageMetadata } from "@/lib/site";
 
 const title = "Messi vs Ronaldo: Club Season Goals & Stats";
@@ -30,8 +29,8 @@ export default function ClubSeasonsPage() {
     <section className="prose panel"><h2>Same dates. Clear boundaries.</h2>
       <p>Club competitions only. National-team matches and club friendlies are excluded.</p>
       <p>From 2023/2024, Messi’s figures use the same period as Ronaldo’s club season, rather than a full MLS calendar season.</p>
-      <p>{`Source reviewed ${formatDate(clubSeasonsReviewed)!}.`} 2026/2027: This season is incomplete. Figures are a reviewed snapshot and do not update automatically.</p>
-      {clubSeasons.filter(season => season.updates).map(season => <p key={season.slug}>{season.label}: {`Season totals include the reviewed ${formatDate(season.updates!.baselineThrough)!} snapshot plus verified club matches through ${formatDate(season.updates!.through)!}. See the public update log for those additions.`} <Link href="/updates">Published match updates</Link></p>)}
+      <p>The 2026/2027 season is still in progress. We review figures before publishing them.</p>
+      {clubSeasons.filter(season => season.updates).map(season => <p key={season.slug}>The {season.label} totals include verified additions from the match log. <Link href="/updates">Published match updates</Link></p>)}
       <Link href="/seasons">All years &amp; seasons</Link>
     </section>
   </div>;

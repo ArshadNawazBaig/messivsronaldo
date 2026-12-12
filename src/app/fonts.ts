@@ -2,13 +2,13 @@ import localFont from 'next/font/local';
 
 const inter = localFont({
   src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-  variable: '--font-inter',
+  variable: '--font-body',
   display: 'swap',
   weight: '100 900',
 });
 const display = localFont({
   src: '../../node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2',
-  variable: '--font-display',
+  variable: '--font-condensed',
   display: 'swap',
   weight: '100 900',
 });
@@ -19,12 +19,5 @@ const headline = localFont({
   weight: '800',
   style: 'italic',
 });
-const score = localFont({
-  src: '../../node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2',
-  variable: '--font-score',
-  display: 'swap',
-  weight: '100 900',
-  preload: false,
-});
 
-export const fontVariables = `${inter.variable} ${display.variable} ${headline.variable} ${score.variable}`;
+export const fontVariables = `${inter.variable} ${display.variable} ${headline.variable}`;

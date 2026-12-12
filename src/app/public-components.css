@@ -4,12 +4,14 @@
 .site-body :where(.page-container) .comparison-toolbar { padding:0; margin-bottom:0; gap:20px; border-block:1px solid var(--border); }
 .site-body :where(.page-container) .comparison-toolbar .scope-tabs { flex:1; min-width:0; padding:0; gap:24px; border:0; border-radius:0; background:none; }
 .site-body :where(.page-container) .comparison-toolbar .scope-tabs button { flex:0 0 auto; min-height:52px; padding:15px 0; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--muted); font-size:12px; font-weight:500; white-space:nowrap; }
-.site-body :where(.page-container) .comparison-toolbar .scope-tabs button.selected { background:none; color:var(--text); border-bottom-color:var(--text); box-shadow:none; font-weight:650; }
+.site-body :where(.page-container) .comparison-toolbar .scope-tabs button.selected { background:none; color:var(--text); border-bottom-color:var(--accent); box-shadow:none; font-weight:650; }
 .site-body :where(.page-container) .comparison-toolbar .scope-tabs button:hover { background:none; color:var(--text); }
 .site-body :where(.page-container) .comparison-toolbar .extra-scope { flex:0 1 178px; margin-inline-start:auto; }
 .site-body :where(.page-container) .comparison-toolbar .select-trigger,
 .site-body :where(.page-container) .comparison-toolbar .filter-button { min-height:40px; border-radius:2px; font-size:12px; background:none; }
-.site-body .page-container .comparison .numbers-panel.panel { margin-block:28px 0; border:0; border-block:1px solid var(--text); border-radius:0; background:none; }
+.site-body .page-container .comparison .numbers-panel.panel { margin-block:28px 0; border:0; border-block:1px solid var(--border); border-radius:0; background:none; }
+/* The toolbar already separates the controls from the expanded statistics. */
+.site-body .page-container .comparison .comparison-filters + .numbers-panel.panel { margin-top:0; border-top:0; }
 .site-body :where(.page-container) .numbers-panel .panel-heading { padding:24px 0 20px; align-items:center; }
 .site-body :where(.page-container) .numbers-panel .panel-heading .section-kicker { display:none; }
 .site-body :where(.page-container) .numbers-panel .small-button { min-height:40px; border-radius:2px; padding:8px 12px; }
@@ -19,10 +21,9 @@
 .site-body :where(.page-container) .numbers-panel .stats-table-wrap { padding:0; }
 .site-body :where(.page-container) .stats-table { table-layout:fixed; }
 .site-body :where(.page-container) .stats-table thead th { padding-block:16px; font-size:11px; font-weight:600; letter-spacing:.06em; }
-.site-body :where(.page-container) .stats-table th:nth-child(2) { width:36%; }
+.site-body :where(.page-container) .stats-table th:nth-child(2) { width:36%; text-align:center; }
 .site-body :where(.page-container) .stats-table tbody td,
 .site-body :where(.page-container) .stats-table tbody th { padding-block:13px; }
-.site-body :where(.page-container) .metric-number { font-family:var(--font-reading); font-size:23px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .site-body :where(.page-container) .metric-label { font-size:14px; font-weight:500; line-height:1.45; }
 .site-body :where(.page-container) .leader-mark svg { width:10px; height:10px; }
 .site-body :where(.page-container) .stat-track { height:2px; margin-top:8px; border-radius:0; }
@@ -103,7 +104,7 @@
   .site-body :where(.page-container) .stats-table th:nth-child(2) { width:37%; }
   .site-body :where(.page-container) .stats-table tbody td:first-child { padding-right:10px; }
   .site-body :where(.page-container) .stats-table tbody td:last-child { padding-left:10px; }
-  .site-body :where(.page-container) .metric-number { font-size:clamp(16px,4.8vw,21px); gap:4px; letter-spacing:-.5px; }
+  .site-body :where(.page-container) .stats-table .metric-number { gap:4px; }
   .site-body :where(.page-container) .metric-label { font-size:12px; padding-inline:0; }
   .site-body :where(.page-container) .stats-footnote { font-size:11px; }
   .site-body :where(.page-container) .explore-grid { grid-template-columns:1fr; gap:0; }

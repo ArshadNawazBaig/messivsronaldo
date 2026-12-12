@@ -37,7 +37,7 @@ test("every published year has its own crawlable page and consistent search meta
         await expect(page.locator("#page-introduction p")).toContainText("A full January-to-December comparison.");
       } else {
         expect(description).toContain("Year to date through");
-        await expect(page.locator("#page-introduction p")).toContainText("Year to date through");
+        await expect(page.locator("#page-introduction p")).toContainText("Year in progress.");
       }
       await expect(page.locator('[data-calendar-years] [aria-current="page"]')).toHaveText(String(year.year));
       await expect(page.locator("[data-scope-reading]")).toContainText("must not be added again");

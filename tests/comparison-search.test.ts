@@ -19,7 +19,8 @@ test("verified free kicks agree across featured cards, search copy, answers and 
   assert.equal(focus.values.messi,76);
   assert.equal(focus.date,match.date);
   assert.match(comparisonIntro("free-kicks", data)!,/Messi 76/);
-  assert.match(comparisonQuestions("free-kicks", data)[1].answer,/24 September 2026/);
+  assert.doesNotMatch(comparisonQuestions("free-kicks", data)[1].answer, /24 September 2026/);
+  assert.match(comparisonIntro("free-kicks", data, undefined, "metadata")!, /24 September 2026/);
   const answer=buildRecordAnswers(data).find(a=>a.id==="free-kicks")!;
   assert.match(answer.answer,/Messi 76/);
   assert.equal(answer.date,match.date);
@@ -30,7 +31,7 @@ test("verified free kicks agree across featured cards, search copy, answers and 
   assert.match(dataset.variableMeasured.find(v=>v.name==="Lionel Messi · Penalty goals")!.description,/21 September 2026/);
 });
 
-test("featured cards and copy keep old goal-type dates after newer career updates", () => {
+test("metadata keeps separate coverage dates while the visible copy omits them", () => {
   const before = buildPublishedData();
   const after = buildPublishedData([match], 1);
   const focus = comparisonFocus(after.scopes.career, "freeKicks", after.baselineDate, after.snapshotDate);
@@ -40,7 +41,9 @@ test("featured cards and copy keep old goal-type dates after newer career update
   assert.doesNotMatch(comparisonIntro("free-kicks", after)!, /24 September|2026-09-24|932/);
   assert.equal(comparisonIntro("free-kicks", before), comparisonIntro("free-kicks", after));
   assert.match(comparisonIntro("goals", after)!, /932/);
-  assert.match(comparisonIntro("goals", after)!, /Updated 24 September 2026/);
+  assert.doesNotMatch(comparisonIntro("goals", after)!, /Updated/);
+  assert.match(comparisonIntro("goals", after, undefined, "metadata")!, /Updated 24 September 2026/);
+  assert.match(comparisonIntro("free-kicks", after, undefined, "metadata")!, /21 September 2026/);
   assert.equal(comparisonFocus(after.scopes.career, "assists", after.baselineDate, after.snapshotDate).values.messi, 425);
   assert.equal(comparisonFocus(after.scopes.career, "assists", after.baselineDate, after.snapshotDate).date, "2026-09-24");
 });
@@ -61,7 +64,7 @@ test("international assist answers follow national-team records without inheriti
   const internationalMatch = { ...match, player: "ronaldo" as const, category: "international" as const, assists: 2 };
   const after = buildPublishedData([internationalMatch], 2);
   assert.match(comparisonQuestions("international", after)[0].answer, /39 international assists/);
-  assert.match(comparisonQuestions("international", after)[0].answer, /24 September 2026/);
+  assert.doesNotMatch(comparisonQuestions("international", after)[0].answer, /24 September 2026/);
   const answer = buildRecordAnswers(after).find(row => row.id === "international-assists")!;
   assert.match(answer.answer, /Ronaldo 39/);
   assert.equal(answer.date, match.date);
@@ -75,7 +78,8 @@ test("calendar-year answers keep annual goals distinct from career totals after 
   const year = data.scopes["2026"];
   const intro = comparisonIntro("2026", data)!;
   assert.ok(intro.includes(`Messi ${year.goals.messi}, Ronaldo ${year.goals.ronaldo}`));
-  assert.match(intro, /Updated 24 September 2026/);
+  assert.doesNotMatch(intro, /Updated/);
+  assert.match(comparisonIntro("2026", data, undefined, "metadata")!, /Updated 24 September 2026/);
   const questions = comparisonQuestions("2026", data);
   assert.ok(questions[0].answer.includes(`Messi has ${year.goals.messi} goals`));
   assert.ok(questions[1].answer.includes(`Messi ${data.scopes.career.goals.messi} goals`));

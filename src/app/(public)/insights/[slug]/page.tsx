@@ -12,7 +12,6 @@ import { getPublishedArticles } from "@/lib/blog/server";
 import { RichBody } from "@/components/blog/rich-body";
 import { articleHeadings } from "@/lib/blog/headings";
 import { sources } from "@/lib/data";
-import { formatDate } from "@/lib/calendar";
 import { jsonLd, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
 import { socialImagePath } from "@/lib/social-image";
 import { RelatedReading } from "@/components/related-reading";
@@ -54,7 +53,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <PageContext path={`/insights/${slug}`} title={article.title} description={article.description} players={article.players} mainEntityId="#article" breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/insights", name: "The reading room" }, { path: `/insights/${slug}`, name: article.title }]} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, ...(editor && { editor: { "@type": "Person", "@id": `${siteUrl}/about#editor`, name: editor.name, url: `${siteUrl}/about#editor` } }), articleSection: article.category, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en", citation: citations.map(source => source.url) }) }}/>
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
-    <div className="article-byline"><Link href="/about">The Rivalry</Link>{editor && <Link href="/about#editor">Editor: {editor.name}</Link>}<time dateTime={updated}>{formatDate(updated.slice(0, 10))}</time><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
+    <div className="article-byline"><Link href="/about">The Rivalry</Link>{editor && <Link href="/about#editor">Editor: {editor.name}</Link>}<span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
     {article.summary && <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer"><h2 id="article-answer">At a glance</h2><p>{article.summary}</p></aside>}
     {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title} <ArrowUpRight size={14} aria-hidden="true"/></Link></p>}
     {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}

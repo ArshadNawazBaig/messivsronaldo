@@ -48,7 +48,7 @@ export const awardComparisons: Record<AwardSlug, AwardComparison> = {
       { label: "Man of the Match", values: { messi: 333, ronaldo: 168 } },
       { label: "Share of covered matches", values: { messi: 51, ronaldo: 30 }, percent: true },
     ],
-    note: "These are WhoScored selections in the published European league and Champions League comparison since 2009/10, reviewed through 21 September 2026. Non-European leagues and internationals are excluded. This is partial career coverage, not a total of all official match awards. Percentages are rounded by the source.",
+    note: "These are WhoScored selections in the published European league and Champions League comparison since 2009/10. Non-European leagues and internationals are excluded. This is partial career coverage, not a total of all official match awards. Percentages are rounded by the source.",
     sources: [{ name: "WhoScored · Messi vs Ronaldo App", url: "https://www.messivsronaldo.app/detailed-stats/man-of-the-match-awards/" }],
   },
   "fifa-awards": {

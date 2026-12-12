@@ -11,7 +11,7 @@ export function ArtworkCredits() {
       </p>
       <h2>Typography and icons</h2>
       <p>
-        Barlow Condensed sets the headlines, Exo 2 sets the scores, and Inter and Roboto Condensed carry the
+        Barlow Condensed sets the headlines, Exo 2 sets the numbers, and Inter and Roboto Condensed carry the
         supporting text. We host these fonts locally under the SIL Open Font License. Lucide provides the
         interface icons under the ISC license.
       </p>

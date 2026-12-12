@@ -33,7 +33,7 @@ const competitions: { scope: ScopeId; href: string }[] = [
 ];
 
 export default async function PlayerPage({ params }: { params: Promise<{ player: string }> }) {
-  const { scopes, snapshotLabel } = await getPublishedData();
+  const { scopes } = await getPublishedData();
   const { player } = await params;
   if (player !== "messi" && player !== "ronaldo") notFound();
   const p = players[player];
@@ -72,7 +72,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
         </div>
       </div>
       <div className={styles.careerSummary}>
-        <div className={styles.summaryLabel}><h2>All-time career</h2><span>Through {snapshotLabel}</span></div>
+        <div className={styles.summaryLabel}><h2>All-time career</h2></div>
         <dl className={styles.summaryStats}>
           {headlineMetrics.map(metric => <div key={metric.id} data-summary-metric={metric.id}>
             <dt>{metric.label}<StatImageButton player={player} stat={{ title: metric.label, context: "Career · Club & country", values: metric.values, decimals: metric.decimals, note: metric.coverage }} /></dt><dd>{format(metric.values[player], metric.decimals)}</dd>
@@ -139,7 +139,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
     <div id="club-records" className={`${styles.section} ${styles.clubs}`}><ClubBreakdown only={player} /></div>
 
     <aside className={styles.methodology}>
-      <div><h2>Read the numbers with their date</h2><p>{`The career figures on this page were updated through ${snapshotLabel}. They are a dated release and do not refresh during a match. See the methodology for the counting rules, coverage gaps and supporting sources.`}</p></div>
+      <div><h2>How we count career stats</h2><p>We review match records before adding them to career totals. Our methodology explains which games count, where the figures come from and which records are incomplete.</p></div>
       <Link href="/methodology">Sources &amp; methodology<ArrowRight size={16} aria-hidden="true" /></Link>
     </aside>
   </div>;

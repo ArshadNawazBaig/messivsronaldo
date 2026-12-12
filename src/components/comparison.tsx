@@ -3,8 +3,8 @@ import { StatImageButton } from "@/components/admin-stat-export";
 import { useFootballData } from "@/components/data-provider";
 import { GoalRace } from "./goal-race";
 import { comparisonFocus, type FocusMetric } from "@/lib/comparison-focus";
-import { AdditionalCard, ComparisonCard, FeaturedStat } from "./comparison-card";
-import { comparisonMetrics, displayModes, formatStat } from "@/lib/comparison-display";
+import { AdditionalCard, ComparisonCard, FeaturedStat, MetricCoverage } from "./comparison-card";
+import { comparisonMetrics, coverageLabel, displayModes, formatStat } from "@/lib/comparison-display";
 
 import { ComparisonChart } from "@/components/record-charts";
 import { PenaltyCoverage } from "@/components/penalty-coverage";
@@ -66,7 +66,7 @@ export function Comparison({
     (id) => !homepage || !sources[id].url.includes("messivsronaldo.app")
   );
   // Keep breakdown-specific coverage; the general update date lives in the footer.
-  const coveragePeriod = focus && focus.period !== scope.period ? focus.period : undefined;
+  const coveragePeriod = coverageLabel(focus?.period);
   const details = useRef<HTMLDetailsElement>(null);
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -245,7 +245,7 @@ export function Comparison({
       </div>
       <div className="stats-table-wrap">
         <table className="stats-table">
-          <caption className="sr-only">{`${scope.label}: Messi versus Ronaldo. ${scope.period}. Counting rules and sources are available on the methodology page.`}</caption>
+          <caption className="sr-only">{`${scope.label}: Messi versus Ronaldo. Counting rules and sources are available on the methodology page.`}</caption>
           <thead>
             <tr>
               <th className="messi-text" scope="col">
@@ -288,7 +288,7 @@ export function Comparison({
                   <th scope="row">
                     <span className="metric-label">
                       {m.label}
-                      {m.coverage && <small className="metric-coverage">{m.coverage}</small>}
+                      <MetricCoverage metric={m} />
                     </span>
                     <StatImageButton
                       stat={{
@@ -441,7 +441,7 @@ export function Comparison({
             </Link>
           </div>
           {focusMetric === "penalties" && conversion && (
-            <PenaltyCoverage metric={conversion} baselineDate={baselineDate} />
+            <PenaltyCoverage metric={conversion} />
           )}
           {!tableFirst && <ComparisonChart scope={scope} metric={focusMetric} />}
           {primaryStats}

@@ -12,7 +12,7 @@ const target = 1000;
 const playerIds = ["messi", "ronaldo"] as const;
 
 export function GoalRace() {
-  const { scopes, snapshotLabel } = useFootballData();
+  const { scopes } = useFootballData();
   const dialog = useRef<HTMLDialogElement>(null);
   const [pace, setPace] = useState("0.80");
   const rate = Number(pace);
@@ -95,7 +95,7 @@ export function GoalRace() {
             )}
           </div>
           <p className={styles.note}>
-            Based on the career records through {snapshotLabel}. Each estimate rounds up to a whole match.
+            Estimates use published career totals and round up to a whole match.
           </p>
           <Link href="/milestone-planner" onClick={() => dialog.current?.close()}>
             Set separate rates and targets <ChevronRight size={17} />

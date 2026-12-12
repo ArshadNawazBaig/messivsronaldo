@@ -57,7 +57,7 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
     const description = id === "head-to-head"
       ? "Recorded meetings in which both players appeared: competitive club games and senior international friendlies. Exhibitions are excluded. See the update log for post-baseline records."
       : id === "2026"
-        ? `Calendar year to date: 1 January to ${dateLabel(date)}. Includes senior club and country; 2026 is not a completed year. See the update log for coverage.`
+        ? `${old.description} See the update log for coverage.`
         : `${old.description} Post-baseline matches and provider definitions are listed in the public update log. Scoring breakdowns have individual coverage notes.`;
     const updated: Scope = makeScope(id,old.label,old.shortLabel,stats[id],[...old.source,"updates"],description,period);
     updated.updatedThrough = date;
@@ -95,6 +95,6 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
   }
   // Publication freshness is independent of the dates of the matches covered.
   const lastUpdatedAt = publishedAt ?? `${latest}T00:00:00.000Z`;
-  return {scopes,calendarYears:calendarYears.sort((a,b)=>a.year-b.year),clubs,snapshotDate:latest,snapshotLabel:dateLabel(latest),lastUpdatedAt,lastUpdatedLabel:dateLabel(lastUpdatedAt.slice(0,10)),reviewedDate:baselineReviewed,datasetVersion:revision ? `${baselineVersion}+r${revision}` : baselineVersion,coverageNote:records.length ? `Reviewed baseline: ${baselineLabel}. Later totals include the dated matches in the update log; unlisted dates have not been verified. Scoring breakdowns include verified match details; incomplete classifications are marked separately. Assist definitions may differ between providers.` : "",baselineDate};
+  return {scopes,calendarYears:calendarYears.sort((a,b)=>a.year-b.year),clubs,snapshotDate:latest,snapshotLabel:dateLabel(latest),lastUpdatedAt,lastUpdatedLabel:dateLabel(lastUpdatedAt.slice(0,10)),reviewedDate:baselineReviewed,datasetVersion:revision ? `${baselineVersion}+r${revision}` : baselineVersion,coverageNote:records.length ? "We add verified matches to the reviewed totals. The update log lists those additions, and unlisted dates have not been verified. We flag incomplete scoring breakdowns. Assist definitions may differ between providers." : "",baselineDate};
 }
 export type PublishedData = ReturnType<typeof buildPublishedData>;

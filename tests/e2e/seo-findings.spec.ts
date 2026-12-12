@@ -29,7 +29,7 @@ test("penalty conversion displays its own inputs and agrees with the dataset", a
   await page.goto("/penalties");
   const sample = page.locator("#penalty-sample");
   await expect(sample).toContainText("Shootouts are excluded.");
-  await expect(sample.locator("caption")).not.toBeEmpty();
+  await expect(sample.locator("caption")).toContainText("Penalty attempts and conversion");
   const rows = await sample.locator("tbody tr").evaluateAll(nodes => nodes.map(node => [...node.querySelectorAll("td")].map(cell => Number(cell.textContent!.replace(/[% ,]/g, "")))));
   for (let player = 0; player < 2; player++) {
     expect(rows[2][player]).toBe(rows[1][player] - rows[0][player]);

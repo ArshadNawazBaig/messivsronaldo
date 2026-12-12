@@ -25,7 +25,7 @@
 }
 .portrait {position:relative; width:min(28%,206px); flex:none}
 .portrait:before { content:""; position:absolute; inset:-5% -50%; background:radial-gradient(circle,#9cb7ca42 .8px,transparent 1px) 0 0/7px 7px;mask-image:radial-gradient(ellipse,black,transparent 69%);z-index:-1}
-.portrait span {position:absolute;right:72%;top:0;font:italic 800 min(28cqw,270px)/1 var(--font-headline); color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--profile-accent) 28%, transparent);letter-spacing:-.05em;z-index:-1}
+.portrait span {position:absolute;right:72%;top:0;font:italic 800 min(28cqw,270px)/1 var(--font-score); color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--profile-accent) 28%, transparent);letter-spacing:-.05em;z-index:-1}
 .page[data-player='ronaldo'] .portrait {order:1}
 .page[data-player='ronaldo'] .portrait span {left:79%;right:auto}
 .portrait img {width:100%;height:auto;display:block;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--profile-accent) 10%, transparent))}
@@ -38,7 +38,6 @@
 .careerSummary {padding:20px 26px 24px; border-radius:16px; background:var(--panel);border:1px solid var(--border)}
 .summaryLabel {display:flex; justify-content:space-between;align-items:center; gap:10px;margin-bottom:14px}
 .summaryLabel h2 {font-size:var(--section-heading-size);line-height:1.15}
-.summaryLabel > span:last-child {color:var(--muted);font-size:12px;text-align:right}
 .summaryStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0; background:var(--stripe);border-radius:10px;overflow:hidden}
 .summaryStats > div {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:18px 0;color:white}
 .summaryStats > div + div:before {content:"";width:1px;inset:0 auto 0 0;position:absolute;transform:skew(-11deg);background:#ffffff40}
@@ -57,7 +56,6 @@
   .page .compareButton {font-size:clamp(10px,3cqw,12px);padding:8px;min-height:36px;gap:6px;margin-top:12px}
   .careerSummary {padding:14px 12px;border-radius:14px}
   .summaryLabel {margin-bottom:10px}
-  .summaryLabel > span:last-child {font-size:10px}
   .summaryStats > div {padding:13px 0}
   .summaryStats dt {font-size:clamp(8px,2.55cqw,10px);letter-spacing:.03em}
   .summaryStats dd {font-size:clamp(22px,7.6cqw,39px)}
@@ -76,7 +74,7 @@
 .rateGrid > div > span:first-child { font-size: 12px; color: var(--muted); flex: 1; line-height: 1.6; }
 .rateGrid strong { font-family: var(--font-score), sans-serif; font-size: 36px; font-weight: 650; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .detailGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 44px; margin: 48px 0 52px; }
-.tableWrap { width: 100%; overflow-x: auto; border-top: 1px solid var(--text); }
+.tableWrap { width: 100%; overflow-x: auto; border-top: 1px solid var(--border); }
 .competitionTable { width: 100%; border-collapse: collapse; }
 .competitionTable th, .competitionTable td { padding: 22px 14px; text-align: end; font-size: 16px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
 .competitionTable thead th { font-size: 10px; line-height: 1.5; color: var(--muted); padding-block: 17px; font-weight: 550; }

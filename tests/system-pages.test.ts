@@ -44,9 +44,10 @@ test("maintenance is opt-in, preserves admin access, and does not deindex normal
       const html = await response.text();
       assert.match(html, /A short break in play/);
       assert.match(html, /barlow-condensed-800-italic\.woff/);
+      assert.match(html, /exo-2-numbers\.woff2/);
       assert.doesNotMatch(html, /noindex/);
     }
-    for (const path of ["/admin", "/api/admin/login", "/api/admin/sync", "/robots.txt", "/_next/static/test.js", "/images/portrait.jpg", "/fonts/og/barlow-condensed-800-italic.woff"]) assert.equal(proxy(new NextRequest(`https://example.com${path}`)).headers.get("x-middleware-next"), "1", path);
+    for (const path of ["/admin", "/api/admin/login", "/api/admin/sync", "/robots.txt", "/_next/static/test.js", "/images/portrait.jpg", "/fonts/og/barlow-condensed-800-italic.woff", "/fonts/exo-2-numbers.woff2"]) assert.equal(proxy(new NextRequest(`https://example.com${path}`)).headers.get("x-middleware-next"), "1", path);
     const api = proxy(new NextRequest("https://example.com/api/comparison/career"));
     assert.equal(api.status, 503);
     assert.match((await api.json()).error, /maintenance/);

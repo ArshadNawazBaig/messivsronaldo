@@ -7,6 +7,7 @@ Earlier editions used player photographs by Bryan Berlin / WikiPortraits under C
 ## Fonts and icons
 
 - Inter Variable, Roboto Condensed Variable, Barlow Condensed and Exo 2 Variable are bundled through Fontsource under the SIL Open Font License.
+- [Exo 2 numerals](public/fonts/exo-2-numbers.woff2) are a variable subset of the Fontsource Latin font, including tabular figures. See the [Exo 2 license](public/fonts/exo-2-LICENSE).
 - Lucide icons: ISC license, included in the package.
 - Interface diagrams, editorial graphics, chart SVGs, logo and favicon: original code-native graphics created for this project.
 

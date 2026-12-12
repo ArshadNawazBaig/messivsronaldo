@@ -14,7 +14,7 @@ import styles from "./interactive-tools.module.css";
 const metricLabels: Record<TimelineMetric, string> = { goals: "Goals", assists: "Assists", contributions: "Goals + assists" };
 const hash = (state: TimelineState) => `#${new URLSearchParams({ from: String(state.from), to: String(state.to), metric: state.metric, cumulative: state.cumulative ? "1" : "0" })}`;
 export function CareerTimeline() {
-  const { calendarYears, snapshotLabel } = useFootballData();
+  const { calendarYears } = useFootballData();
 
   const [state, setState] = useState(() => normalizeTimeline(new URLSearchParams(), calendarYears));
   const [selected, setSelected] = useState(calendarYears.at(-1)!.year);
@@ -69,6 +69,6 @@ export function CareerTimeline() {
     <div className={styles.selectedYear} aria-live="polite"><b>{active.year}</b><span className={styles.messi}>Messi <strong>{fmt(active.values.messi)}</strong></span><span className={styles.ronaldo}>Ronaldo <strong>{fmt(active.values.ronaldo)}</strong></span><Link className="text-link" href={`/seasons/${active.year}`}>View original record</Link><StatImageButton stat={{ title: metricLabels[state.metric], context: `${state.cumulative ? `${state.from}–${active.year}` : active.year} · Club & country`, values: active.values, note: state.cumulative ? "Cumulative within selected range" : "Calendar year totals; latest year is incomplete." }}/></div>
     <div className={styles.actions}><ToolShare key={hash(state)} hash={hash(state)}/></div>
     <details className={styles.tableWrap}><summary>Open the data table</summary><table className={styles.table}><caption>{metricLabels[state.metric]} · {state.cumulative ? "Cumulative within range" : "Annual totals"}</caption><thead><tr><th scope="col">Year</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead><tbody>{rows.map(row => <tr key={row.year}><th scope="row">{row.year}<StatImageButton stat={{ title: metricLabels[state.metric], context: `${state.cumulative ? `${state.from}–${row.year}` : row.year} · Club & country`, values: row.values, note: state.cumulative ? "Cumulative within selected range" : "Calendar year totals; latest year is incomplete." }}/></th><td>{fmt(row.values.messi)}</td><td>{fmt(row.values.ronaldo)}</td></tr>)}</tbody></table></details>
-    <div className={styles.note}><p>Club and country records are combined. Cumulative totals restart at your chosen first year; they are not full career totals unless you select every year.</p><p>{`The latest year is incomplete through ${snapshotLabel}. Assist definitions follow the published dataset.`}</p><Link className="text-link" href="/methodology">Sources &amp; counting rules</Link></div>
+    <div className={styles.note}><p>Club and country records are combined. Cumulative totals restart at your chosen first year; they are not full career totals unless you select every year.</p><p>The latest year is incomplete. Assist definitions follow the published dataset.</p><Link className="text-link" href="/methodology">Sources &amp; counting rules</Link></div>
   </section>;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, BarChart3, ChartNoAxesCombined } from "lucide-react";
+import { coverageLabel } from "@/lib/comparison-display";
 import Link from "./public-link";
 import { Select } from "./ui/select";
 import { ChartBarTooltip, ChartTooltip, useChartTooltip } from "./chart-tooltip";
@@ -35,6 +36,7 @@ export function InteractiveChart({ title = "Explore the numbers", records, metri
   const active = records.find(item => item.id === recordId) ?? records.at(-1);
   if (!metric || !active) return null;
   const activeIndex = records.indexOf(active);
+  const coverage = coverageLabel(metric.coverage);
   const values = active.values[metric.id] ?? { messi: null, ronaldo: null };
   const maximum = chartMaximum(records.flatMap(record => players.map(player => record.values[metric.id]?.[player] ?? null)));
   const format = (value: number | null) => value === null ? "—" : value.toLocaleString("en-US", { minimumFractionDigits: metric.decimals ?? 0, maximumFractionDigits: metric.decimals ?? 0 }) + (metric.unit ?? "");
@@ -108,7 +110,7 @@ export function InteractiveChart({ title = "Explore the numbers", records, metri
         <span className="section-kicker">READING THE DATA</span><h3>{metric.label}</h3>
         {metric.explanation && <p>{metric.explanation}</p>}
         {(metric.decimals ?? 0) > 0 && <p>Rates and differences are calculated before rounding.</p>}
-        {metric.coverage && <p className={styles.coverage}>{metric.coverage}</p>}
+        {coverage && <p className={styles.coverage}>{coverage}</p>}
         {active.note && <p>{active.note}</p>}
         {players.some(player => values[player] === null) && <p>A rate comparison is unavailable because at least one player has no recorded appearances or playing time in this sample.</p>}
         <Link href={source}>{sourceLabel}<ArrowUpRight size={14} aria-hidden="true"/></Link>

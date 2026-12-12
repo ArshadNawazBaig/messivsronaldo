@@ -10,7 +10,7 @@ import { EarlySeasonComparison } from "@/components/early-season-comparison";
 import Link from "@/components/public-link";
 import { PageContext } from "@/components/page-context";
 import { FeaturedStat } from "@/components/comparison-card";
-import { clubSeasons, clubSeasonReviewDate, clubSeasonTitle, clubSeasonDescription, clubSeasonRows } from "@/lib/club-seasons";
+import { type ClubSeason, clubSeasons, clubSeasonReviewDate, clubSeasonTitle, clubSeasonDescription, clubSeasonRows } from "@/lib/club-seasons";
 import { formatDate } from "@/lib/calendar";
 import { pageMetadata } from "@/lib/site";
 import styles from "@/components/archive-summary.module.css";
@@ -18,13 +18,19 @@ import styles from "@/components/archive-summary.module.css";
 type Props = { params: Promise<{ season: string }> };
 export function generateStaticParams() { return []; }
 
+function metadataDescription(season: ClubSeason) {
+  const description = clubSeasonDescription(season);
+  return season.inProgress
+    ? `${description} In progress; source reviewed ${formatDate(clubSeasonReviewDate(season))!}.`
+    : description;
+}
+
 export async function generateMetadata({ params }: Props) {
   const { season: slug } = await params;
   const season = clubSeasons.find(item => item.slug === slug);
   if (!season) return {};
 
-  const cutoff = `In progress; source reviewed ${formatDate(clubSeasonReviewDate(season))!}.`;
-  return pageMetadata(clubSeasonTitle(season), `${clubSeasonDescription(season)}${season.inProgress ? ` ${cutoff}` : ""}`, `/club-stats/${slug}`);
+  return pageMetadata(clubSeasonTitle(season), metadataDescription(season), `/club-stats/${slug}`);
 }
 
 export default async function ClubSeasonPage({ params }: Props) {
@@ -33,15 +39,14 @@ export default async function ClubSeasonPage({ params }: Props) {
   if (!season) notFound();
 
   const title = clubSeasonTitle(season);
-  const reviewed = formatDate(clubSeasonReviewDate(season))!;
-  const description = `${clubSeasonDescription(season)}${season.inProgress ? ` In progress; source reviewed ${reviewed}.` : ""}`;
+  const description = `${clubSeasonDescription(season)}${season.inProgress ? " Season in progress." : ""}`;
   const index = clubSeasons.indexOf(season);
   const previous = clubSeasons[index - 1];
   const next = clubSeasons[index + 1];
   const startYear = Number(slug.slice(0, 4));
   const historicalSlug = `${startYear}-${String(startYear + 1).slice(2)}`;
   return <div className="page-container inner-page">
-    <PageContext path={`/club-stats/${slug}`} title={title} description={description} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/club-stats", name: "Club seasons" }, { path: `/club-stats/${slug}`, name: season.label }]} />
+    <PageContext path={`/club-stats/${slug}`} title={title} description={metadataDescription(season)} players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/club-stats", name: "Club seasons" }, { path: `/club-stats/${slug}`, name: season.label }]} />
     <PageIntro heading={title}><p>{description}</p>
       {slug === "2008-2009" && <p><Link href="#ronaldo-2008-messi-2009">Ronaldo 2008 vs Messi 2009: comparing different seasons</Link></p>}
       {season.alignedPeriod && <p>Messi’s club figures cover the same period as Ronaldo’s season. This is not a complete MLS calendar season.</p>}</PageIntro>
@@ -63,10 +68,9 @@ export default async function ClubSeasonPage({ params }: Props) {
       <div className={styles.seasonNotes}>
         <div className={styles.sourceLine}>
           <span>Source: <a href={season.source}>{`${season.label} club-season source`}</a></span>
-          <span>{`Source reviewed ${reviewed}.`}</span>
         </div>
         {season.inProgress && <p>This season is incomplete. Figures are a reviewed snapshot and do not update automatically.</p>}
-        {season.updates && <p>{`Season totals include the reviewed ${formatDate(season.updates.baselineThrough)!} snapshot plus verified club matches through ${formatDate(season.updates.through)!}. See the public update log for those additions.`} <Link href="/updates">Published match updates</Link></p>}
+        {season.updates && <p>Season totals include verified additions from the match log. <Link href="/updates">Published match updates</Link></p>}
         <details>
           <summary>Source &amp; definition</summary>
           <p>Club competitions only. National-team matches and club friendlies are excluded.</p>

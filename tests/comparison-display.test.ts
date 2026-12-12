@@ -3,16 +3,18 @@ import assert from "node:assert/strict";
 import {
   comparisonInsight,
   comparisonMetrics,
-  formatCardDate,
+  coverageLabel,
   formatStat,
 } from "../src/lib/comparison-display";
 import { scopes, snapshotDate } from "../src/lib/data";
 
 const { career } = scopes;
 
-test("compact dates use the same three-letter month on the server and in the browser", () => {
-  assert.equal(formatCardDate("2026-09-21"), "21 Sep 2026");
-  assert.equal(formatCardDate("2026-10-01"), "1 Oct 2026");
+test("coverage labels flag missing records without repeating update dates", () => {
+  assert.equal(coverageLabel(), undefined);
+  assert.equal(coverageLabel("Updated 12 October 2026"), undefined);
+  assert.equal(coverageLabel("Through 21 September 2026"), "Earlier records only");
+  assert.equal(coverageLabel("Verified records to 6 October 2026 · partial coverage"), "Partial coverage");
 });
 
 test("rates normalize counts once and leave the totals intact", () => {
