@@ -28,10 +28,6 @@
   margin-inline: auto;
   padding-inline: 0;
 }
-@media (min-width:1001px) and (max-width:1100px) {
-  html:not([lang='en']) .primary-nav-list { gap: 8px; }
-  html:not([lang='en']) .primary-nav-trigger { font-size: 11px; }
-}
 .site-body {
   --section-space: 48px;
   --panel-space: 24px;
@@ -130,9 +126,6 @@
 .site-body .year-table tbody :is(th,td) { font-family: var(--font-reading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .site-body .page-container table tbody tr:hover { background: transparent; }
 .site-body .notice-card { border-inline: 0; background: transparent; }
-html[lang='ar'] .site-body { --font-reading: 'Noto Sans Arabic',var(--font-inter),sans-serif; }
-html[lang='hi'] .site-body { --font-reading: 'Noto Sans Devanagari',var(--font-inter),sans-serif; }
-html[lang='th'] .site-body { --font-reading: 'Noto Sans Thai',var(--font-inter),sans-serif; }
 @media (max-width:720px) {
   :root { --page-gutter: 20px; }
   .site-body { --section-space: 36px; --panel-space: 20px; --section-heading-size: 22px; }

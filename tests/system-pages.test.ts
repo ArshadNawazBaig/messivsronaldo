@@ -8,8 +8,8 @@ import { calendarYears, snapshotDate } from "../src/lib/data";
 import { proxy, config } from "../src/proxy";
 import { maintenanceResponse } from "../src/lib/maintenance";
 
-test("routing skips exempt requests while preserving locale and public maintenance handling", () => {
-  for (const path of ["/admin", "/admin/blog", "/api/admin/session", "/api/admin/login", "/_vercel/insights/view", "/robots.txt", "/icon.svg", "/images/portrait.jpg", "/fonts/i18n/font.woff2", "/_next/static/chunk.js", "/_next/image"]) {
+test("routing skips exempt requests while handling former language links and public maintenance mode", () => {
+  for (const path of ["/admin", "/admin/blog", "/api/admin/session", "/api/admin/login", "/_vercel/insights/view", "/robots.txt", "/icon.svg", "/images/portrait.jpg", "/fonts/og/inter-latin-400.woff", "/_next/static/chunk.js", "/_next/image"]) {
     assert.equal(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: `https://example.com${path}` }), false, path);
   }
   for (const path of ["/", "/es/goals", "/es/admin", "/administrator", "/api/administrator", "/sitemap.xml", "/llms.txt", "/opengraph-image/dark", "/api/data-version", "/api/comparison/career", "/media/blog/test.webp"]) {
@@ -22,7 +22,7 @@ test("the sitemap catalog includes public standalone routes and future published
   assert.equal(new Set(paths).size, paths.length, "duplicate sitemap URL");
   for (const file of readdirSync("src/app", { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith("page.tsx") || file.includes("[") || file.startsWith("admin/")) continue;
-    const route = `/${file.replace(/(^|\/)page\.tsx$/, "")}`;
+    const route = `/${file.replace(/^\(public\)\//, "").replace(/(^|\/)page\.tsx$/, "")}`;
     assert.ok(paths.includes(route), `${route} is missing from the public catalog`);
   }
   for (const route of ["/terms", "/privacy", "/cookies", "/disclaimer", "/accessibility", "/sitemap", "/seasons/2027", "/players/messi", "/players/ronaldo"]) assert.ok(paths.includes(route), route);
@@ -33,7 +33,7 @@ test("maintenance is opt-in, preserves admin access, and does not deindex normal
   const original = process.env.MAINTENANCE_MODE;
   try {
     process.env.MAINTENANCE_MODE = "false";
-    assert.equal(proxy(new NextRequest("https://example.com/compare")).headers.get("x-middleware-rewrite"), "https://example.com/en/compare");
+    assert.equal(proxy(new NextRequest("https://example.com/compare")).headers.get("x-middleware-next"), "1");
     process.env.MAINTENANCE_MODE = "true";
     for (const path of ["/", "/terms", "/seasons/2026", "/sitemap.xml", "/administrator"]) {
       const response = proxy(new NextRequest(`https://example.com${path}`));
@@ -55,5 +55,20 @@ test("maintenance is opt-in, preserves admin access, and does not deindex normal
   } finally {
     if (original === undefined) delete process.env.MAINTENANCE_MODE;
     else process.env.MAINTENANCE_MODE = original;
+  }
+});
+
+test("legacy language URLs redirect once and English URLs ignore stored or browser preferences", () => {
+  const headers = { "accept-language": "fr-FR,fr", cookie: "rivalry-locale=es" };
+  for (const prefix of ["en", "es", "pt", "nl", "fr", "de", "ar", "hi", "th"]) {
+    for (const path of ["/", "/goals?source=bookmark", "/seasons/2012", "/admin", "/api/ready"]) {
+      const old = new NextRequest(`https://example.com/${prefix}${path === "/" ? "" : path}`, { headers });
+      const response = proxy(old);
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get("location"), `https://example.com${path}`);
+      const destination = proxy(new NextRequest(response.headers.get("location")!, { headers }));
+      assert.equal(destination.headers.get("x-middleware-next"), "1");
+      assert.equal(destination.headers.get("set-cookie"), null);
+    }
   }
 });

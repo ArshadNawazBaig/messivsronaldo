@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("public assets have shared cache lifetimes and optimized images reuse their cache", async ({ request }) => {
-  for (const path of ["/images/players/messi-world-cup-2026-cutout.webp", "/fonts/i18n/noto-sans-arabic.woff2"]) {
+  for (const path of ["/images/players/messi-world-cup-2026-cutout.webp", "/fonts/og/inter-latin-400.woff"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toBe("public, max-age=3600, s-maxage=86400");

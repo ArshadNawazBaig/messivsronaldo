@@ -1,3 +1,4 @@
+import { postgresStore } from "../../src/lib/admin/database";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
@@ -12,14 +13,13 @@ export async function checkPublicBlogReads(db?: Database.Database) {
   const inline = await saveMedia(inlineBytes, db);
   const coverId = cover.split("/").at(-1)!;
   const inlineId = inline.split("/").at(-1)!;
-  const command = { id: randomUUID(), locale: "es" as const, slug: `public-${randomUUID()}`, revision: 0, action: "save", draft: {
+  const command = { id: randomUUID(), locale: "en" as const, slug: `public-${randomUUID()}`, revision: 0, action: "save", draft: {
     title: "Published title", description: "A synthetic public article.", category: "Test", summary: "", citations: [], image: { path: cover, alt: "Cover" },
     body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Published body" }] },
       { type: "blockquote", content: [{ type: "image", attrs: { src: inline, alt: "Nested inline" } }] }] },
   } };
   let post = await writePost(command, db);
-  assert.equal((await readPosts(db, "es")).some(entry => entry.id === post.id), true);
-  assert.equal((await readPosts(db, "en")).some(entry => entry.id === post.id), false);
+  assert.equal((await readPosts(db)).some(entry => entry.id === post.id), true);
   assert.equal(await readMediaVisibility(coverId, db), false);
   assert.equal(await readMediaVisibility(inlineId, db), false);
   post = await writePost({ ...command, action: "publish", revision: post.revision }, db);
@@ -29,8 +29,20 @@ export async function checkPublicBlogReads(db?: Database.Database) {
   const unpublishedImage = await saveMedia(Buffer.from("private replacement"), db);
   post = await writePost({ ...command, revision: post.revision, draft: { ...command.draft, title: "PRIVATE DRAFT TITLE", image: { path: unpublishedImage, alt: "Private" } } }, db);
   assert.equal(await readMediaVisibility(unpublishedImage.split("/").at(-1)!, db), false);
-  const publicPosts = await readPublicPosts("es", db);
-  assert.equal(publicPosts.some(entry => entry.locale !== "es"), false);
+  // Older installations can hold published translations, including media unique to them.
+  const legacy = { ...post, id: randomUUID(), locale: "fr", slug: `legacy-${randomUUID()}`, published: { ...post.published!, image: { path: unpublishedImage, alt: "Old cover" } } };
+  if (db) {
+    db.prepare("INSERT INTO blog_posts(id,locale,slug,revision,data) VALUES (?,?,?,?,?)").run(legacy.id, legacy.locale, legacy.slug, legacy.revision, JSON.stringify(legacy));
+  } else {
+    const pg = (await postgresStore())!;
+    await pg`INSERT INTO blog_posts(id,locale,slug,revision,data) VALUES (${legacy.id},${legacy.locale},${legacy.slug},${legacy.revision},${JSON.stringify(legacy)})`;
+  }
+  assert.ok(!(await readPosts(db)).some(row => row.id === legacy.id));
+  assert.ok(!(await readArticleIndex(db)).some(row => row.slug === legacy.slug));
+  assert.ok(!(await readPublicPosts(db)).some(row => row.slug === legacy.slug));
+  assert.equal(await readMediaVisibility(unpublishedImage.split("/").at(-1)!, db), false);
+  const publicPosts = await readPublicPosts(db);
+  assert.equal(publicPosts.some(entry => entry.locale !== "en"), false);
   const projection = publicPosts.find(entry => entry.slug === post.slug)!;
   assert.equal(projection.published?.title, "Published title");
   assert.equal("draft" in projection, false);
@@ -40,8 +52,7 @@ export async function checkPublicBlogReads(db?: Database.Database) {
   assert.equal(summary.published?.title, "Published title");
   assert.equal("body" in summary.published!, false);
   assert.equal(JSON.stringify(summary).includes("PRIVATE DRAFT TITLE"), false);
-  assert.equal(mergeArticleIndex("en", index).some(entry => entry.slug === post.slug), false);
-  assert.equal(mergeArticleIndex("es", index).some(entry => entry.slug === post.slug), true);
+  assert.equal(mergeArticleIndex(index).some(entry => entry.slug === post.slug), true);
   assert.equal(await readMediaSize(inlineId, db), inlineBytes.length);
   const parts = await Promise.all([0, mediaChunkBytes, mediaChunkBytes * 2].map(offset => readMediaChunk(inlineId, offset, db)));
   assert.deepEqual(Buffer.concat(parts as Buffer[]), inlineBytes);
@@ -50,13 +61,12 @@ export async function checkPublicBlogReads(db?: Database.Database) {
   post = await writePost({ ...command, action: "unpublish", revision: post.revision }, db);
   assert.equal(await readMediaVisibility(coverId, db), false);
   assert.equal(await readMediaVisibility(inlineId, db), false);
-  assert.equal(mergeArticleIndex("es", await readArticleIndex(db)).some(entry => entry.slug === post.slug), false);
+  assert.equal(mergeArticleIndex(await readArticleIndex(db)).some(entry => entry.slug === post.slug), false);
   // Unpublished built-in overrides must continue suppressing the built-in copy.
-  const seed = seedPost(articles[0], "es");
+  const seed = seedPost(articles[0]);
   const savedSeed = await writePost({ ...seed, action: "save" }, db);
-  assert.equal(mergePublished("es", await readPublicPosts("es", db)).some(entry => entry.slug === seed.slug), true);
+  assert.equal(mergePublished(await readPublicPosts(db)).some(entry => entry.slug === seed.slug), true);
   await writePost({ ...savedSeed, action: "delete" }, db);
-  assert.equal(mergePublished("es", await readPublicPosts("es", db)).some(entry => entry.slug === seed.slug), false);
-  assert.equal(mergeArticleIndex("es", await readArticleIndex(db)).some(entry => entry.slug === seed.slug), false);
-  assert.equal(mergeArticleIndex("en", await readArticleIndex(db)).some(entry => entry.slug === seed.slug), true);
+  assert.equal(mergePublished(await readPublicPosts(db)).some(entry => entry.slug === seed.slug), false);
+  assert.equal(mergeArticleIndex(await readArticleIndex(db)).some(entry => entry.slug === seed.slug), false);
 }

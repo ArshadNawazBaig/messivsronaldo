@@ -2,7 +2,6 @@ import type { PublishedData } from "./published-data";
 import { scoringProjection } from "./calculator";
 
 export const peakYearStudyUpdated = "2026-10-07";
-export const peakYearStudyPath = "/insights/messi-2012-vs-ronaldo-2013-goals";
 export const peakYearStudyDownload = "/api/research/peak-calendar-years";
 export const peakYearSources = {
   messi: "https://www.uefa.com/news/026c-12f331da0b70-64b0980c3700-1000--messi-leaves-barca-a-salute/",

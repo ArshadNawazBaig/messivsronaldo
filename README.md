@@ -1,6 +1,6 @@
 # The Rivalry
 
-A Next.js website for comparing Lionel Messi and Cristiano Ronaldo, with an original responsive interface and a reviewed September 2026 dataset. Production domain: https://messivsronaldo17.com. Hosting and database instructions: [DEPLOYMENT.md](DEPLOYMENT.md) and [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md).
+An English-language Next.js website for comparing Lionel Messi and Cristiano Ronaldo, with a responsive interface and a reviewed September 2026 dataset. The canonical domain is `messivsronaldo17.com`. [Deployment history](DEPLOYMENT.md) and [Railway setup](RAILWAY_DEPLOYMENT.md)
 
 ## Run locally
 
@@ -24,13 +24,13 @@ This workspace's ignored `.env.local` sets the preview origin to `http://localho
 
 - Poster creation is available only to signed-in administrators through the image export controls. The former public `/comparison-posters` page and `/api/comparison-poster` image routes are removed, along with their public links and sitemap entries.
 - A protected `/admin/dahsboard` workspace with email/password sign-in, sidebar navigation, article publishing, player and match records, support, API-Football sync, audit history, undo, and persistent Postgres storage on Railway (SQLite for local development). Setup and boundaries: [ADMIN_GUIDE.md](ADMIN_GUIDE.md).
-- Next.js App Router, TypeScript, locally hosted Inter and Manrope fonts, Lucide icons, and custom responsive CSS.
+- Next.js App Router, TypeScript, locally hosted Inter and Roboto Condensed fonts, Lucide icons, and custom responsive CSS.
 - Thirteen comparison scopes: career, 2026, club, country, Champions League, La Liga, World Cup, Copa América/Euros, current clubs, all leagues, European clubs, career excluding USA/Saudi, and direct meetings.
 - Goals, assists, appearances, minutes, contributions, per-appearance and per-90 rates, hat-tricks, penalties/conversion, non-penalty goals, free kicks, scoring locations and body parts.
 - Source explanations for each metric, clipboard sharing, and filter restoration through URL fragments.
 - A 2002–2026 calendar explorer with club/country/league filters, metric selection, per-90 rates and 25 individual year pages. The nine shared-Spain season pages remain a separate archive.
-- Every `/seasons/[year]` page has a calendar-year title, a goals-and-assists search description, a year selector with crawlable links, statistical tables and comparison answers. The current year's description includes its published cutoff; the sitemap and all nine language versions use the same published records.
-- `/club-stats` links to 25 separate two-year club-season pages, from `/club-stats/2002-2003` to `/club-stats/2026-2027`. Each includes all-competition club goals, assists, appearances, minutes, derived rates, source attribution and localized search metadata. This separate snapshot was reviewed on 29 September 2026; 2026/2027 is incomplete. From 2023/2024, Messi's figures use Ronaldo's season period, not a complete MLS season.
+- Every `/seasons/[year]` page has a calendar-year title, a goals-and-assists search description, a year selector with crawlable links, statistical tables and comparison answers. The current year's description includes its published cutoff; the sitemap uses the same published records.
+- `/club-stats` links to 25 separate two-year club-season pages, from `/club-stats/2002-2003` to `/club-stats/2026-2027`. Each includes all-competition club goals, assists, appearances, minutes, derived rates, source attribution and search metadata. This separate snapshot was reviewed on 29 September 2026; 2026/2027 is incomplete. From 2023/2024, Messi's figures use Ronaldo's season period, not a complete MLS season.
 - Eight club records and a team-honours table with participation and counting notes.
 - An interactive Ballon d'Or chart, accessible data table, and award history through the latest completed edition, 2025.
 - Player profiles, original explanatory articles, methodology and source register, coverage matrix, privacy information, photo credits, and a local correction-report generator.
@@ -78,7 +78,7 @@ On Railway or Vercel, use Neon Postgres through `DATABASE_URL`; a missing databa
 4. Build with those environment values, then start the production server. Environment changes affecting static metadata require a rebuild.
 5. Check the final domain, HTTPS, canonical tags, sitemap, robots file, social image, source links and actual page content. Verify the property in Search Console and submit the sitemap.
 
-The production website uses Railway Hobby with the existing Neon Postgres database. The canonical origin is https://messivsronaldo17.com; the current DNS cutover status is recorded in [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md).
+The October deployment used Railway Hobby and Neon Postgres with `https://messivsronaldo17.com` as its canonical origin. Railway showed no services in the linked project on 13 December 2026. [Railway deployment guide](RAILWAY_DEPLOYMENT.md)
 
 ## Public policies and system pages
 
@@ -93,11 +93,11 @@ The production website uses Railway Hobby with the existing Neon Postgres databa
 
 Sign in at `/admin/dahsboard`, connect API-Football in **Settings**, then open **Data updates** to check recent statistics or a specific UTC date. Post-baseline matches update the public site without a rebuild. Repeated imports are idempotent; protected manual corrections, source evidence, historical cutoffs and audit history are retained. Historical dates already covered by the baseline are checked without appending them again. See [ADMIN_GUIDE.md](ADMIN_GUIDE.md) for the complete workflow and provider limitations.
 
-Production daily updates use the separate Railway `daily-sync` service at 08:00 UTC; activation and verification are recorded in [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md). Provider credentials remain private in the existing database. The public `/updates` page lists the actual matches added; unlisted dates are not claimed as verified. Detailed goal-type figures retain their original cutoff when the adapter cannot update them.
+When deployed, the separate Railway `daily-sync` service runs at 08:00 UTC. Provider credentials remain private in the existing database. The public `/updates` page lists the matches added. Detailed goal-type figures retain their original cutoff when the adapter cannot update them. [Railway deployment guide](RAILWAY_DEPLOYMENT.md)
 
 ## Monetization and operations
 
-Google AdSense is enabled on public pages following the owner's approval confirmation, published Google consent message and saved Auto ads settings on 4 October 2026. Google's CMP handles visitor consent choices and provides a Privacy and cookie settings link. Ad fill and earnings depend on Google; enabling the loader does not guarantee a filled placement. There are no affiliate trackers, public user accounts or payments. Vercel Web Analytics runs only on Vercel deployments unless `WEB_ANALYTICS_ENABLED=false`; it is disabled on Railway. Private routes and URL query/fragment data are excluded from analytics. A protected administrator account manages statistics and support reports. Essential comparisons remain free. The researched 90-day growth strategy and revenue scenarios are in `WEBSITE_BUILD_PROMPT.md` and `WEBSITE_RESEARCH.md`.
+Google AdSense is enabled on public pages following the owner's approval confirmation, published Google consent message and saved Auto ads settings on 4 October 2026. Google's CMP handles visitor consent choices and provides a Privacy and cookie settings link. Ad fill and earnings depend on Google; enabling the loader does not guarantee a filled placement. There are no affiliate trackers, public user accounts or payments. Vercel Web Analytics runs only on Vercel deployments unless `WEB_ANALYTICS_ENABLED=false`; it is disabled on Railway. Private routes and URL query/fragment data are excluded from analytics. A protected administrator account manages statistics and support reports. Essential comparisons remain free. [Original audience and revenue research](WEBSITE_RESEARCH.md)
 
 API-Football credentials and appropriate provider access are required for real statistics imports. Production hosting, a domain, current-data licensing, editorial upkeep and any added email/analytics services must be costed for the chosen providers. No $1,000 earnings or Google/AI ranking promise is made.
 
@@ -111,7 +111,7 @@ The owner supplied the AdSense verification tag on 1 October 2026 and the async 
 2. Before serving ads in the EEA, UK or Switzerland, configure and test a Google-certified consent management platform for the actual account. Test consent, refusal and revocation in the applicable regions. Non-personalized ads may still require consent for storage; do not treat them as a blanket exemption. Follow [Google's consent requirements](https://support.google.com/adsense/answer/13554116?hl=en).
 3. Review the privacy and cookie inventory for the services actually activated, including third-party cookies, Google's use of prior visits, personalization choices and consent controls. The notice follows the deployment's activation flags and describes enabled AdSense in production. After confirming Google approval and testing consent, refusal and revocation, set `ADSENSE_ADS_ENABLED=true` and redeploy. This flag does not create a consent message or grant visitor consent. Follow [Google's required privacy disclosures](https://support.google.com/adsense/answer/1348695?hl=en).
 4. Initially place ads only on substantive public comparison and article pages. Exclude administrator routes, authentication, errors, contact/confirmation screens and utility-only pages. Clearly distinguish ads from menu controls, download actions, statistics and source links. Reserve dimensions, retain access to content, and test layout shifts and accidental-click risk on mobile before expanding placements.
-5. In the owner's Search Console account, verify the domain, submit `/sitemap.xml`, and inspect representative article, season and translated URLs. Check crawl errors, indexing and real organic queries. Server-rendered content, valid metadata and a sitemap do not prove traffic or indexing.
+5. In the owner's Search Console account, verify the domain, submit `/sitemap.xml`, and inspect representative article and season URLs. Check crawl errors, indexing and real organic queries. Server-rendered content, valid metadata and a sitemap do not prove traffic or indexing.
 
 Editorial changes should preserve each statistic's source, scope and cutoff. Club-season interpretations include individual observations, equal-playing-time calculations and changes from the previous comparable period; incomplete periods and definition changes omit misleading trends. Calendar and La Liga/Champions League pages explain which competition scope changes the answer. Keep the interpretations synchronized with future snapshot corrections. The About page distinguishes sourced facts, interpretation and AI assistance. There is no Google rule requiring 800–1,200 words per page or a particular traffic minimum; useful original content and compliant implementation matter more than padding.
 
@@ -133,22 +133,9 @@ public/images/           Attributed player photographs
 
 Photograph licenses and original authors are documented in `ASSET_LICENSES.md` and displayed at `/credits`.
 
-### Languages
-
-The header language menu supports English, Spanish, Portuguese, Dutch, French,
-German, Arabic, Hindi and Thai. English URLs stay unchanged; other languages use
-`/es`, `/pt`, `/nl`, `/fr`, `/de`, `/ar`, `/hi` and `/th` prefixes. The selected page and
-comparison filters are preserved when switching. Unprefixed visits automatically
-use the browser's preferred supported language; a manual language choice is
-remembered for one year and takes priority. Explicit language URLs remain
-authoritative. Translations render on the
-server, Arabic uses right-to-left layout, and the XML sitemap includes every
-public page in all nine languages with reciprocal `hreflang` alternates.
-See `src/lib/i18n/README.md` for catalog maintenance and translation coverage.
-
 ### Fan voting
 
-`/vote` is available in all nine languages, the navigation, tools directory,
+`/vote` is available in the navigation, tools directory,
 search and sitemaps. It displays publisher-set starting totals of 4,021 for Messi
 and 3,810 for Ronaldo separately from submitted visitor votes. Starting totals
 live in `src/lib/voting/model.ts`; they are never inserted as visitor records.
@@ -192,7 +179,7 @@ supported mobile browsers also offer native file sharing. **Open image** provide
 a save-image fallback. Posting to a social network remains a manual action.
 
 Artwork uses English labels and the approved player portraits, colours and logo;
-the controls are translated. Values are captured from the visible filters, with
+the export controls are available in the dashboard. Values are captured from the visible filters, with
 their snapshot date and coverage notes. Scenarios remain explicitly labelled.
 The authenticated, same-origin POST `/api/admin/stat-image` validates bounded
 input and renders local assets with `ImageResponse`. Responses are private and

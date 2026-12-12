@@ -28,7 +28,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch(url):
-    request = Request(url, headers={"User-Agent": "RivalryIndexabilityAudit/1.0", "Accept-Language": "en", "Accept-Encoding": "gzip"})
+    request = Request(url, headers={"User-Agent": "RivalryIndexabilityAudit/1.0", "Accept-Encoding": "gzip"})
     started = time.monotonic()
     try:
         response = build_opener(NoRedirect).open(request, timeout=45)
@@ -131,7 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="https://messivsronaldo17.com")
     parser.add_argument("--canonical-origin", default="https://messivsronaldo17.com")
-    parser.add_argument("--input", default="docs/indexing-urls-2026-09-27.json")
+    parser.add_argument("--input", default="deployment/indexing-sample.json")
     parser.add_argument("--output", default=".artifacts/indexability.json")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
@@ -147,9 +147,6 @@ def main():
         raise RuntimeError(f"Sitemap returned {status}")
     sitemap_root = ET.fromstring(xml)
     sitemap_urls = [item.text.rstrip("/") for item in sitemap_root.findall("{*}url/{*}loc")]
-    # Derive supported language prefixes from the sitemap, including Thai and
-    # future additions, instead of letting the auditor misclassify them as English.
-    sitemap_languages = {item.get("hreflang") for item in sitemap_root.findall("{*}url/{*}link")} - {None, "x-default"}
     sitemap = set(sitemap_urls)
     if len(sitemap_urls) != len(sitemap):
         raise RuntimeError("Sitemap contains duplicate URLs")
@@ -183,16 +180,10 @@ def main():
                 errors.append("missing title")
             if not content:
                 errors.append("no server-rendered main content")
-            first = path.split("/")[1]
-            language = first if first in sitemap_languages else "en"
-            if page.language != language:
+            if page.language != "en":
                 errors.append("incorrect html language")
-            if page.alternates.get(language, "").rstrip("/") != expected:
-                errors.append("missing self hreflang")
-            for href in page.alternates.values():
-                if href.rstrip("/") not in sitemap:
-                    errors.append("hreflang target absent from sitemap")
-                    break
+            if page.alternates:
+                errors.append("unexpected language alternates")
             return {"group": group, "path": path, "status": status, "seconds": elapsed,
                     "bytes": len(html.encode()), "title": "".join(page.title), "h1": "".join(page.h1),
                     "canonical": page.canonical, "robots": robots, "language": page.language,
@@ -222,9 +213,9 @@ def main():
         for row in results:
             value = row.get(field)
             if value:
-                groups[(row.get("language"), json.dumps(value, ensure_ascii=False))].append(row["path"])
+                groups[json.dumps(value, ensure_ascii=False)].append(row["path"])
         duplicate_groups[field] = [paths for paths in groups.values() if len(paths) > 1]
-    report["duplicatesByLanguage"] = duplicate_groups
+    report["duplicates"] = duplicate_groups
     report["missingDescriptions"] = [row["path"] for row in results if row.get("status") == 200 and not any(row.get("descriptions", []))]
     report["invalidJsonLd"] = [{"path": row["path"], "errors": row["schemaErrors"]} for row in results if row.get("schemaErrors")]
     if args.all:

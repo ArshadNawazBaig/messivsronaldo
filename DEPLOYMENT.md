@@ -1,4 +1,6 @@
-# Production: messivsronaldo17.com
+# Deployment history for messivsronaldo17.com
+
+These entries describe past deployments. On 13 December 2026 the linked Railway project had no services. [Railway deployment guide](RAILWAY_DEPLOYMENT.md)
 
 AdSense activation on 4 October 2026 supersedes the historical paused-ad notes below. The owner confirmed approval and published consent/Auto ads settings; Railway now has both `ADSENSE_SCRIPT_ENABLED=true` and `ADSENSE_ADS_ENABLED=true`. See the activation record in [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md).
 

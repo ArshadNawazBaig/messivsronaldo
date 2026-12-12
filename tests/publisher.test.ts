@@ -48,9 +48,9 @@ test("public editorial identity requires both supplied facts and a safe optional
     assert.equal(publisherConfiguration({ ...facts, EDITOR_PROFILE_URL: profile }).editor!.profileUrl, undefined);
   }
 });
-test("reading estimates use rendered text, including translations and rich bodies", () => {
+test("reading estimates use rendered text, including rich bodies", () => {
   const article = { ...articles[0], description: "", summary: undefined, tables: [], sections: [{ heading: "", text: "placeholder" }], readTime: "99 min read" };
-  assert.equal(articleReadingMinutes(article, "en"), 1);
-  assert.equal(articleReadingMinutes(article, "es", value => value === "placeholder" ? "palabra ".repeat(401) : String(value)), 3);
-  assert.equal(articleReadingMinutes({ ...article, managed: true, sections: [], body: { type: "doc", content: [{ type: "text", text: "word ".repeat(201) }] } }, "en"), 2);
+  assert.equal(articleReadingMinutes(article), 1);
+  assert.equal(articleReadingMinutes({ ...article, sections: [{ heading: "", text: "word ".repeat(401) }] }), 3);
+  assert.equal(articleReadingMinutes({ ...article, managed: true, sections: [], body: { type: "doc", content: [{ type: "text", text: "word ".repeat(201) }] } }), 2);
 });

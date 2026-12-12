@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Download } from "lucide-react";
 import { useFootballData } from "./data-provider";
-import { useI18n } from "./i18n-provider";
 import type { ImagePlayers, ImageTheme, StatImage } from "@/lib/stat-image";
 import styles from "./admin-stat-export.module.css";
 import { adminHintCookie } from "@/lib/admin/session-cookie";
@@ -100,7 +99,7 @@ export function StatImageButton({
 }) {
   const open = useContext(Context);
   const { snapshotDate } = useFootballData();
-  const { t } = useI18n();
+
   if (!open) return null;
   const items = stats ?? (stat ? [stat] : []);
   if (!items.length) return null;
@@ -111,8 +110,8 @@ export function StatImageButton({
       <button
         type="button"
         className={styles.launch}
-        title={t("Admin image export")}
-        aria-label={`${t("Download image")}: ${t(items[0].title)}`}
+        title="Admin image export"
+        aria-label={`${"Download image"}: ${items[0].title}`}
         onClick={(event) => {
           // Safari does not focus buttons on pointer clicks by default.
           event.currentTarget.focus({ preventScroll: true });
@@ -123,7 +122,7 @@ export function StatImageButton({
         }}
       >
         <Download size={14} aria-hidden="true" />
-        <span>{t("Download image")}</span>
+        <span>Download image</span>
       </button>
     </span>
   );

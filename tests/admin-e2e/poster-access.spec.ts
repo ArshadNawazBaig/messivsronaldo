@@ -1,11 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { locales } from "../../src/lib/i18n/config";
 
 test("the public poster page and both image endpoints are removed", async ({ request }) => {
-  for (const locale of locales) {
-    const path = `${locale === "en" ? "" : `/${locale}`}/comparison-posters?scope=career`;
-    expect((await request.get(path)).status(), path).toBe(404);
-  }
+  const path = `/comparison-posters?scope=career`;
+  expect((await request.get(path)).status(), path).toBe(404);
   for (const path of [
     "/api/comparison-poster?scope=career&format=portrait",
     "/api/comparison-poster/4-2026.09.21.1/career~portrait~light~1",

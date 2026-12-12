@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, Vote } from "lucide-react";
-import Link from "./localized-link";
-import { useI18n } from "./i18n-provider";
+import Link from "./public-link";
 import { players } from "@/lib/football";
 import { startingVotes, type VotePlayer, type VoteState } from "@/lib/voting/model";
 import styles from "./fan-vote.module.css";
@@ -25,14 +24,13 @@ async function requestVote(player?: VotePlayer): Promise<VoteState> {
 }
 
 export function FanVote() {
-  const { t, numberLocale } = useI18n();
   const [state, setState] = useState<VoteState | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [reload, setReload] = useState(0);
   const submitting = useRef(false);
-  const number = (value: number) => value.toLocaleString(numberLocale);
+  const number = (value: number) => value.toLocaleString("en-US");
   useEffect(() => {
     let active = true;
     const refresh = async () => {
@@ -68,31 +66,31 @@ export function FanVote() {
 
   const total = state ? state.totals.messi + state.totals.ronaldo : 0;
   const messiShare = state ? state.totals.messi / total * 100 : 50;
-  const share = (player: VotePlayer) => new Intl.NumberFormat(numberLocale, { style: "percent", maximumFractionDigits: 1 }).format((player === "messi" ? messiShare : 100 - messiShare) / 100);
-  return <section className={styles.poll} aria-label={t("Fan vote")} data-fan-vote>
-    <p className={styles.disclosure}>{t("Starting totals set by the publisher: Messi {0}, Ronaldo {1}. These are not visitor votes; new votes are added separately.", { "0": number(startingVotes.messi), "1": number(startingVotes.ronaldo) })}</p>
+  const share = (player: VotePlayer) => new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format((player === "messi" ? messiShare : 100 - messiShare) / 100);
+  return <section className={styles.poll} aria-label="Fan vote" data-fan-vote>
+    <p className={styles.disclosure}>{`Starting totals set by the publisher: Messi ${number(startingVotes.messi)}, Ronaldo ${number(startingVotes.ronaldo)}. These are not visitor votes; new votes are added separately.`}</p>
     <div className={styles.cards}>
       {(["messi", "ronaldo"] as const).map(player => <article className={`${styles.card} ${styles[player]}`} key={player} data-vote-player={player}>
-        <div className={styles.identity}><Image src={players[player].image} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="100px" loading="lazy"/><div><span className="section-kicker">{t(player === "messi" ? "ARGENTINA" : "PORTUGAL")}</span><h2>{players[player].name}</h2></div></div>
+        <div className={styles.identity}><Image src={players[player].image} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="100px" loading="lazy"/><div><span className="section-kicker">{player === "messi" ? "ARGENTINA" : "PORTUGAL"}</span><h2>{players[player].name}</h2></div></div>
         <strong className={styles.count} data-vote-total={player}>{state ? number(state.totals[player]) : "—"}</strong>
-        <span className={styles.totalLabel}>{t("Total including starting votes")}</span>
-        <p className={styles.breakdown}>{t("Starting: {0} · Visitor votes: {1}", { "0": number(startingVotes[player]), "1": state ? number(state.visitors[player]) : "—" })}</p>
+        <span className={styles.totalLabel}>Total including starting votes</span>
+        <p className={styles.breakdown}>{`Starting: ${number(startingVotes[player])} · Visitor votes: ${state ? number(state.visitors[player]) : "—"}`}</p>
         <button type="button" className={styles.voteButton} disabled={loading || saving || !state || !!state.choice} onClick={() => void vote(player)} data-vote-button={player}>
           {state?.choice === player ? <Check size={18} aria-hidden="true"/> : <Vote size={18} aria-hidden="true"/>}
-          {t(state?.choice === player ? "Your vote" : player === "messi" ? "Vote for Messi" : "Vote for Ronaldo")}
+          {state?.choice === player ? "Your vote" : player === "messi" ? "Vote for Messi" : "Vote for Ronaldo"}
         </button>
       </article>)}
     </div>
     <div className={styles.feedback} role="status" aria-live="polite" aria-atomic="true">
-      {saving ? t("Saving your vote…") : state?.choice ? t("Your vote for {0} is saved. This browser has already voted.", { "0": players[state.choice].name }) : loading ? t("Loading voting results…") : t("Choose one player. Your vote is final for this browser.")}
+      {saving ? "Saving your vote…" : state?.choice ? `Your vote for ${players[state.choice].name} is saved. This browser has already voted.` : loading ? "Loading voting results…" : "Choose one player. Your vote is final for this browser."}
     </div>
-    {error && <div className={styles.error} role="alert"><p>{t(error)}</p><button type="button" onClick={() => { setLoading(true); setReload(value => value + 1); }} disabled={saving || loading}>{t("Try again")}</button></div>}
+    {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => { setLoading(true); setReload(value => value + 1); }} disabled={saving || loading}>Try again</button></div>}
     {state && <section className={styles.results} aria-labelledby="vote-results-title">
-      <div className={styles.resultHeading}><h2 id="vote-results-title">{t("Poll results")}</h2><span>{t("{0} visitor votes added", { "0": number(state.visitors.messi + state.visitors.ronaldo) })}</span></div>
+      <div className={styles.resultHeading}><h2 id="vote-results-title">Poll results</h2><span>{`${number(state.visitors.messi + state.visitors.ronaldo)} visitor votes added`}</span></div>
       <div className={styles.shares}><span>Messi <strong>{share("messi")}</strong></span><span>Ronaldo <strong>{share("ronaldo")}</strong></span></div>
       <div className={styles.bar} aria-hidden="true"><span style={{ width: `${messiShare}%` }}/><span style={{ width: `${100 - messiShare}%` }}/></div>
-      <p>{t("Percentages include the publisher’s starting totals. Results update when you vote or return to this page.")}</p>
+      <p>Percentages include the publisher’s starting totals. Results update when you vote or return to this page.</p>
     </section>}
-    <div className={styles.notes}><h2>{t("How voting works")}</h2><p>{t("One vote per browser while its voting cookie is kept. Clearing site data or using another browser can allow another vote. No account is required.")}</p><p>{t("This is an informal fan poll, not a representative survey or a measure of either player’s ability.")}</p><Link href="/cookies#fan-voting">{t("Voting cookie and privacy")}</Link><noscript><p>{t("Enable JavaScript to load the results and cast your vote.")}</p></noscript></div>
+    <div className={styles.notes}><h2>How voting works</h2><p>One vote per browser while its voting cookie is kept. Clearing site data or using another browser can allow another vote. No account is required.</p><p>This is an informal fan poll, not a representative survey or a measure of either player’s ability.</p><Link href="/cookies#fan-voting">Voting cookie and privacy</Link><noscript><p>Enable JavaScript to load the results and cast your vote.</p></noscript></div>
   </section>;
 }

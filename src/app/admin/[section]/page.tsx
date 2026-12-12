@@ -17,6 +17,6 @@ export default async function AdminSectionPage({ params, searchParams }: { param
   if (!await isAdmin()) return <AdminLogin configured={configured()}/>;
   const { player } = await searchParams;
   const initial = await getAdminState();
-  const report = section === "review" ? contentReview(await getPublishedData(), new Date().toISOString().slice(0,10), await getPublishedArticles("en")) : undefined;
+  const report = section === "review" ? contentReview(await getPublishedData(), new Date().toISOString().slice(0,10), await getPublishedArticles()) : undefined;
   return <AdminDashboard key={`${section}:${player ?? "all"}`} initial={initial} section={section} playerFilter={player === "messi" || player === "ronaldo" ? player : "all"} contentReview={report} email={adminEmail()}/>;
 }

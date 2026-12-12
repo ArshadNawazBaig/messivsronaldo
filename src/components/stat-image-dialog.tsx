@@ -16,7 +16,6 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { useI18n } from "./i18n-provider";
 import { Select } from "./ui/select";
 import { useFootballData } from "./data-provider";
 import { getPlayerPoster, posterScopeIds, posterScopeLabel, type PlayerPosterRequest } from "@/lib/player-poster";
@@ -50,7 +49,6 @@ export default function StatImageDialog({
   initialTheme: ImageTheme;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
   const data = useFootballData();
   const [design, setDesign] = useState<"stat" | "poster" | "comparison">("stat");
   const [comparisonMetrics, setComparisonMetrics] = useState<string[] | undefined>();
@@ -223,10 +221,10 @@ export default function StatImageDialog({
       <div className={styles.shell}>
         <header className={styles.header}>
           <div>
-            <span className={styles.badge}><span className={styles.brandMark} aria-hidden="true" />{t("The Rivalry")}<span aria-hidden="true">/</span>{t("Export studio")}</span>
-            <h2 id={`${uid}-title`}>{t("A stat worth sharing.")}</h2>
+            <span className={styles.badge}><span className={styles.brandMark} aria-hidden="true" />The Rivalry<span aria-hidden="true">/</span>Export studio</span>
+            <h2 id={`${uid}-title`}>A stat worth sharing.</h2>
             <p id={`${uid}-description`}>
-              {t("Choose your look. Make it yours. Share the rivalry.")}
+              Choose your look. Make it yours. Share the rivalry.
             </p>
           </div>
           <button
@@ -234,7 +232,7 @@ export default function StatImageDialog({
             ref={close}
             className={styles.close}
             onClick={onClose}
-            aria-label={t("Close image preview")}
+            aria-label="Close image preview"
           >
             <X size={22} />
           </button>
@@ -242,12 +240,12 @@ export default function StatImageDialog({
         <div className={styles.body} data-expanded={expanded}>
           <div className={styles.controls} hidden={expanded}>
             <fieldset className={styles.fieldset}>
-              <legend>{t("Image design")}</legend>
+              <legend>Image design</legend>
               <div className={styles.designs}>
                 {designs.map(({ id: choice, label, description }) => <button
                   type="button"
                   key={choice}
-                  aria-label={t(label)}
+                  aria-label={label}
                   aria-pressed={design === choice}
                   onClick={() => {
                     if (design !== choice) {
@@ -264,14 +262,14 @@ export default function StatImageDialog({
                   <span className={styles.designArt} data-design={choice} aria-hidden="true">
                     {choice === "stat" ? <><b>10</b><span className={styles.miniLines} /></> : <><span className={styles.miniMessi} />{choice === "comparison" && <span className={styles.miniRonaldo} />}<span className={styles.miniLines} /></>}
                   </span>
-                  <span className={styles.designCopy}><strong>{t(label)}</strong><small>{t(description)}</small></span>
+                  <span className={styles.designCopy}><strong>{label}</strong><small>{description}</small></span>
                   <span className={styles.selectionMark} aria-hidden="true">{design === choice && <Check size={12} strokeWidth={3} />}</span>
                 </button>)}
               </div>
             </fieldset>
             {design !== "stat" && <>
               {design === "poster" && <div className={styles.field}>
-                <label htmlFor={`${uid}-poster-player`}>{t("Player")}</label>
+                <label htmlFor={`${uid}-poster-player`}>Player</label>
                 <Select id={`${uid}-poster-player`} label="Player" value={posterPlayer}
                   portalContainer={portal}
                   onValueChange={value => { setPosterPlayer(value as "messi" | "ronaldo"); setStatus(""); }}
@@ -279,7 +277,7 @@ export default function StatImageDialog({
                 />
               </div>}
               <div className={styles.field}>
-                <label htmlFor={`${uid}-scope`}>{t("Tournament / competition")}</label>
+                <label htmlFor={`${uid}-scope`}>Tournament / competition</label>
                 <Select id={`${uid}-scope`} label="Tournament / competition" value={scope}
                   portalContainer={portal}
                   onValueChange={value => { setScope(value as PlayerPosterRequest["scope"]); setComparisonMetrics(undefined); setInspectedStat(null); setStatus(""); }}
@@ -290,23 +288,23 @@ export default function StatImageDialog({
                 onMetricsChange={metrics => { setComparisonMetrics(metrics); setInspectedStat(null); setStatus(""); }}
                 onBarsChange={show => { setShowComparisonBars(show); setStatus(""); }} />}
               <details className={styles.statistics}>
-                <summary>{t("View statistics")}<ChevronDown size={15} aria-hidden="true" /></summary>
+                <summary>View statistics<ChevronDown size={15} aria-hidden="true" /></summary>
               {design === "poster" ? <div className={`${styles.summary} ${styles.posterSummary}`}>
                 <strong>{posterPlayer === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}</strong>
-                <span>{t(poster.competition)} · {poster.date}</span>
+                <span>{poster.competition} · {poster.date}</span>
                 <dl>
                   {[{ label: "Goals", value: poster.goals }, ...poster.metrics].map(metric => <div key={metric.label}>
-                    <dt>{t(metric.label)}</dt><dd>{metric.value}</dd>
+                    <dt>{metric.label}</dt><dd>{metric.value}</dd>
                   </div>)}
                 </dl>
               </div> : <div className={styles.summary}>
                 <strong>Messi vs Ronaldo</strong>
-                <span>{t(comparison.competition)} · {comparison.date}</span>
+                <span>{comparison.competition} · {comparison.date}</span>
                 <table className={styles.comparisonSummary}>
-                  <caption className="sr-only">{t("Comparison poster statistics")}</caption>
-                  <thead><tr><th scope="col">{t("Statistic")}</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead>
+                  <caption className="sr-only">Comparison poster statistics</caption>
+                  <thead><tr><th scope="col">Statistic</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead>
                   <tbody>{comparison.rows.map(row => <tr key={row.id}>
-                    <th scope="row">{t(row.label)}</th>
+                    <th scope="row">{row.label}</th>
                     <td>{comparisonRowValue(row, "messi")}</td><td>{comparisonRowValue(row, "ronaldo")}</td>
                   </tr>)}</tbody>
                 </table>
@@ -315,7 +313,7 @@ export default function StatImageDialog({
             </>}
             {design === "stat" && stats.length > 1 && (
               <div className={styles.field}>
-                <label htmlFor={`${uid}-stat`}>{t("Statistic")}</label>
+                <label htmlFor={`${uid}-stat`}>Statistic</label>
                 <Select
                   id={`${uid}-stat`}
                   label="Statistic"
@@ -338,8 +336,8 @@ export default function StatImageDialog({
               </div>
             )}
             {design === "stat" && <div className={styles.summary}>
-              <strong>{t(stat.title)}</strong>
-              <span>{t(stat.context)}</span>
+              <strong>{stat.title}</strong>
+              <span>{stat.context}</span>
               <dl>
                 {(["messi", "ronaldo"] as const)
                   .filter((p) => player === "both" || p === player)
@@ -352,7 +350,7 @@ export default function StatImageDialog({
               </dl>
             </div>}
             <fieldset className={styles.fieldset}>
-              <legend>{t("Image theme")}</legend>
+              <legend>Image theme</legend>
               <div className={styles.themes}>
                 {(["dark", "light"] as const).map((choice) => (
                   <button
@@ -372,13 +370,13 @@ export default function StatImageDialog({
                     ) : (
                       <Sun size={17} aria-hidden="true" />
                     )}
-                    {t(choice === "dark" ? "Dark" : "Light")}
+                    {choice === "dark" ? "Dark" : "Light"}
                   </button>
                 ))}
               </div>
             </fieldset>
             <fieldset className={styles.fieldset}>
-              <legend>{t("Image format")}</legend>
+              <legend>Image format</legend>
               <div className={styles.formats}>
                 {(
                   Object.entries(imageFormats) as [
@@ -404,7 +402,7 @@ export default function StatImageDialog({
                       style={{ aspectRatio: `${value.width}/${value.height}` }}
                       aria-hidden="true"
                     />
-                    <span>{t(value.label)}</span>
+                    <span>{value.label}</span>
                     <small>
                       {value.width} × {value.height}
                     </small>
@@ -413,7 +411,7 @@ export default function StatImageDialog({
               </div>
             </fieldset>
             {design === "stat" && <div className={styles.field}>
-              <label htmlFor={`${uid}-player`}>{t("Players in image")}</label>
+              <label htmlFor={`${uid}-player`}>Players in image</label>
               <Select
                 id={`${uid}-player`}
                 label="Players in image"
@@ -441,23 +439,21 @@ export default function StatImageDialog({
               />
             </div>}
             <p className={styles.help}>
-              {t(
-                design === "comparison"
+              {design === "comparison"
                   ? "Compare both players using published stats. Career posters include trophies and awards; tournament posters use competition totals. Data dates and counting notes are included."
                   : design === "poster"
                   ? "Posters use published tournament totals, national flags and English labels. The data date and coverage notes are included."
-                  : "Images use English labels. The selected filters, data date and coverage notes are included.",
-              )}
+                  : "Images use English labels. The selected filters, data date and coverage notes are included."}
             </p>
           </div>
-          <section className={styles.preview} aria-label={t("Image preview")}>
+          <section className={styles.preview} aria-label="Image preview">
             <div className={styles.previewToolbar}>
-              <span className={styles.previewLabel}><span className={styles.liveDot} data-loading={!ready && !error} />{t("Live preview")}</span>
-              <button type="button" className={styles.iconButton} aria-label={t(expanded ? "Show controls" : "Expand preview")} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>
+              <span className={styles.previewLabel}><span className={styles.liveDot} data-loading={!ready && !error} />Live preview</span>
+              <button type="button" className={styles.iconButton} aria-label={expanded ? "Show controls" : "Expand preview"} aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>
                 {expanded ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
               </button>
             </div>
-            <div ref={stage} className={styles.stage} tabIndex={0} role="region" aria-label={t("Scrollable image preview")} aria-busy={!ready && !error}>
+            <div ref={stage} className={styles.stage} tabIndex={0} role="region" aria-label="Scrollable image preview" aria-busy={!ready && !error}>
               {image && !error && (
                 <div className={styles.canvas} style={{ width: dimensions.width * scale + canvasPadding * 2, height: dimensions.height * scale + canvasPadding * 2, padding: canvasPadding, minWidth: "100%", minHeight: "100%" }}>
                   <div className={styles.artworkFrame} style={{ width: dimensions.width * scale, height: dimensions.height * scale }}>
@@ -472,25 +468,25 @@ export default function StatImageDialog({
             {ready && design === "comparison" && inspectedRow && <ComparisonPosterInsight row={inspectedRow} onClose={() => setInspectedStat(null)} />}
             {(!ready || error) && <div className={styles.previewNotice}>
               {error ? <div className={styles.error} role="alert">
-                <p>{t(error)}</p>
-                <button type="button" onClick={() => setAttempt(n => n + 1)}>{t("Try again")}</button>
-              </div> : <div className={styles.loading} role="status"><LoaderCircle size={17} className={styles.spin} />{t(image ? "Updating preview…" : "Creating image…")}</div>}
+                <p>{error}</p>
+                <button type="button" onClick={() => setAttempt(n => n + 1)}>Try again</button>
+              </div> : <div className={styles.loading} role="status"><LoaderCircle size={17} className={styles.spin} />{image ? "Updating preview…" : "Creating image…"}</div>}
             </div>}
             <div className={styles.previewBottom}>
-              <span className={styles.previewDimensions}>{design === "comparison" ? t("Tap a stat to explore") : `${imageFormats[format].width} × ${imageFormats[format].height}`} <span>PNG</span></span>
-              <div className={styles.zoomControls} role="group" aria-label={t("Preview zoom")}>
-                <button type="button" aria-label={t("Zoom out")} disabled={!ready || scale <= .25} onClick={() => setZoom(Math.max(.25, Math.ceil(scale * 4 - 1) / 4))}><Minus size={15} /></button>
-                <output aria-live="polite" aria-label={t("Zoom level")}>{Math.round(scale * 100)}%</output>
-                <button type="button" aria-label={t("Zoom in")} disabled={!ready || scale >= 1.5} onClick={() => setZoom(Math.min(1.5, Math.floor(scale * 4 + 1) / 4))}><Plus size={15} /></button>
-                <button type="button" className={styles.fitButton} aria-pressed={zoom === null} onClick={() => setZoom(null)}><Focus size={15} />{t("Fit")}</button>
+              <span className={styles.previewDimensions}>{design === "comparison" ? "Tap a stat to explore" : `${imageFormats[format].width} × ${imageFormats[format].height}`} <span>PNG</span></span>
+              <div className={styles.zoomControls} role="group" aria-label="Preview zoom">
+                <button type="button" aria-label="Zoom out" disabled={!ready || scale <= .25} onClick={() => setZoom(Math.max(.25, Math.ceil(scale * 4 - 1) / 4))}><Minus size={15} /></button>
+                <output aria-live="polite" aria-label="Zoom level">{Math.round(scale * 100)}%</output>
+                <button type="button" aria-label="Zoom in" disabled={!ready || scale >= 1.5} onClick={() => setZoom(Math.min(1.5, Math.floor(scale * 4 + 1) / 4))}><Plus size={15} /></button>
+                <button type="button" className={styles.fitButton} aria-pressed={zoom === null} onClick={() => setZoom(null)}><Focus size={15} />Fit</button>
               </div>
             </div>
           </section>
         </div>
         <footer className={styles.footer}>
           <div className={styles.exportInfo} aria-live="polite">
-            <strong>{status ? t(status) : t(ready ? "Ready to share" : error ? "Image unavailable" : "Preparing your image…")}</strong>
-            <span>{t(imageFormats[format].label)} · {imageFormats[format].width} × {imageFormats[format].height}{ready ? ` · ${(ready.file.size / 1024 / 1024).toFixed(1)} MB` : ""}</span>
+            <strong>{status ? status : ready ? "Ready to share" : error ? "Image unavailable" : "Preparing your image…"}</strong>
+            <span>{imageFormats[format].label} · {imageFormats[format].width} × {imageFormats[format].height}{ready ? ` · ${(ready.file.size / 1024 / 1024).toFixed(1)} MB` : ""}</span>
           </div>
           <div className={styles.actions}>
               {ready && !error ? (
@@ -503,7 +499,7 @@ export default function StatImageDialog({
                   onClick={() => setStatus("Download started.")}
                 >
                   <Download size={18} />
-                  {t("Download PNG")}
+                  Download PNG
                 </a>
               ) : (
                 <button type="button" className={styles.primary} disabled>
@@ -511,21 +507,21 @@ export default function StatImageDialog({
                     size={18}
                     className={!error ? styles.spin : undefined}
                   />
-                  {t(error ? "Image unavailable" : "Creating image…")}
+                  {error ? "Image unavailable" : "Creating image…"}
                 </button>
               )}
               {ready && !error && (
                 <>
                   <div className={styles.secondaryActions}>
                     {ready.shareable && (
-                      <button type="button" onClick={share} title={t("Share image")}>
+                      <button type="button" onClick={share} title="Share image">
                         <Share2 size={17} />
-                        <span className={styles.secondaryLabel}>{t("Share image")}</span>
+                        <span className={styles.secondaryLabel}>Share image</span>
                       </button>
                     )}
-                    <a href={`${downloadUrl}&inline=1`} target="_blank" rel="noopener" title={t("Open image")}>
+                    <a href={`${downloadUrl}&inline=1`} target="_blank" rel="noopener" title="Open image">
                       <ExternalLink size={17} />
-                      <span className={styles.secondaryLabel}>{t("Open image")}</span>
+                      <span className={styles.secondaryLabel}>Open image</span>
                     </a>
                   </div>
                 </>

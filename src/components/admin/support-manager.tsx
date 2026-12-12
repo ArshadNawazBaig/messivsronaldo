@@ -49,7 +49,7 @@ function Ticket({ ticket, busy, setBusy, onSaved, onClose }: { ticket: SupportTi
   }
   return <article className={`panel ${styles.ticket}`}>
     <header><h2>{supportCategories[ticket.category]}</h2><div className="admin-row-actions"><span className="admin-status">{supportStatuses[ticket.status]}</span><button type="button" className="admin-button" disabled={busy} onClick={onClose}>Close report</button></div></header>
-    <p><time dateTime={ticket.createdAt}>{ticket.createdAt.replace("T", " ").slice(0, 19)} UTC</time> · {ticket.locale}</p>
+    <p><time dateTime={ticket.createdAt}>{ticket.createdAt.replace("T", " ").slice(0, 19)} UTC</time></p>
     <p>Reference: <code>{ticket.id}</code></p>
     <p>From: {ticket.name || "Name not supplied"}{ticket.email && <> · <a href={`mailto:${ticket.email}?subject=${encodeURIComponent(`The Rivalry: report ${ticket.id}`)}`}>{ticket.email}</a></>}</p>
     {ticket.page && <p>Page or comparison: {ticket.page}</p>}

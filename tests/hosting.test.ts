@@ -69,7 +69,7 @@ test("Railway validates the configured HTTPS origin and keeps redirects on the p
     assert.equal(requestOrigin(input), "https://public.example");
     assert.doesNotThrow(() => checkOrigin(input));
     assert.equal(proxy(input).headers.get("location"), "https://public.example/goals?q=1");
-    assert.match(proxy(input).headers.get("set-cookie")!, /Secure/i);
+    assert.equal(proxy(input).headers.get("set-cookie"), null);
     assert.throws(() => checkOrigin(request({ origin: "https://attacker.example", "x-forwarded-host": "attacker.example" })), /origin/);
     delete process.env.NEXT_PUBLIC_SITE_URL;
     assert.equal(requestOrigin(input), null);

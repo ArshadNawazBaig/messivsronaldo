@@ -18,7 +18,7 @@ export function PlayerCards({ data }: {data: PublishedData}) {
 }
 export function AdminOverview({ state, summary, data }: {state: AdminState; summary: Summary; data: PublishedData}) {
   const metrics = [
-    { label:"Published articles", value:summary.articles, note:`Across ${summary.languages} language editions`, icon:FileText, href:"/admin/blog" },
+    { label:"Published articles", value:summary.articles, note:"In the reading room", icon:FileText, href:"/admin/blog" },
     { label:"Match records", value:state.records.length, note:`New records after ${state.baseline}`, icon:CalendarDays, href:"/admin/matches" },
     { label:"Drafts & changes", value:summary.drafts, note:"Saved privately, ready for your review", icon:FileText, href:"/admin/blog" },
     { label:"Open support reports", value:summary.support, note:"Reader reports awaiting resolution", icon:LifeBuoy, href:"/admin/support" },

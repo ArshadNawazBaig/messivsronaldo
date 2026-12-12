@@ -1,41 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-test("late language fonts do not move answers or player cards", async ({ page }) => {
-  for (const locale of ["ar", "hi", "th"]) {
-    let release!: () => void;
-    let requested = false;
-    const pending = new Promise<void>(resolve => { release = resolve; });
-    await page.route("**/fonts/i18n/*.woff2", async route => {
-      requested = true;
-      await pending;
-      await route.continue();
-    });
-    try {
-      await page.goto(`/${locale}`, { waitUntil: "domcontentloaded" });
-      await expect.poll(() => requested).toBe(true);
-      // Let the browser choose its readable fallback before the font arrives.
-      await page.waitForTimeout(250);
-      const intro = page.locator(".page-intro");
-      const players = page.locator(".player-matchup");
-      const before = [await intro.boundingBox(), await players.boundingBox()];
-      const arrived = page.waitForResponse(response => response.url().includes("/fonts/i18n/") && response.status() === 200);
-      release();
-      await arrived;
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      });
-      const after = [await intro.boundingBox(), await players.boundingBox()];
-      for (let index = 0; index < before.length; index++) {
-        expect(Math.abs(before[index]!.y - after[index]!.y), `${locale} position`).toBeLessThan(1);
-        expect(Math.abs(before[index]!.height - after[index]!.height), `${locale} height`).toBeLessThan(1);
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    } finally {
-      release();
-      await page.unrouteAll({ behavior: "wait" });
-    }
-  }
+test("former language bookmarks open the English page and preserve the query and fragment", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "rivalry-locale", value: "es", url: baseURL! }]);
+  await page.setExtraHTTPHeaders({ "Accept-Language": "fr-FR,fr;q=0.9" });
+  await page.goto("/fr/goals?source=bookmark#page-introduction");
+  await expect(page).toHaveURL(/\/goals\?source=bookmark#page-introduction$/);
+  expect(new URL(page.url()).pathname).toBe("/goals");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("h1")).toContainText(/goals/i);
+  await expect(page.getByLabel("Choose your language")).toHaveCount(0);
+  await expect(page.locator("[hreflang]")).toHaveCount(0);
 });
 
 test("article answers precede covers and image loading cannot collapse the reserved space", async ({ page }) => {

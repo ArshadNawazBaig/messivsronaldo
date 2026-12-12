@@ -1,5 +1,7 @@
 # Railway migration
 
+On 13 December 2026, the linked Railway project had no services. The settings and measurements below describe the October deployment, which served nine languages. The current application serves English. Former language URLs redirect to the equivalent English path. Run `railway usage projects --project luminous-optimism` for this project’s usage or `railway usage` for the workspace bill.
+
 Production migration: 3 October 2026. The canonical website is
 https://messivsronaldo17.com on Railway Hobby. The domain stays registered at
 GoDaddy; Vercel DNS provides the apex ALIAS needed to reach Railway directly.
@@ -182,9 +184,8 @@ other existing rules before applying it. Configuration is service state and is
 not automatically applied from the JSON file by a GitHub deployment.
 
 Public HTML and statistics still use the existing daily Next.js ISR/data cache,
-which publication invalidates immediately. They bypass the CDN because language
-negotiation depends on request cookies/headers and the edge otherwise retains
-old publications after `revalidateTag`. This also keeps RSC navigation, voting,
+which publication invalidates immediately. They bypass the CDN because the edge
+can retain old publications after `revalidateTag`. This also keeps RSC navigation, voting,
 maintenance mode, feeds, CMS media, admin sessions and authenticated exports out
 of the shared edge cache. No Railway API credentials are added to the app.
 
@@ -211,7 +212,7 @@ node scripts/check-railway-cdn.mjs
 ```
 
 It verifies asset cache hits, unchanged asset bytes, origin-served mutable
-content, private responses, browser/cookie language redirects, removal of public
+content, private responses, redirects from former language URLs, removal of public
 posters, and rejection of CMS media through the image optimizer. Local tests
 exercise publication and unpublication against synthetic data only. Deployment
 and benchmark receipts live in `.artifacts/cdn-optimization/`.
@@ -219,7 +220,7 @@ and benchmark receipts live in `.artifacts/cdn-optimization/`.
 To roll back the CDN immediately, run
 `npx @railway/cli@5.68.0 cdn disable --service messivsronaldo`.
 Do not enable whole-page edge caching without implementing publication purges
-and testing language negotiation and RSC cache separation first.
+and testing RSC cache separation first.
 
 ### Runtime settings
 
@@ -378,7 +379,7 @@ saved under `.artifacts/railway-migration/`.
 ## Checks and domain handover
 
 1. Verify the Railway deployment on its generated domain: readiness, homepage,
-   localized routes, articles/images, social posters, admin login, contact and
+   public routes, articles/images, social posters, admin login, contact and
    voting. Test writes only with an isolated database. Verify same-origin POSTs
    and secure cookies behind Railway HTTPS.
 2. Verify that attempts to spoof `X-Real-IP` and `X-Forwarded-For` cannot change

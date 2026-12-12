@@ -18,6 +18,14 @@ function initializeTheme() {
 }
 const themeScript = `(${initializeTheme.toString()})();`;
 
+export function toggleTheme() {
+  const root = document.documentElement;
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = theme;
+  root.dataset.themePreference = theme;
+  try { localStorage.setItem("rivalry-theme", theme); } catch { /* Allow blocked storage. */ }
+}
+
 export function ThemeInitializer() {
   const inserted = useRef(false);
   useServerInsertedHTML(() => {

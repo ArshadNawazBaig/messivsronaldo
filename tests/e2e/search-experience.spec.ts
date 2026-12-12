@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { locales } from "../../src/lib/i18n/config";
 import type { APIRequestContext } from "@playwright/test";
 import type { Metric } from "../../src/lib/football";
 import { snapshotDate } from "../../src/lib/data";
@@ -11,26 +10,24 @@ async function career(request: APIRequestContext) {
   return (await response.json()).comparison as { goals: { messi: number; ronaldo: number }; metrics: Metric[] };
 }
 
-test("answers are present without JavaScript in every language, with sitemap alternates", async ({ browser, baseURL, request }) => {
+test("answers are present without JavaScript at their canonical URLs", async ({ browser, baseURL, request }) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, locale: "en-US" });
   try {
     const page = await context.newPage();
     const xml = await (await request.get("/sitemap.xml")).text();
     const { goals } = await career(request);
-    for (const locale of locales) {
-      const path = `${locale === "en" ? "" : `/${locale}`}/answers`;
-      expect((await page.goto(path))!.status()).toBe(200);
-      await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.locator("[data-quick-answers] article")).toHaveCount(11);
-      await expect(page.locator("#career-goals")).toContainText(String(goals.messi));
-      await expect(page.locator("#career-goals")).toContainText(String(goals.ronaldo));
-      await expect(page.locator("#international-assists")).toBeVisible();
-      await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(`${path}$`));
-      await expect(page.locator("link[hreflang]")).toHaveCount(locales.length + 1);
-      expect(xml).toContain(`${path}</loc>`);
-      expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}/);
-    }
+    const path = `/answers`;
+    expect((await page.goto(path))!.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("[data-quick-answers] article")).toHaveCount(11);
+    await expect(page.locator("#career-goals")).toContainText(String(goals.messi));
+    await expect(page.locator("#career-goals")).toContainText(String(goals.ronaldo));
+    await expect(page.locator("#international-assists")).toBeVisible();
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(`${path}$`));
+    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+    expect(xml).toContain(`${path}</loc>`);
+    expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}/);
   } finally { await context.close(); }
 });
 

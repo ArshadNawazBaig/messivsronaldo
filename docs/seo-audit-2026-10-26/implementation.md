@@ -2,7 +2,7 @@
 
 The local implementation makes annual goals explicit, separates annual and career questions, and routes explanatory articles to the exact maintained statistics they discuss. It preserves the published-data model, canonical URLs, existing schema, CMS bodies and historical publication dates. **No production deployment, CMS publication or AdSense setting change was performed.**
 
-The full rationale and priorities are in [the audit](../seo-audit-2026-10-26.md). The complete source/test diff is [implementation.patch](implementation.patch). These changes are already applied to this workspace; do not apply the patch a second time here.
+The audit records the rationale and priorities. The implementation commit contains the source and test changes. [Audit](../seo-audit-2026-10-26.md) · [Implementation commit](https://github.com/ArshadNawazBaig/messivsronaldo/commit/dbb8ed9534c932564f50d591fe3b0416a447e202)
 
 The later screenshot follow-up is recorded in [indexing-followup.json](indexing-followup.json) and the audit's indexing-evidence section. It confirms working canonicalization, functional preview images and valid sitemap XML. The two reported content pages pass live technical checks; their current Google indexing state still requires individual URL Inspection. Five French translation values were also corrected from pricing terminology (`tarif`/`tarifs`) to statistical ratios. This wording-only follow-up passed JSON parsing, the existing client-message consistency check and `git diff --check`; it postdates the full build/browser checks below and is not a diagnosed indexing remedy. No redirect or robots changes were made.
 

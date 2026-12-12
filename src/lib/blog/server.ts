@@ -1,30 +1,23 @@
 import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { locales, localizedUrl, type Locale } from "../i18n/config";
 import { mediaChunkBytes, mergeArticleIndex, mergePublished, readMediaChunk, readMediaSize } from "./store";
 import { readArticleIndex, readMediaVisibility, readPublicPosts } from "./public-store";
 import { articleIndexTag, articleTag, mediaVisibilityTag, publicDatabaseCacheKey, publicDataRevalidate } from "../public-cache";
 
-const getPublicPosts = cache((locale: Locale) => unstable_cache(
-  () => readPublicPosts(locale), ["public-blog-posts-v3", publicDatabaseCacheKey, locale],
-  { revalidate: publicDataRevalidate, tags: [articleTag(locale)] },
-)());
+const getPublicPosts = cache(unstable_cache(
+  () => readPublicPosts(), ["public-blog-posts-en-v4", publicDatabaseCacheKey],
+  { revalidate: publicDataRevalidate, tags: [articleTag] },
+));
 const getArticleIndex = cache(unstable_cache(
-  () => readArticleIndex(), ["public-blog-index-v2", publicDatabaseCacheKey],
+  () => readArticleIndex(), ["public-blog-index-en-v3", publicDatabaseCacheKey],
   { revalidate: publicDataRevalidate, tags: [articleIndexTag] },
 ));
-export const getPublishedArticles = cache(async (locale: Locale) => mergePublished(locale, await getPublicPosts(locale)));
-export const getArticleNavigation = cache(async (locale: Locale) => mergeArticleIndex(locale, await getArticleIndex()));
-export const getArticleLanguages = cache(async () => {
-  const posts = await getArticleIndex();
-  const result: Record<string, Locale[]> = Object.create(null);
-  for (const locale of locales) for (const article of mergeArticleIndex(locale, posts)) (result[article.slug] ??= []).push(locale);
-  return { ...result };
-});
+export const getPublishedArticles = cache(async () => mergePublished(await getPublicPosts()));
+export const getArticleNavigation = cache(async () => mergeArticleIndex(await getArticleIndex()));
 
 export const getMediaVisibility = unstable_cache(
-  (id: string) => readMediaVisibility(id), ["public-blog-media-visibility-v2", publicDatabaseCacheKey],
+  (id: string) => readMediaVisibility(id), ["public-blog-media-visibility-en-v3", publicDatabaseCacheKey],
   { revalidate: publicDataRevalidate, tags: [mediaVisibilityTag] },
 );
 const getMediaSize = unstable_cache(
@@ -45,7 +38,4 @@ export async function getMediaBytes(id: string): Promise<Buffer | null> {
     (_, index) => getMediaChunk(id, index * mediaChunkBytes)));
   if (chunks.some(chunk => chunk === null)) return null;
   return Buffer.concat(chunks.map(chunk => Buffer.from(chunk!, "base64")));
-}
-export function articleAlternates(slug: string, available: readonly Locale[], origin: string) {
-  return Object.fromEntries([...available.map(locale => [locale, localizedUrl(`/insights/${slug}`, locale, origin)]), ...(available.length ? [["x-default", localizedUrl(`/insights/${slug}`, available.includes("en") ? "en" : available[0], origin)]] : [])]);
 }

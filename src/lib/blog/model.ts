@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { Article } from "../article-types";
-import { locales, type Locale } from "../i18n/config";
 import { articleWordCount } from "./word-count";
 
 export type RichNode = { type: string; text?: string; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[]; content?: RichNode[] };
@@ -70,10 +69,10 @@ export const draftSchema = z.object({
   citations: z.array(z.object({ title: z.string().trim().min(1).max(200), url: z.string().max(2000).refine(value => /^https?:\/\//i.test(value) && safeLink(value), "Use a valid source URL.") })).max(100).default([]),
 });
 export type BlogDraft = z.infer<typeof draftSchema>;
-export type BlogPost = { id: string; locale: Locale; slug: string; revision: number; draft: BlogDraft; published: Article | null; deleted: boolean; createdAt: string; updatedAt: string; draftChanged: boolean };
+export type BlogPost = { id: string; locale: string; slug: string; revision: number; draft: BlogDraft; published: Article | null; deleted: boolean; createdAt: string; updatedAt: string; draftChanged: boolean };
 export const commandSchema = z.object({
   action: z.enum(["save", "publish", "unpublish", "delete", "restore"]),
-  id: z.string().min(1).max(180), revision: z.number().int().nonnegative(), locale: z.enum(locales),
+  id: z.string().min(1).max(180), revision: z.number().int().nonnegative(), locale: z.literal("en").default("en"),
   slug: z.string().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens for the URL."),
   draft: draftSchema.optional(),
 });
@@ -86,17 +85,17 @@ export function publishedArticle(post: BlogPost, at: string, original?: Article)
   const draft = post.draft;
   return { ...original, slug: post.slug, title: draft.title, description: draft.description, category: draft.category,
     summary: draft.summary || undefined, sections: [], tables: undefined, sourceIds: [], citations: draft.citations,
-    image: draft.image ?? undefined, body: draft.body, managed: true, readTime: `${Math.max(1, Math.ceil(articleWordCount(documentText(draft.body), post.locale) / 200))} min read`,
+    image: draft.image ?? undefined, body: draft.body, managed: true, readTime: `${Math.max(1, Math.ceil(articleWordCount(documentText(draft.body)) / 200))} min read`,
     color: original?.color ?? "blue", number: original?.number ?? "01", published: post.published?.published ?? original?.published ?? at, updated: at,
   };
 }
-export function seedDraft(article: Article, t: (value: string | number) => string = String): BlogDraft {
-  const paragraph = (text: string): RichNode => ({ type: "paragraph", content: text ? [{ type: "text", text: t(text) }] : [] });
-  const heading = (text: string): RichNode => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: t(text) }] });
-  const links = (items: readonly { title: string; url: string }[] = []): RichNode[] => items.map(item => ({ type: "paragraph", content: [{ type: "text", text: t(item.title), marks: [{ type: "link", attrs: { href: item.url } }] }] }));
-  return { title: t(article.title), description: t(article.description), category: t(article.category), summary: t(article.summary ?? ""), image: article.image ? { ...article.image, alt: t(article.image.alt) } : null,
-    citations: (article.citations ?? []).map(item => ({ ...item, title: t(item.title) })), body: { type: "doc", content: [
-      ...article.sections.flatMap(section => [heading(section.heading), ...t(section.text).split(/\n\s*\n/).filter(Boolean).map(text => ({ type: "paragraph", content: [{ type: "text", text }] } as RichNode)), ...links(section.citations)]),
+export function seedDraft(article: Article): BlogDraft {
+  const paragraph = (text: string): RichNode => ({ type: "paragraph", content: text ? [{ type: "text", text }] : [] });
+  const heading = (text: string): RichNode => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text }] });
+  const links = (items: readonly { title: string; url: string }[] = []): RichNode[] => items.map(item => ({ type: "paragraph", content: [{ type: "text", text: item.title, marks: [{ type: "link", attrs: { href: item.url } }] }] }));
+  return { title: article.title, description: article.description, category: article.category, summary: article.summary ?? "", image: article.image ?? null,
+    citations: [...(article.citations ?? [])], body: { type: "doc", content: [
+      ...article.sections.flatMap(section => [heading(section.heading), ...section.text.split(/\n\s*\n/).filter(Boolean).map(text => ({ type: "paragraph", content: [{ type: "text", text }] } as RichNode)), ...links(section.citations)]),
       ...(article.tables ?? []).flatMap(table => [heading(table.caption), { type: "table", content: [{ type: "tableRow", content: table.columns.map(text => ({ type: "tableHeader", content: [paragraph(text)] })) }, ...table.rows.map(row => ({ type: "tableRow", content: row.cells.map((cell, index) => ({ type: "tableCell", content: [paragraph(String(cell)), ...(index === 0 ? links(row.citations) : [])] })) }))] } as RichNode, ...(table.note ? [paragraph(table.note)] : [])]),
     ] },
   };

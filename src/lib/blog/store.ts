@@ -6,41 +6,40 @@ import { AdminError } from "../admin/model";
 import { articles } from "../articles";
 import { sources } from "../data";
 import type { Article } from "../article-types";
-import type { Locale } from "../i18n/config";
 import { commandSchema, documentImages, publishedArticle, seedDraft, validatePublication, type BlogPost } from "./model";
 
 export type ArticleSummary = Pick<Article, "slug" | "title" | "published" | "managed">;
-export type PublishedPost<T = Article> = { locale: Locale; slug: string; deleted: boolean; published: T | null };
+export type PublishedPost<T = Article> = { locale: string; slug: string; deleted: boolean; published: T | null };
 
-export async function readPosts(db?: Database.Database, locale?: Locale): Promise<BlogPost[]> {
+export async function readPosts(db?: Database.Database): Promise<BlogPost[]> {
   const pg = db ? null : await postgresStore();
-  const rows = pg ? await pg`SELECT data FROM blog_posts WHERE ${locale ? pg`locale=${locale}` : pg`TRUE`} ORDER BY id`
-    : (db ?? store()).prepare(`SELECT data FROM blog_posts ${locale ? "WHERE locale=?" : ""} ORDER BY id`).all(...(locale ? [locale] : [])) as { data: string }[];
+  const rows = pg ? await pg`SELECT data FROM blog_posts WHERE locale='en' ORDER BY id`
+    : (db ?? store()).prepare("SELECT data FROM blog_posts WHERE locale='en' ORDER BY id").all() as { data: string }[];
   return rows.map(row => JSON.parse(row.data));
 }
-export function seedPost(article: Article, locale: Locale, translate?: (value: string | number) => string): BlogPost {
-  const draft = seedDraft(article, translate);
-  draft.citations = [...article.sourceIds.map(id => ({ title: translate ? translate(sources[id].title) : sources[id].title, url: sources[id].url })), ...draft.citations];
-  if (article.slug === "why-assist-totals-differ") draft.citations.push({ title: translate ? translate("Opta event definitions") : "Opta event definitions", url: "https://www.statsperform.com/opta-event-definitions/" });
-  return { id: `seed:${locale}:${article.slug}`, locale, slug: article.slug, revision: 0, draft, published: article, deleted: false, createdAt: article.published ?? "2026-09-21", updatedAt: article.updated ?? "2026-09-21", draftChanged: false };
+export function seedPost(article: Article): BlogPost {
+  const draft = seedDraft(article);
+  draft.citations = [...article.sourceIds.map(id => ({ title: sources[id].title, url: sources[id].url })), ...draft.citations];
+  if (article.slug === "why-assist-totals-differ") draft.citations.push({ title: "Opta event definitions", url: "https://www.statsperform.com/opta-event-definitions/" });
+  return { id: `seed:en:${article.slug}`, locale: "en", slug: article.slug, revision: 0, draft, published: article, deleted: false, createdAt: article.published ?? "2026-09-21", updatedAt: article.updated ?? "2026-09-21", draftChanged: false };
 }
-function mergePublishedEntries<T extends Pick<Article, "slug" | "published">>(locale: Locale, posts: readonly PublishedPost<T>[], seeds: readonly T[]): T[] {
-  const localized = posts.filter(post => post.locale === locale);
-  const overrides = new Map(localized.map(post => [post.slug, post]));
+function mergePublishedEntries<T extends Pick<Article, "slug" | "published">>(posts: readonly PublishedPost<T>[], seeds: readonly T[]): T[] {
+  const englishPosts = posts.filter(post => post.locale === "en");
+  const overrides = new Map(englishPosts.map(post => [post.slug, post]));
   const result = seeds.flatMap(article => {
     const post = overrides.get(article.slug);
     return post ? post.published && !post.deleted ? [post.published] : [] : [article];
   });
   const seedSlugs = new Set(seeds.map(article => article.slug));
-  return [...result, ...localized.filter(post => !seedSlugs.has(post.slug) && !post.deleted && post.published).map(post => post.published!)].sort((a, b) => (b.published ?? "2026-09-21").localeCompare(a.published ?? "2026-09-21"));
+  return [...result, ...englishPosts.filter(post => !seedSlugs.has(post.slug) && !post.deleted && post.published).map(post => post.published!)].sort((a, b) => (b.published ?? "2026-09-21").localeCompare(a.published ?? "2026-09-21"));
 }
-export function mergePublished(locale: Locale, posts: readonly PublishedPost[], seeds: readonly Article[] = articles): Article[] {
-  return mergePublishedEntries(locale, posts, seeds);
+export function mergePublished(posts: readonly PublishedPost[], seeds: readonly Article[] = articles): Article[] {
+  return mergePublishedEntries(posts, seeds);
 }
-export function mergeArticleIndex(locale: Locale, posts: readonly PublishedPost<ArticleSummary>[]): ArticleSummary[] {
-  return mergePublishedEntries(locale, posts, articles.map(({ slug, title, published, managed }) => ({ slug, title, published, managed })));
+export function mergeArticleIndex(posts: readonly PublishedPost<ArticleSummary>[]): ArticleSummary[] {
+  return mergePublishedEntries(posts, articles.map(({ slug, title, published, managed }) => ({ slug, title, published, managed })));
 }
-export async function writePost(input: unknown, db?: Database.Database, translateSeed?: (value: string | number) => string): Promise<BlogPost> {
+export async function writePost(input: unknown, db?: Database.Database): Promise<BlogPost> {
   const command = commandSchema.parse(input);
   const pg = db ? null : await postgresStore();
   const savedRow = pg ? (await pg`SELECT data FROM blog_posts WHERE id=${command.id}`)[0]
@@ -49,12 +48,12 @@ export async function writePost(input: unknown, db?: Database.Database, translat
   const original = articles.find(article => article.slug === command.slug);
   if (original && command.id !== `seed:${command.locale}:${command.slug}`) throw new AdminError("That URL belongs to an existing article. Open it from the article list.", 409);
   if (!original && !/^[a-f0-9-]{36}$/.test(command.id)) throw new AdminError("Invalid article ID.");
-  const prior = saved ?? (original ? seedPost(original, command.locale, translateSeed) : undefined);
+  const prior = saved ?? (original ? seedPost(original) : undefined);
   if ((prior?.revision ?? 0) !== command.revision) throw new AdminError("This article changed in another session. Reload it before saving again.", 409);
-  if (prior && (prior.locale !== command.locale || prior.slug !== command.slug)) throw new AdminError("The language and URL cannot change after the first save.");
+  if (prior && (prior.locale !== command.locale || prior.slug !== command.slug)) throw new AdminError("The article URL cannot change after the first save.");
   const conflicting = pg ? (await pg`SELECT EXISTS(SELECT 1 FROM blog_posts WHERE locale=${command.locale} AND slug=${command.slug} AND id<>${command.id}) AS found`)[0]
     : (db ?? store()).prepare("SELECT EXISTS(SELECT 1 FROM blog_posts WHERE locale=? AND slug=? AND id<>?) AS found").get(command.locale, command.slug, command.id) as { found: number };
-  if (conflicting.found) throw new AdminError("An article already uses this URL in this language, including articles in Trash.", 409);
+  if (conflicting.found) throw new AdminError("An article already uses this URL, including articles in Trash.", 409);
   if (!prior && !["save", "publish"].includes(command.action)) throw new AdminError("Save the article first.");
   if (prior?.deleted && command.action !== "restore") throw new AdminError("Restore this article from Trash before editing it.");
   if (["save", "publish"].includes(command.action) && !command.draft) throw new AdminError("Article content is required.");
@@ -115,5 +114,5 @@ export async function readMediaChunk(id: string, offset: number, db?: Database.D
 }
 export function mediaIsPublic(id: string, posts: readonly BlogPost[]): boolean {
   const path = `/media/blog/${id}`;
-  return posts.some(post => !post.deleted && post.published && (post.published.image?.path === path || (post.published.body && documentImages(post.published.body).includes(path))));
+  return posts.some(post => post.locale === "en" && !post.deleted && post.published && (post.published.image?.path === path || (post.published.body && documentImages(post.published.body).includes(path))));
 }

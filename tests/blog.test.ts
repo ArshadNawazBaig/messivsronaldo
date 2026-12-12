@@ -17,24 +17,23 @@ test("public blog queries omit drafts, preserve overrides, and check cover and n
 const body = (text: string): RichNode => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 const draft = (title = "A synthetic article"): BlogDraft => ({ title, description: "An isolated test article, not real football news.", category: "Testing", summary: "", image: null, citations: [], body: body("Original published text") });
 
-test("blog lifecycle isolates drafts, rejects stale edits, publishes per language, and restores from Trash", async () => {
+test("blog lifecycle isolates drafts, rejects stale edits, publishes articles, and restores from Trash", async () => {
   const db = openStore(":memory:");
   try {
-    const command = { id: randomUUID(), locale: "es", slug: "test-story", revision: 0, draft: draft(), action: "save" };
+    const command = { id: randomUUID(), locale: "en", slug: "test-story", revision: 0, draft: draft(), action: "save" };
     let post = await writePost(command, db);
     assert.equal(post.revision, 1);
-    assert.equal(mergePublished("es", await readPosts(db)).some(article => article.slug === post.slug), false);
+    assert.equal(mergePublished(await readPosts(db)).some(article => article.slug === post.slug), false);
     await assert.rejects(writePost({ ...command, action: "publish" }, db), /another session/);
     post = await writePost({ ...command, action: "publish", revision: post.revision }, db);
     assert.equal(post.published?.title, command.draft.title);
-    assert.equal(mergePublished("en", await readPosts(db)).some(article => article.slug === post.slug), false);
-    assert.equal(mergePublished("es", await readPosts(db))[0].slug, post.slug);
+    assert.equal(mergePublished(await readPosts(db))[0].slug, post.slug);
     const firstPublished = post.published?.published;
     post = await writePost({ ...command, revision: post.revision, draft: draft("Draft edit") }, db);
     assert.equal(post.draft.title, "Draft edit"); assert.equal(post.published?.title, command.draft.title); assert.equal(post.draftChanged, true);
     post = await writePost({ ...command, revision: post.revision, action: "publish", draft: post.draft }, db);
     assert.equal(post.published?.title, "Draft edit"); assert.equal(post.published?.published, firstPublished);
-    const published = mergePublished("es", await readPosts(db));
+    const published = mergePublished(await readPosts(db));
     assert.ok(getPublicPages([], "2026-09-28", published).some(page => page.path === `/insights/${post.slug}`));
     assert.ok(relatedContent(`/insights/${post.slug}`, 4, published).length);
     post = await writePost({ ...command, revision: post.revision, action: "unpublish" }, db);
@@ -51,16 +50,15 @@ test("existing articles retain live content until publication and never reappear
   const db = openStore(":memory:");
   try {
     const original = articles.find(article => article.preset)!;
-    const seed = seedPost(original, "en");
+    const seed = seedPost(original);
     const command = { action: "save", id: seed.id, slug: seed.slug, locale: seed.locale, revision: 0, draft: { ...seed.draft, title: "Edited guide" } };
     let post = await writePost(command, db);
-    assert.equal(mergePublished("en", await readPosts(db)).find(article => article.slug === seed.slug)?.title, original.title);
+    assert.equal(mergePublished(await readPosts(db)).find(article => article.slug === seed.slug)?.title, original.title);
     post = await writePost({ ...command, action: "publish", revision: post.revision }, db);
     assert.equal(post.published?.title, "Edited guide"); assert.deepEqual(post.published?.preset, original.preset);
     post = await writePost({ ...command, action: "delete", revision: post.revision }, db);
-    const entries = mergePublished("en", await readPosts(db));
+    const entries = mergePublished(await readPosts(db));
     assert.equal(entries.some(article => article.slug === seed.slug), false);
-    assert.equal(mergePublished("es", await readPosts(db)).some(article => article.slug === seed.slug), true);
     assert.equal(relatedContent("/scoring-calculator", 50, entries).some(item => item.path === `/insights/${seed.slug}`), false);
     assert.equal(getPublicPages([], "2026-09-28", entries).some(item => item.path === `/insights/${seed.slug}`), false);
     await assert.rejects(writePost({ ...command, id: randomUUID() }, db), /existing article/);
@@ -81,8 +79,8 @@ test("article identity and unique URLs are protected against competing writers",
     const edits = await Promise.allSettled([1, 2].map(number => writePost({ ...command, id: post.id, revision: 1, draft: draft(`Concurrent ${number}`) }, db)));
     assert.equal(edits.filter(result => result.status === "fulfilled").length, 1);
     assert.equal((await readPosts(db))[0].revision, 2);
-    await writePost({ ...command, id: randomUUID(), locale: "ar" }, db);
-    assert.equal((await readPosts(db)).length, 2);
+    await assert.rejects(writePost({ ...command, id: randomUUID(), locale: "ar" }, db));
+    assert.equal((await readPosts(db)).length, 1);
   } finally { db.close(); }
 });
 

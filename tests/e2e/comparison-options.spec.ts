@@ -33,7 +33,8 @@ test("every comparison route loads the same styled and working options", async (
       await expect(page).toHaveURL(new RegExp(`scope=${scope}&mode=${focusMetric ? "total" : "per-90"}&view=.+&different=1`));
       await options.getByRole("button", { name: "Reset options" }).click();
       if (!focusMetric) await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeChecked();
-      await expect(page.locator(".player-matchup")).toContainText(focusMetric ? focusLabels[focusMetric] : "TOTAL GOALS");
+      const label = focusMetric === "penalties" ? "Latest verified penalty goals" : focusMetric ? focusLabels[focusMetric] : "TOTAL GOALS";
+      await expect(page.locator(".player-matchup")).toContainText(label);
       await expect(page).toHaveURL(new RegExp(`scope=${scope}&mode=total&view=`));
       await options.getByRole("button", { name: "Done", exact: true }).click();
       await expect(options).not.toBeVisible();

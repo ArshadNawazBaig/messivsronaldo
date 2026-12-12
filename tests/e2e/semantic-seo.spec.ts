@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { locales } from "../../src/lib/i18n/config";
 
 test("glossary definitions, entity links and translations are delivered without JavaScript", async ({ browser, baseURL, request }) => {
   test.setTimeout(120_000);
@@ -8,25 +7,23 @@ test("glossary definitions, entity links and translations are delivered without 
   try {
     const page = await context.newPage();
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const locale of locales) {
-      const path = `${locale === "en" ? "" : `/${locale}`}/glossary`;
-      expect((await page.goto(path))!.status()).toBe(200);
-      await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(`${path}$`));
-      await expect(page.locator("link[hreflang]")).toHaveCount(locales.length + 1);
-      const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
-      const nodes = schemas.map(text => JSON.parse(text));
-      const glossary = nodes.find(node => node["@type"] === "DefinedTermSet");
-      const webpage = nodes.find(node => node["@type"] === "WebPage");
-      expect(webpage.mainEntity["@id"]).toBe(glossary["@id"]);
-      await expect(page.locator("[data-stat-glossary] dt")).toHaveCount(glossary.hasDefinedTerm.length);
-      for (const term of glossary.hasDefinedTerm) {
+    const path = `/glossary`;
+    expect((await page.goto(path))!.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(`${path}$`));
+    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+    const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const nodes = schemas.map(text => JSON.parse(text));
+    const glossary = nodes.find(node => node["@type"] === "DefinedTermSet");
+    const webpage = nodes.find(node => node["@type"] === "WebPage");
+    expect(webpage.mainEntity["@id"]).toBe(glossary["@id"]);
+    await expect(page.locator("[data-stat-glossary] dt")).toHaveCount(glossary.hasDefinedTerm.length);
+    for (const term of glossary.hasDefinedTerm) {
         const id = new URL(term.url).hash.slice(1);
         await expect(page.locator(`[id="${id}"] dd p`)).toHaveText(term.description);
       }
-      expect(sitemap).toContain(`${path}</loc>`);
-      expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}/);
-    }
+    expect(sitemap).toContain(`${path}</loc>`);
+    expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}/);
   } finally { await context.close(); }
 });
 

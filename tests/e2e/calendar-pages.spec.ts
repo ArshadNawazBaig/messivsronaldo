@@ -25,7 +25,7 @@ test("every published year has its own crawlable page and consistent search meta
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(canonical).toMatch(new RegExp(`${path}$`));
       expect(sitemap).toContain(`<loc>${canonical}</loc>`);
-      await expect(page.locator("link[hreflang]")).toHaveCount(10);
+      await expect(page.locator("link[hreflang]")).toHaveCount(0);
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       expect(description).toContain(`Messi vs Ronaldo in ${year.year}:`);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);

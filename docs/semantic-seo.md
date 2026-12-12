@@ -5,12 +5,11 @@ content easier to understand and navigate, for readers and search engines.
 
 ## Page subjects and navigation
 
-- Comparison H1s use descriptive, translated page titles. Each page identifies
+- Comparison H1s use descriptive page titles. Each page identifies
   the players, statistic or competition instead of relying on an editorial slogan.
-- `PageContext` emits a localized WebPage (or appropriate subtype) and visible
+- `PageContext` emits a WebPage (or appropriate subtype) and visible
   breadcrumb navigation. Its BreadcrumbList uses exactly those visible labels and URLs.
-- Player identities retain one canonical `#person` ID across languages; their
-  profile links are localized. These are independent statistical profiles, not
+- Each player has one canonical `#person` ID and profile URL. These are independent statistical profiles, not
   claims that the players own or endorse this publication.
 - Datasets and articles link back to their WebPage; comparisons identify their
   actual players. Articles explicitly declare player subjects only where relevant.
@@ -23,7 +22,7 @@ content easier to understand and navigate, for readers and search engines.
 
 - `/glossary` explains all 21 career metrics using the same definitions as the
   comparison catalog. It contains no copied totals that can drift from the database.
-- Its visible definition list and DefinedTermSet schema use the same translations.
+- Its visible definition list and DefinedTermSet schema use the same definitions.
   `Dataset.variableMeasured.propertyID` links each metric to its glossary definition.
   DefinedTermSet is descriptive vocabulary, not a promise of a Google rich result.
 - Comparison footers link to the relevant definition. Methodology, the reading
@@ -33,8 +32,7 @@ content easier to understand and navigate, for readers and search engines.
 
 ## Indexing and maintenance
 
-- All eight glossary URLs use self-canonicals, reciprocal language alternates and
-  the existing XML sitemap. There are no new filter URLs or private indexable pages.
+- The glossary has a self-referencing canonical URL and appears in the XML sitemap. There are no new filter URLs or private indexable pages.
 - Semantic markup uses the existing data and source cutoffs; it does not change
   totals, conceal evidence, fabricate author credentials or add keyword lists.
 - Continue verifying new match records and reviewing date-sensitive articles.
@@ -42,9 +40,8 @@ content easier to understand and navigate, for readers and search engines.
 
 ## Validation and measurement
 
-Unit tests cover localized entity references, glossary definitions, topic links
-and sitemap registration. Browser tests check no-JavaScript output in all eight
-languages, matching visible/schema breadcrumbs, client navigation, responsive
+Unit tests cover entity references, glossary definitions, topic links
+and sitemap registration. Browser tests check server-rendered content with JavaScript disabled, matching visible/schema breadcrumbs, client navigation, responsive
 layouts and accessibility in both themes.
 
 After release, inspect `/glossary`, `/free-kicks`, a player profile and a year page

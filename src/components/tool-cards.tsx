@@ -1,14 +1,11 @@
-import Link from "./localized-link";
+import Link from "./public-link";
 import { ArrowUpRight } from "lucide-react";
-import { getI18n } from "@/lib/i18n/server";
 import { toolLinks } from "@/lib/tools";
 import styles from "./interactive-tools.module.css";
 
-export async function ToolCards({ compact = false }: { compact?: boolean } = {}) {
-  const { t } = await getI18n();
-  return <section className={compact ? styles.compactTools : undefined} aria-label={t("Tools & games")}><div className="section-title-row"><h2>{t(compact ? "Tools & games" : "Explore. Play. Compare.")}</h2>{!compact && <Link className="text-link" href="/tools">{t("Tools & games")}<ArrowUpRight size={14}/></Link>}</div><div className={styles.grid}>{toolLinks.map(tool => <Link className={styles.card} href={tool.href} key={tool.href}>{!compact && <span>{tool.number} / {t("THE RIVALRY")}</span>}<h3>{t(tool.label)}</h3><p>{t(tool.description)}</p><ArrowUpRight size={compact ? 16 : 20} aria-hidden="true"/></Link>)}</div></section>;
+export function ToolCards({ compact = false }: { compact?: boolean } = {}) {
+  return <section className={compact ? styles.compactTools : undefined} aria-label="Tools &amp; games"><div className="section-title-row"><h2>{compact ? "Tools & games" : "Explore. Play. Compare."}</h2>{!compact && <Link className="text-link" href="/tools">Tools &amp; games<ArrowUpRight size={14}/></Link>}</div><div className={styles.grid}>{toolLinks.map(tool => <Link className={styles.card} href={tool.href} key={tool.href}>{!compact && <span>{tool.number} / THE RIVALRY</span>}<h3>{tool.label}</h3><p>{tool.description}</p><ArrowUpRight size={compact ? 16 : 20} aria-hidden="true"/></Link>)}</div></section>;
 }
-export async function ToolNavigation({ current }: { current: string }) {
-  const { t } = await getI18n();
-  return <nav className={styles.navigation} aria-label={t("Tools & games")}><Link href="/tools" aria-current={current === "tools" ? "page" : undefined}>{t("Tools & games")}</Link>{toolLinks.map(tool => <Link key={tool.href} href={tool.href} aria-current={tool.href === `/${current}` ? "page" : undefined}>{t(tool.label)}</Link>)}</nav>;
+export function ToolNavigation({ current }: { current: string }) {
+  return <nav className={styles.navigation} aria-label="Tools &amp; games"><Link href="/tools" aria-current={current === "tools" ? "page" : undefined}>Tools &amp; games</Link>{toolLinks.map(tool => <Link key={tool.href} href={tool.href} aria-current={tool.href === `/${current}` ? "page" : undefined}>{tool.label}</Link>)}</nav>;
 }

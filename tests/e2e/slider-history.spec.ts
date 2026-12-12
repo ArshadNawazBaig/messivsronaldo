@@ -69,7 +69,7 @@ test("pending slider URLs are cancelled on Back and when leaving the tool", asyn
   await expect(page).toHaveURL(/\/records$/);
 });
 
-test("an exhausted history budget recovers and pending values survive sharing and language changes", async ({ page }) => {
+test("an exhausted history budget recovers and pending values survive sharing", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/milestone-planner");
@@ -93,13 +93,7 @@ test("an exhausted history budget recovers and pending values survive sharing an
   await page.evaluate(() => { window.rejectSliderHistory = false; });
   await page.clock.fastForward(10_000);
   await expect(page).toHaveURL(/messi=1.4&/);
-  // Let footer prefetches settle before the full-document language navigation.
-  await page.waitForLoadState("networkidle");
   await slider.fill("1.6");
-  await page.locator(".language-trigger").click();
-  await expect(page.locator('.language-menu a[lang="es"]')).toHaveAttribute("href", /messi=1.6&/);
-  await page.locator('.language-menu a[lang="es"]').click();
-  await expect(page).toHaveURL(/\/es\/milestone-planner#.*messi=1.6&/);
-  await expect(slider).toHaveValue("1.6");
-  expect(errors).toEqual([]);
+  await page.clock.fastForward(500);
+  await expect(page).toHaveURL(/messi=1.6&/);
 });

@@ -2,7 +2,7 @@ import type { RichNode } from "./model";
 
 export function articleHeadingId(key: string) { return `article-${key}`; }
 
-/** Use document positions so repeated and translated headings have unique anchors. */
+/** Use document positions so repeated headings have unique anchors. */
 export function articleHeadings(body: RichNode): { id: string; title: string; level: number }[] {
   const result: { id: string; title: string; level: number }[] = [];
   const text = (node: RichNode): string => node.text ?? (node.content ?? []).map(text).join("");

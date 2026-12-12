@@ -1,15 +1,13 @@
 "use client";
+import { toggleTheme } from "./theme-initializer";
 import { playerPhotoLicense } from "@/lib/player-artwork";
-import { LanguageLinks, LanguageSwitcher } from "./language-switcher";
 import { SocialLinks } from "./social-links";
 import { NavigationIcon } from "./ui/navigation-icon";
-import { stripLocale, locales, type Locale } from "@/lib/i18n/config";
-import { useI18n } from "@/components/i18n-provider";
 import { useFootballData } from "@/components/data-provider";
 import { players } from "@/lib/football";
 import { honoursNavigation } from "@/lib/awards";
 import { toolLinks } from "@/lib/tools";
-import Link from "@/components/localized-link";
+import Link from "@/components/public-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -54,8 +52,7 @@ function isActivePath(pathname: string, href: string) {
 }
 const searchItems = [{ href: "/glossary", label: "Football statistics glossary" }, { href: "/answers", label: "Quick answers" }, { href: "/tools", label: "Tools & games" }, ...toolLinks.filter(tool => tool.href !== "/scoring-calculator").map(tool => ({ href: tool.href, label: tool.label })), { href: "/scoring-calculator", label: "Scoring calculator" }, ...[["terms", "Terms of use"], ["privacy", "Privacy policy"], ["cookies", "Cookie policy"], ["disclaimer", "Editorial disclaimer"], ["accessibility", "Accessibility"], ["contact", "Contact & corrections"], ["sitemap", "Site map"]].map(([slug, label]) => ({ href: `/${slug}`, label })), ...navItems, { href: "/penalties", label: "Penalties & conversion" }, { href: "/free-kicks", label: "Free kicks & goal types" }, { href: "/hat-tricks", label: "Hat-tricks" }, { href: "/head-to-head", label: "Direct head-to-head meetings" }, { href: "/copa-america-vs-euros", label: "Copa América vs Euros" }, { href: "/european-clubs", label: "European club records" }, { href: "/league", label: "All domestic leagues" }, { href: "/records", label: "Records & race to 1,000" }, { href: "/goals", label: "Career goals" }, { href: "/assists", label: "Understanding assists" }, { href: "/methodology", label: "Sources & methodology" }, { href: "/insights", label: "The reading room" }, { href: "/players/messi", label: "Lionel Messi profile" }, { href: "/players/ronaldo", label: "Cristiano Ronaldo profile" }];
 export function Brand() {
-    const { t } = useI18n();
-    return <Link href="/" className="brand" aria-label={t("The Rivalry home")}><Image className="brand-symbol" src="/images/brand/the-rivalry-mark-lime.svg" width={40} height={40} alt={t("")} unoptimized/><span>{t("THE")}<span className="brand-second">{t("RIVALRY")}<span className="brand-period">.</span></span></span></Link>;
+    return <Link href="/" className="brand" aria-label="The Rivalry home"><Image className="brand-symbol" src="/images/brand/the-rivalry-mark-lime.svg" width={40} height={40} alt="" unoptimized/><span>THE<span className="brand-second">RIVALRY<span className="brand-period">.</span></span></span></Link>;
 }
 const navigationGroups: {
     id: string;
@@ -71,12 +68,10 @@ const navigationGroups: {
     { id: "honours", label: "Trophies & awards", items: honoursItems },
     { id: "reading", label: "Read & research", items: [...editorialItems, { href: "/updates", label: "Update log" }, { href: "/about", label: "About the project" }] },
 ];
-function SiteHeader({ pathname, onSearch, availableLanguages }: {
+function SiteHeader({ pathname, onSearch }: {
     pathname: string;
-    availableLanguages: readonly Locale[];
     onSearch: () => void;
 }) {
-    const { t } = useI18n();
     const [menuOpen, setMenuOpen] = useState(false);
     const [openGroup, setOpenGroup] = useState<string | null>(null);
     const header = useRef<HTMLElement>(null);
@@ -108,15 +103,6 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
             media.removeEventListener("change", resetNavigation);
         };
     }, []);
-    function toggleTheme() {
-        const nextLight = document.documentElement.dataset.theme !== "light";
-        document.documentElement.dataset.theme = nextLight ? "light" : "dark";
-        document.documentElement.dataset.themePreference = nextLight ? "light" : "dark";
-        try {
-            localStorage.setItem("rivalry-theme", nextLight ? "light" : "dark");
-        }
-        catch { /* Theme still works without storage. */ }
-    }
     return <header ref={header} className="site-header" onKeyDown={event => {
             if (event.key !== "Escape")
                 return;
@@ -133,22 +119,21 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
             }
         }}>
     <div className="site-masthead">
-      <div className="masthead-identity"><Brand /><p>{t("Two careers.")}<br /><strong>{t("Every chapter.")}</strong></p></div>
-      <div className="header-players" aria-label={t("Player profiles")}>
-        {(["messi", "ronaldo"] as const).map(player => <Link href={`/players/${player}`} key={player} className="header-player" aria-label={t(`${player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"} profile`)} aria-current={pathname === `/players/${player}` ? "page" : undefined} onClick={closeNavigation}>
-          <span className={`header-player-photo ${player}`}><Image src={players[player].image} alt={t("")} width={players[player].imageWidth} height={players[player].imageHeight} sizes="60px" loading="lazy"/></span>
-          <span>{t(player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo")}<small>{t(player === "messi" ? "Argentina · No. 10" : "Portugal · No. 7")}</small></span>
+      <div className="masthead-identity"><Brand /><p>Two careers.<br /><strong>Every chapter.</strong></p></div>
+      <div className="header-players" aria-label="Player profiles">
+        {(["messi", "ronaldo"] as const).map(player => <Link href={`/players/${player}`} key={player} className="header-player" aria-label={`${player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"} profile`} aria-current={pathname === `/players/${player}` ? "page" : undefined} onClick={closeNavigation}>
+          <span className={`header-player-photo ${player}`}><Image src={players[player].image} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="60px" loading="lazy"/></span>
+          <span>{player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}<small>{player === "messi" ? "Argentina · No. 10" : "Portugal · No. 7"}</small></span>
         </Link>)}
       </div>
       <div className="header-tools">
-        {!pathname.startsWith("/admin") && <LanguageSwitcher available={availableLanguages} />}
-        <button className="header-search" onClick={() => { closeNavigation(); onSearch(); }} aria-label={t("Search the site")}><Search size={18} aria-hidden="true"/><span>{t("Search")}</span><kbd>{t("\u2318 K")}</kbd></button>
-        <button className="icon-button theme-toggle" aria-label={t("Toggle light or dark theme")} onClick={toggleTheme}><Moon size={19} className="theme-light-icon" aria-hidden="true"/><Sun size={19} className="theme-dark-icon" aria-hidden="true"/></button>
-        <button className="header-menu-toggle" ref={menuButton} aria-label={t(menuOpen ? "Close menu" : "Open menu")} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(!menuOpen); setOpenGroup(null); }}>{menuOpen ? <X size={21} aria-hidden="true"/> : <Menu size={21} aria-hidden="true"/>}<span>{t("Menu")}</span></button>
+        <button className="header-search" onClick={() => { closeNavigation(); onSearch(); }} aria-label="Search the site"><Search size={18} aria-hidden="true"/><span>Search</span><kbd>⌘ K</kbd></button>
+        <button className="icon-button theme-toggle" aria-label="Toggle light or dark theme" onClick={toggleTheme}><Moon size={19} className="theme-light-icon" aria-hidden="true"/><Sun size={19} className="theme-dark-icon" aria-hidden="true"/></button>
+        <button className="header-menu-toggle" ref={menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(!menuOpen); setOpenGroup(null); }}>{menuOpen ? <X size={21} aria-hidden="true"/> : <Menu size={21} aria-hidden="true"/>}<span>Menu</span></button>
       </div>
     </div>
     <div className={`site-navigation ${menuOpen ? "is-open" : ""}`} id="main-navigation">
-      <nav className="primary-navigation" aria-label={t("Main navigation")}>
+      <nav className="primary-navigation" aria-label="Main navigation">
         <ul className="primary-nav-list">
           {navigationGroups.map(group => {
             const active = group.href ? isActivePath(pathname, group.href) : group.items?.some(item => isActivePath(pathname, item.href));
@@ -159,7 +144,7 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
                     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
                         setOpenGroup(current => current === group.id ? null : current);
                 }}>
-              {group.href ? <Link className="primary-nav-trigger" href={group.href} aria-current={active ? "page" : undefined} onClick={closeNavigation}>{t(group.label)}</Link> : <>
+              {group.href ? <Link className="primary-nav-trigger" href={group.href} aria-current={active ? "page" : undefined} onClick={closeNavigation}>{group.label}</Link> : <>
                 <button id={`nav-trigger-${group.id}`} className="primary-nav-trigger" aria-expanded={expanded} aria-controls={`nav-panel-${group.id}`} onClick={() => setOpenGroup(expanded ? null : group.id)} onKeyDown={event => {
                         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                             event.preventDefault();
@@ -170,7 +155,7 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
                                 links?.[fromEnd ? links.length - 1 : 0]?.focus();
                             });
                         }
-                    }}>{t(group.label)}<ChevronDown size={13} aria-hidden="true"/></button>
+                    }}>{group.label}<ChevronDown size={13} aria-hidden="true"/></button>
                 <ul id={`nav-panel-${group.id}`} className="nav-dropdown" hidden={!expanded} aria-labelledby={`nav-trigger-${group.id}`} onKeyDown={event => {
                         if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
                             return;
@@ -185,7 +170,7 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
                       const current = isActivePath(pathname, href);
                       return <li key={href}><Link href={href} aria-current={current ? "page" : undefined} onClick={closeNavigation}>
                         <NavigationIcon href={href} size={18} strokeWidth={1.7} aria-hidden="true"/>
-                        <span>{t(label)}</span>
+                        <span>{label}</span>
                         {current ? <Check className="nav-link-current" size={14} aria-hidden="true"/> : <ArrowRight className="nav-link-arrow" size={14} aria-hidden="true"/>}
                       </Link></li>;
                   })}
@@ -194,21 +179,18 @@ function SiteHeader({ pathname, onSearch, availableLanguages }: {
             </li>;
         })}
         </ul>
-        <div className="mobile-profile-links"><Link href="/players/messi" onClick={closeNavigation}>{t("Lionel Messi ")}<ArrowUpRight size={14}/></Link><Link href="/players/ronaldo" onClick={closeNavigation}>{t("Cristiano Ronaldo ")}<ArrowUpRight size={14}/></Link></div>
+        <div className="mobile-profile-links"><Link href="/players/messi" onClick={closeNavigation}>Lionel Messi <ArrowUpRight size={14}/></Link><Link href="/players/ronaldo" onClick={closeNavigation}>Cristiano Ronaldo <ArrowUpRight size={14}/></Link></div>
       </nav>
     </div>
   </header>;
 }
-export function SiteShell({ children, articleLinks, articleLanguages }: {
+export function SiteShell({ children, articleLinks }: {
     children: ReactNode;
     articleLinks: { href: string; label: string }[];
-    articleLanguages: Record<string, Locale[]>;
 }) {
-    const { t } = useI18n();
     const { lastUpdatedLabel, lastUpdatedAt } = useFootballData();
-    const pathname = stripLocale(usePathname());
-    const availableLanguages = pathname.startsWith("/insights/") ? articleLanguages[pathname.slice(10)] ?? [] : locales;
-    const allSearchItems = [...searchItems.map(item => ({ ...item, label: t(item.label) })), ...articleLinks];
+    const pathname = usePathname();
+    const allSearchItems = [...searchItems, ...articleLinks];
     const [query, setQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -226,25 +208,24 @@ export function SiteShell({ children, articleLinks, articleLanguages }: {
         return () => document.removeEventListener("keydown", onKey);
     }, []);
     return <>
-    <a href="#main-content" className="skip-link">{t("Skip to content")}</a>
-    <SiteHeader key={pathname} pathname={pathname} availableLanguages={availableLanguages} onSearch={() => setSearchOpen(true)}/>
+    <a href="#main-content" className="skip-link">Skip to content</a>
+    <SiteHeader key={pathname} pathname={pathname} onSearch={() => setSearchOpen(true)}/>
     <div className="site-body">
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
-        <div className="footer-intro"><span className="footer-brand">{t("THE RIVALRY")}<span>.</span></span><p>{t("An independent archive of Messi and Ronaldo\u2019s careers.")}</p><SocialLinks /></div>
-        <nav className="footer-navigation" aria-label={t("Footer navigation")}>
-          <div><span className="section-kicker">{t("THE PROJECT")}</span><div className="footer-links"><Link href="/about">{t("About")}</Link><Link href="/methodology">{t("Our data")}</Link><Link href="/glossary">{t("Football statistics glossary")}</Link><Link href="/updates">{t("Update log")}</Link><Link href="/credits">{t("Photo credits")}</Link></div></div>
-          <div><span className="section-kicker">{t("INFORMATION")}</span><div className="footer-links"><Link href="/terms">{t("Terms of use")}</Link><Link href="/privacy">{t("Privacy")}</Link><Link href="/cookies">{t("Cookies")}</Link><Link href="/disclaimer">{t("Disclaimer")}</Link></div></div>
-          <div><span className="section-kicker">{t("FIND YOUR WAY")}</span><div className="footer-links"><Link href="/contact">{t("Contact & corrections")}</Link><Link href="/accessibility">{t("Accessibility")}</Link><Link href="/sitemap">{t("Site map")}</Link><Link href="/admin">{t("Admin")}</Link></div></div>
+        <div className="footer-intro"><span className="footer-brand">THE RIVALRY<span>.</span></span><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
+        <nav className="footer-navigation" aria-label="Footer navigation">
+          <div><span className="section-kicker">THE PROJECT</span><div className="footer-links"><Link href="/about">About</Link><Link href="/methodology">Our data</Link><Link href="/glossary">Football statistics glossary</Link><Link href="/updates">Update log</Link><Link href="/credits">Photo credits</Link></div></div>
+          <div><span className="section-kicker">INFORMATION</span><div className="footer-links"><Link href="/terms">Terms of use</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookies</Link><Link href="/disclaimer">Disclaimer</Link></div></div>
+          <div><span className="section-kicker">FIND YOUR WAY</span><div className="footer-links"><Link href="/contact">Contact &amp; corrections</Link><Link href="/accessibility">Accessibility</Link><Link href="/sitemap">Site map</Link><Link href="/admin">Admin</Link></div></div>
         </nav>
-        {!pathname.startsWith("/admin") && <LanguageLinks available={availableLanguages} />}
         <p className="photo-attribution" lang="en">Player photos: {playerPhotoLicense.credit} · <a href={playerPhotoLicense.licenseUrl} rel="license">CC BY-SA 4.0</a> · <Link href="/credits">Sources, crops &amp; reuse</Link></p>
-        <div className="footer-bottom"><span>© {t(new Date().getFullYear())}{t(" The Rivalry. An independent football project.")}</span><Link className="footer-update" href="/updates"><span>{t("Last updated")} <time dateTime={lastUpdatedAt}>{t(lastUpdatedLabel)}</time></span><ArrowUpRight size={13} aria-hidden="true"/></Link></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} The Rivalry. An independent football project.</span><Link className="footer-update" href="/updates"><span>Last updated <time dateTime={lastUpdatedAt}>{lastUpdatedLabel}</time></span><ArrowUpRight size={13} aria-hidden="true"/></Link></div>
       </footer>
     </div>
     <dialog ref={dialog} className="search-dialog" onClose={() => setSearchOpen(false)} onClick={event => {
             if (event.target === event.currentTarget)
                 dialog.current?.close();
-        }}>{searchOpen && <div className="search-dialog-inner"><div className="dialog-search-row"><Search size={21}/><input autoComplete="off" placeholder={t("Players, competitions, stories\u2026")} aria-label={t("Search pages")} value={query} onChange={event => setQuery(event.target.value)}/><button className="icon-button" aria-label={t("Close search")} onClick={() => dialog.current?.close()}><X size={19}/></button></div><div className="search-results">{allSearchItems.filter(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(({ href, label }) => <Link href={href} key={href} onClick={() => { dialog.current?.close(); setQuery(""); }}><NavigationIcon href={href} size={19} aria-hidden="true"/><span>{label}</span><ArrowUpRight size={15}/></Link>)}{!allSearchItems.some(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())) && <p className="no-results">{t("No matches. Try \u201Cgoals\u201D, \u201CMessi\u201D or \u201Csources\u201D.")}</p>}</div><div className="search-dialog-footer">{t("Search players, competitions and articles.")}<kbd>{t("ESC to close")}</kbd></div></div>}</dialog>
+        }}>{searchOpen && <div className="search-dialog-inner"><div className="dialog-search-row"><Search size={21}/><input autoComplete="off" placeholder="Players, competitions, stories…" aria-label="Search pages" value={query} onChange={event => setQuery(event.target.value)}/><button className="icon-button" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={19}/></button></div><div className="search-results">{allSearchItems.filter(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(({ href, label }) => <Link href={href} key={href} onClick={() => { dialog.current?.close(); setQuery(""); }}><NavigationIcon href={href} size={19} aria-hidden="true"/><span>{label}</span><ArrowUpRight size={15}/></Link>)}{!allSearchItems.some(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())) && <p className="no-results">No matches. Try “goals”, “Messi” or “sources”.</p>}</div><div className="search-dialog-footer">Search players, competitions and articles.<kbd>ESC to close</kbd></div></div>}</dialog>
   </>;
 }

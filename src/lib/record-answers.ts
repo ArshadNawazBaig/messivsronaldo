@@ -1,9 +1,7 @@
 import type { ScopeId, SourceId } from "./data";
 import type { PublishedData } from "./published-data";
-import type { createTranslator } from "./i18n/translate";
 
 export const answersUpdated = "2026-10-07";
-type Translate = ReturnType<typeof createTranslator>;
 export type RecordAnswer = {
   id: string; question: string; answer: string; detail: string;
   context: string; date: string; href: string; sourceIds: SourceId[];
@@ -23,15 +21,15 @@ const records: { id: string; question: string; scope: ScopeId; metric: string; h
 ];
 
 // Only a verified goal-type addition advances that metric's own date.
-export function buildRecordAnswers(data: PublishedData, t: Translate): RecordAnswer[] {
+export function buildRecordAnswers(data: PublishedData): RecordAnswer[] {
   return records.flatMap(record => {
     const scope = data.scopes[record.scope];
     const metric = scope.metrics.find(item => item.id === record.metric);
     if (!metric) return [];
     return [{
-      id: record.id, question: t(record.question),
-      answer: t("{0}: Messi {1}; Ronaldo {2}.", { 0: t(metric.label), 1: metric.values.messi, 2: metric.values.ronaldo }),
-      detail: `${t(metric.explanation)} ${t(scope.description)}`, context: t(scope.label),
+      id: record.id, question: record.question,
+      answer: `${metric.label}: Messi ${metric.values.messi}; Ronaldo ${metric.values.ronaldo}.`,
+      detail: `${metric.explanation} ${scope.description}`, context: scope.label,
       date: metric.updatedThrough ?? (metric.group === "scoring" ? data.baselineDate : scope.updatedThrough),
       href: record.href, sourceIds: [...metric.source],
     }];

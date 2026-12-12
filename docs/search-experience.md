@@ -1,14 +1,13 @@
 # Search and answer experience
 
-The public `/answers` page provides ten searchable, server-rendered answers in
-all eight languages. Values come from the published match ledger. A missing
+The public `/answers` page provides ten searchable, server-rendered answers. Values come from the published match ledger. A missing
 statistic is omitted, not changed to zero. Each answer identifies its scope,
 cutoff, underlying references, and full comparison.
 
 `Scope.updatedThrough` advances only for scopes affected by a new published
 match. Goal-type answers retain the baseline date. Comparison Dataset markup
 uses the same visible metrics, rounding, definitions, and source references.
-Player entities share stable IDs across language variants.
+Player profiles and comparisons use the same player IDs.
 
 Topic relationships in `src/lib/content-discovery.ts` supply related comparisons
 and articles. Explicit `Article.relatedSlugs` take priority; links to the current
@@ -30,7 +29,7 @@ modify match records. Review claims and sources before changing article dates.
 ## Discovery and measurement
 
 The shared public-page registry includes `/answers` in the visitor directory and
-XML sitemap, with eight localized URLs and reciprocal language alternates.
+XML sitemap at its canonical URL.
 Sitemap content revisions are separate from the statistics' coverage dates.
 Private admin pages remain excluded.
 

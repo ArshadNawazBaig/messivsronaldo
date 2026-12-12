@@ -2,16 +2,16 @@
 
 Open **Admin → Blog editor** (`/admin/blog`) and sign in with the existing admin password.
 
-1. Choose the article language, then select **New article** or an existing article.
+1. Select **New article** or an existing article.
 2. Add a title, URL slug, category and excerpt. Write in the visual editor, using headings, lists, links, quotes, tables and images as needed.
 3. Use **Add cover image** for the article/share image and the toolbar's **Insert image** for images in the body. Upload JPEG, PNG, WebP or AVIF files up to 3 MB. Add alt text; captions can include photo credits.
 4. **Preview** shows the current draft. **Save draft** saves privately; an existing published version remains live.
 5. **Publish article / Publish changes** updates the public article, reading-room cards, site search, related reading and sitemaps.
 6. **Unpublish article** removes the public version and keeps the draft. **Move to Trash** removes it from the website; **Restore as draft** recovers its saved content without publishing it.
 
-The language and URL are fixed after the first save to preserve links. For another language, create an article in that language using the same slug. Alternate-language links appear only for published versions; the editor does not translate the article automatically. New English articles appear at `/insights/slug`; other languages use `/es/insights/slug`, `/ar/insights/slug`, etc.
+The editor publishes English articles. Older translations are retained in the database. The URL is fixed after the first save to preserve links.
 
-The original articles remain available until an administrator changes them. Editing an original article creates a database override for that language. Imported drafts preserve sections, tables, references and existing calculator presets. Deleting one keeps a tombstone so it cannot reappear from the original code.
+The original articles remain available until an administrator changes them. Editing an original article creates a database override. Imported drafts preserve sections, tables, references and existing calculator presets. Deleting one keeps a tombstone so it cannot reappear from the original code.
 
 ## Storage and access
 

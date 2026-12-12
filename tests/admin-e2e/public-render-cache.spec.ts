@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 const origin = "http://localhost:3002";
-test("public HTML is cached per language without exposing admin controls", async ({ request }) => {
-  for (const [path, locale] of [["/", "en"], ["/goals", "en"], ["/club-stats/2025-2026", "en"], ["/seasons/2026", "en"], ["/insights/why-assist-totals-differ", "en"], ["/players/messi", "en"], ["/es/goals", "es"], ["/ar/goals", "ar"]]) {
+test("public HTML is cached without exposing admin controls", async ({ request }) => {
+  for (const [path, locale] of [["/", "en"], ["/goals", "en"], ["/club-stats/2025-2026", "en"], ["/seasons/2026", "en"], ["/insights/why-assist-totals-differ", "en"], ["/players/messi", "en"]]) {
     await request.get(path);
     const response = await request.get(path, { headers: { "x-rivalry-locale": "th", Cookie: "rivalry-admin-ui=1; rivalry-admin=forged" } });
     expect(response.status()).toBe(200);
@@ -17,11 +17,11 @@ test("public HTML is cached per language without exposing admin controls", async
   expect(session.headers()["cache-control"]).toContain("private, no-store");
 });
 
-test("publication invalidates warmed pages in every language", async ({ request, playwright }) => {
+test("publication invalidates warmed pages", async ({ request, playwright }) => {
   const visitor = await playwright.request.newContext({ baseURL: origin });
   await request.post("/api/admin/login", { headers: { origin }, data: { email: "admin@example.com", password: "integration-test-password-only" } });
   const state = await (await request.get("/api/admin/state")).json();
-  const paths = ["/goals", "/es/goals", "/ar/goals"];
+  const paths = ["/goals", "/compare"];
   const before = await (await visitor.get("/api/data-version")).json();
   for (const path of paths) {
     await visitor.get(path);
@@ -53,8 +53,8 @@ test("a single-stat edit refreshes the homepage and footer publication date for 
   await page.route("**/api/data-version", route => route.continue());
   await page.goto("/");
   // Wait for hydration before checking the existing page's refresh behavior.
-  await page.locator(".language-trigger").click();
-  await expect(page.locator(".language-menu")).toBeVisible();
+  await page.locator(".header-search").click();
+  await expect(page.locator(".search-dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   const heroDate = page.locator('.home-page a[href$="/updates"] time');
   const footerDate = page.locator(".footer-update time");
@@ -71,7 +71,7 @@ test("a single-stat edit refreshes the homepage and footer publication date for 
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(heroDate).toHaveAttribute("datetime", publishedAt);
     await expect(footerDate).toHaveAttribute("datetime", publishedAt);
-    for (const [path, locale] of [["/", "en-GB"], ["/es", "es-ES"], ["/ar", "ar-u-nu-latn"]]) {
+    for (const [path, locale] of [["/", "en-GB"]]) {
       await page.goto(path);
       const label = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(publishedAt));
       await expect(heroDate).toHaveAttribute("datetime", publishedAt);
@@ -101,8 +101,8 @@ test("anonymous browsing avoids session requests and prefetches and polls every 
   await page.goto("/goals");
   // Wait for client hydration before advancing timers; server HTML alone does
   // not mean DataProvider has installed its polling interval yet.
-  await page.locator(".language-trigger").click();
-  await expect(page.locator(".language-menu")).toBeVisible();
+  await page.locator(".header-search").click();
+  await expect(page.locator(".search-dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.clock.fastForward(1_000);
   const initial = calls.filter(path => path === "/api/data-version").length;

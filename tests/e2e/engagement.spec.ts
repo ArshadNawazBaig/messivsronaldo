@@ -1,4 +1,3 @@
-import { locales } from "../../src/lib/i18n/config";
 import { expectedSitemapSize } from "./sitemap-helpers";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -92,24 +91,16 @@ test("milestone inputs calculate whole appearances, validate targets and persist
   await expect(tool.getByTestId("messi-games")).toHaveText("216");
   await tool.getByRole("button", { name: "Use latest year rates", exact: true }).click();
   await expect(tool.getByRole("slider", { name: "Messi scoring pace", exact: true })).toHaveValue("0.87");
-  await page.goto("/ar/milestone-planner#target=1000&messi=1.5&ronaldo=0.8");
-  const arabicSlider = page.getByRole("slider").first();
-  await expect(arabicSlider).toHaveValue("1.5");
-  await arabicSlider.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(arabicSlider).toHaveValue("1.51");
-  await expect(arabicSlider).toHaveAttribute("aria-valuetext", "1.51");
-  await page.keyboard.press("ArrowRight");
-  await expect(arabicSlider).toHaveValue("1.5");
+
 });
 
-test("new tools fit small screens and Arabic, are accessible in both themes and hydrate without errors", async ({ page }) => {
+test("new tools fit small screens, are accessible in both themes and hydrate without errors", async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-  for (const locale of ["", "/ar"]) for (const slug of ["football-quiz", "career-timeline", "milestone-planner"]) {
-    await page.goto(`${locale}/${slug}`);
+  for (const slug of ["football-quiz", "career-timeline", "milestone-planner"]) {
+    await page.goto(`/${slug}`);
     await expect(page.getByTestId(slug)).toBeVisible();
     for (const theme of ["light", "dark"]) {
       await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
@@ -120,10 +111,10 @@ test("new tools fit small screens and Arabic, are accessible in both themes and 
   expect(errors).toEqual([]);
 });
 
-test("tools serve crawlable content in all languages and appear in search, homepage and sitemap", async ({ browser, page, baseURL, request }) => {
+test("tools serve crawlable content and appear in search, homepage and sitemap", async ({ browser, page, baseURL, request }) => {
   test.setTimeout(90000);
   await page.goto("/");
-  await page.getByRole("link", { name: /01.*Football quiz/ }).click();
+  await page.getByRole("region", { name: "Tools & games" }).getByRole("link", { name: /Football quiz/ }).click();
   await expect(page).toHaveURL(/\/football-quiz$/);
   await page.locator(".header-search").click();
   await page.getByRole("textbox", { name: "Search pages", exact: true }).fill("Milestone planner");
@@ -131,21 +122,19 @@ test("tools serve crawlable content in all languages and appear in search, homep
   await expect(page.getByTestId("milestone-planner")).toBeVisible();
   const context = await browser.newContext({ javaScriptEnabled: false });
   const noJs = await context.newPage();
-  for (const locale of ["", "/es", "/pt", "/nl", "/fr", "/de", "/ar", "/hi"]) {
-    for (const slug of ["tools", "football-quiz", "career-timeline", "milestone-planner"]) {
-      expect((await noJs.goto(`${baseURL}${locale}/${slug}`))?.status()).toBe(200);
+  for (const slug of ["tools", "football-quiz", "career-timeline", "milestone-planner"]) {
+      expect((await noJs.goto(`${baseURL}/${slug}`))?.status()).toBe(200);
       await expect(noJs.locator("h1")).not.toBeEmpty();
       await expect(noJs.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
       const canonical = await noJs.locator('link[rel="canonical"]').getAttribute("href");
-      expect(new URL(canonical!).pathname).toBe(`${locale}/${slug}`);
-      await expect(noJs.locator('link[hreflang]')).toHaveCount(locales.length + 1);
+      expect(new URL(canonical!).pathname).toBe(`/${slug}`);
+      await expect(noJs.locator('link[hreflang]')).toHaveCount(0);
       if (slug !== "tools") await expect(noJs.getByTestId(slug)).toBeVisible();
     }
-  }
   await context.close();
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml.match(/<url>/g)).toHaveLength(expectedSitemapSize);
   for (const slug of ["tools", "football-quiz", "career-timeline", "milestone-planner"]) {
-    for (const locale of ["", "/es", "/pt", "/nl", "/fr", "/de", "/ar", "/hi"]) expect(xml).toContain(`${locale}/${slug}</loc>`);
+    expect(xml).toContain(`/${slug}</loc>`);
   }
 });

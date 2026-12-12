@@ -1,4 +1,3 @@
-import { locales } from "../../src/lib/i18n/config";
 import { expectedSitemapPaths } from "./sitemap-helpers";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -50,31 +49,26 @@ test("historical guides serve their answers, sources and calculator presets with
     expect(article.datePublished).toBe("2026-09-25");
     expect(article.citation.length).toBeGreaterThanOrEqual(2);
     await expect(page.locator(".article-sources a").first()).toBeVisible();
-    await expect(page.locator('link[hreflang]')).toHaveCount(locales.length + 1);
+    await expect(page.locator('link[hreflang]')).toHaveCount(0);
   }
   await context.close();
 });
 
-test("calculator is accessible and fits desktop, mobile and Arabic in both themes", async ({ page }) => {
-  for (const locale of ["", "/ar"]) {
-    await page.goto(`${locale}/scoring-calculator`);
-    for (const theme of ["light", "dark"]) {
+test("calculator is accessible and fits desktop and mobile in both themes", async ({ page }) => {
+  await page.goto(`/scoring-calculator`);
+  for (const theme of ["light", "dark"]) {
       await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       const audit = await new AxeBuilder({ page }).include('[data-testid="scoring-calculator"]').analyze();
       expect(audit.violations).toEqual([]);
     }
-  }
   await page.getByRole("slider").focus();
   await page.keyboard.press("Home");
   await expect(page.getByRole("slider")).toHaveValue("90");
-  await page.locator(".language-trigger").click();
-  await page.locator('.language-menu a[lang="es"]').click();
-  await expect(page.getByRole("slider")).toHaveValue("90");
-  await expect(page.getByRole("heading", { name: "Calculadora de goles", exact: true })).toBeVisible();
+
 });
 
-test("new tools and guides are discoverable and sitemap lists every language", async ({ page, request }) => {
+test("new tools and guides are discoverable and the sitemap lists their URLs", async ({ page, request }) => {
   await page.goto("/");
   await page.locator('.home-page a[href="/scoring-calculator"]').first().click();
   await expect(page).toHaveURL(/\/scoring-calculator$/);
@@ -87,8 +81,6 @@ test("new tools and guides are discoverable and sitemap lists every language", a
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
   expect(paths).toEqual(expect.arrayContaining(expectedSitemapPaths));
   expect(new Set(paths).size).toBe(paths.length);
-  for (const locale of ["", "/es", "/pt", "/nl", "/fr", "/de", "/ar", "/hi"]) {
-    expect(xml).toContain(`${locale}/scoring-calculator</loc>`);
-    expect(xml).toContain(`${locale}/insights/messi-2012-vs-ronaldo-2013-goals</loc>`);
-  }
+  expect(xml).toContain(`/scoring-calculator</loc>`);
+  expect(xml).toContain(`/insights/messi-2012-vs-ronaldo-2013-goals</loc>`);
 });

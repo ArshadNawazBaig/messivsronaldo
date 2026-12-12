@@ -4,8 +4,7 @@ import { AdminPageHeader } from "./page-header";
 import { Select } from "@/components/ui/select";
 import { AdminPagination, useTablePagination } from "./pagination";
 import { useEffect, useId, useState } from "react";
-import { ArrowUpRight, ChevronDown, FileText, Globe2, ImagePlus, Plus, Save, Send, Trash2, Undo2, Eye, Pencil, Search } from "lucide-react";
-import { languageNames, locales, localizedPath, type Locale } from "@/lib/i18n/config";
+import { ArrowUpRight, ChevronDown, FileText, ImagePlus, Plus, Save, Send, Trash2, Undo2, Eye, Pencil, Search } from "lucide-react";
 import { emptyDocument, documentText, type BlogDraft, type BlogPost, type BlogCommand } from "@/lib/blog/model";
 import { articleWordCount } from "@/lib/blog/word-count";
 import { RichBody } from "@/components/blog/rich-body";
@@ -13,11 +12,11 @@ import { BlogRichEditor, ImageUpload } from "./blog-rich-editor";
 import styles from "./blog.module.css";
 
 function status(post: BlogPost) { return post.deleted ? "Trash" : post.published ? post.draftChanged ? "Unpublished changes" : "Published" : "Draft"; }
-function newPost(locale: Locale): BlogPost {
-  return { id: crypto.randomUUID(), locale, slug: "", revision: 0, draft: { title: "", description: "", category: "Analysis", summary: "", body: emptyDocument, image: null, citations: [] }, published: null, deleted: false, draftChanged: false, createdAt: "", updatedAt: "" };
+function newPost(): BlogPost {
+  return { id: crypto.randomUUID(), locale: "en", slug: "", revision: 0, draft: { title: "", description: "", category: "Analysis", summary: "", body: emptyDocument, image: null, citations: [] }, published: null, deleted: false, draftChanged: false, createdAt: "", updatedAt: "" };
 }
 export default function BlogManager() {
-  const [locale, setLocale] = useState<Locale>("en"); const [posts, setPosts] = useState<BlogPost[]>([]); const [selected, setSelected] = useState<BlogPost | null>(null);
+  const [posts, setPosts] = useState<BlogPost[]>([]); const [selected, setSelected] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState(""); const [filter, setFilter] = useState("all"); const [reload, setReload] = useState(0);
   const [libraryOpen, setLibraryOpen] = useState(true);
@@ -27,9 +26,9 @@ export default function BlogManager() {
   const libraryId = useId();
   useEffect(() => {
     let active = true;
-    fetch(`/api/admin/blog?locale=${locale}`, { cache: "no-store" }).then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Articles could not be loaded."); if (active) setPosts(data.posts); }).catch(error => { if (active) setError(error.message); }).finally(() => { if (active) setLoading(false); });
+    fetch("/api/admin/blog", { cache: "no-store" }).then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Articles could not be loaded."); if (active) setPosts(data.posts); }).catch(error => { if (active) setError(error.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [locale, reload]);
+  }, [reload]);
   useEffect(() => {
     if (!dirty && !busy) return;
     const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
@@ -45,16 +44,15 @@ export default function BlogManager() {
   function open(post: BlogPost) { if (canLeave()) { setSelected(post); setDirty(false); setError(""); setLibraryOpen(false); } }
   const shown = posts.filter(post => (filter === "trash" ? post.deleted : !post.deleted && (filter === "all" || filter === "published" && !!post.published || filter === "draft" && (!post.published || post.draftChanged))) && `${post.draft.title} ${post.slug}`.toLowerCase().includes(query.toLowerCase())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const activePosts = posts.filter(post => !post.deleted);
-  const pagination = useTablePagination(shown, `${locale}:${filter}:${query}`);
+  const pagination = useTablePagination(shown, `${filter}:${query}`);
   return <div className={`page-container admin-page ${styles.workspace}`}>
 
-    <AdminPageHeader title="Blog editor" description="Write, refine and publish your next story." actions={<button className="admin-button primary" disabled={busy || loading} onClick={() => open(newPost(locale))}><Plus size={17}/> New article</button>}/>
+    <AdminPageHeader title="Blog editor" description="Write, refine and publish your next story." actions={<button className="admin-button primary" disabled={busy || loading} onClick={() => open(newPost())}><Plus size={17}/> New article</button>}/>
     <div className={styles.layout}>
       <aside className={styles.library} aria-label="Article library" data-expanded={libraryOpen}>
         <div className={styles.libraryHeading}><h2><FileText size={17}/> Articles <span>{activePosts.length}</span></h2><button className={`admin-button ${styles.libraryToggle}`} type="button" aria-expanded={libraryOpen} aria-controls={libraryId} onClick={() => setLibraryOpen(value => !value)}>{libraryOpen ? "Hide articles" : "Browse articles"}<ChevronDown size={16}/></button></div>
         <div id={libraryId} className={styles.libraryContent}>
           <div className={styles.libraryFilters}>
-            <label className="admin-field">Article language<Select label="Article language" value={locale} disabled={busy} onValueChange={value => { if (!canLeave()) return; setSelected(null); setDirty(false); setLibraryOpen(true); setLoading(true); setError(""); setPosts([]); setLocale(value as Locale); }} options={locales.map(value => ({value,label:languageNames[value]}))}/></label>
             <label className={`admin-field ${styles.filterField}`}>Show<Select label="Show articles" value={filter} onValueChange={setFilter} options={[{value:"all",label:"All articles"},{value:"published",label:"Published"},{value:"draft",label:"Drafts & changes"},{value:"trash",label:"Trash"}]}/></label>
             <label className={`admin-field ${styles.searchField}`}>Search articles<span className={styles.search}><Search size={16}/><input aria-label="Search articles" placeholder="Search articles…" value={query} onChange={event => setQuery(event.target.value)}/></span></label>
           </div>
@@ -63,7 +61,6 @@ export default function BlogManager() {
           {error && <div role="alert"><p className="admin-message error">{error}</p><button className="admin-button" onClick={() => { setLoading(true); setError(""); setReload(value => value + 1); }}>Retry</button></div>}
           {!loading && !error && <><div className="admin-table-wrap" role="region" aria-label="Article records" tabIndex={0}><table className="admin-table"><caption className="sr-only">Articles</caption><thead><tr><th scope="col">Article</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated (UTC)</th><th scope="col">Manage</th></tr></thead><tbody>{pagination.rows.map(post => <tr key={post.id} data-selected={selected?.id === post.id}><th scope="row" className="admin-cell-text"><button type="button" className="admin-row-link" disabled={busy} onClick={() => open(post)}>{post.draft.title || "Untitled article"}</button><small>{post.slug}</small></th><td>{post.draft.category}</td><td><span className="admin-status">{status(post)}</span></td><td><time dateTime={post.updatedAt}>{post.updatedAt.slice(0, 10)}</time></td><td><button type="button" className="admin-button" disabled={busy} onClick={() => open(post)} aria-label={`Edit ${post.draft.title || "untitled article"}`}><Pencil size={13}/> Edit</button></td></tr>)}</tbody></table></div><AdminPagination label="Articles" {...pagination} disabled={busy}/></>}
           {!loading && !error && !shown.length && <p className={styles.noResults}>No articles match this view.</p>}
-          <p className={styles.libraryNote}><Globe2 size={16}/><span>Publishing in <strong>{languageNames[locale]}</strong>. Each language has its own articles.</span></p>
         </div>
       </aside>
       {selected && <ArticleEditor key={`${selected.id}:${selected.revision}`} post={selected} onDirty={setDirty} onBusy={setBusy} onSaved={post => { setPosts(items => [post, ...items.filter(item => item.id !== post.id)]); setSelected(post); setDirty(false); }} onReload={() => { if (canLeave()) { setSelected(null); setDirty(false); setLoading(true); setReload(value => value + 1); } }}/>}
@@ -85,36 +82,35 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
     if ((action === "delete" || action === "unpublish") && !window.confirm(confirmations[action])) return;
     setBusy(true); onBusy(true); setError("");
     try {
-      const response = await fetch("/api/admin/blog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, id: post.id, revision: post.revision, locale: post.locale, slug, ...(["save", "publish"].includes(action) ? { draft } : {}) }) });
+      const response = await fetch("/api/admin/blog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, id: post.id, revision: post.revision, slug, ...(["save", "publish"].includes(action) ? { draft } : {}) }) });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "The article could not be saved.");
       onSaved(result.post);
     } catch (error) { setError((error as Error).message); } finally { setBusy(false); onBusy(false); }
   }
-  const wordCount = articleWordCount(documentText(draft.body), post.locale);
+  const wordCount = articleWordCount(documentText(draft.body));
   return <section className={styles.composer} tabIndex={-1} aria-label="Article editor" aria-busy={blocked}>
     <div className={styles.composerTop}>
-    <div className={styles.composerHeading}><div className={styles.editorIdentity}><div className={styles.documentIcon}><FileText size={19}/></div><div><h2>{post.deleted ? "Article in Trash" : post.createdAt ? "Edit article" : "New article"}</h2><span>{languageNames[post.locale]}<i/>{status(post)}</span></div></div><span className={styles.saveState} role="status">{busy ? "Saving…" : uploading ? "Uploading…" : changed ? "Unsaved changes" : post.updatedAt ? `Saved ${new Date(post.updatedAt).toLocaleString()}` : "Not saved yet"}</span></div>
-      {!post.deleted && <div className={styles.publishBar}><div className={styles.actions}><button className="admin-button" disabled={blocked} onClick={() => save("save")}><Save size={16}/> Save draft</button><button className="admin-button primary" disabled={blocked} onClick={() => save("publish")}><Send size={16}/>{post.published ? "Publish changes" : "Publish article"}</button><button className="admin-button" disabled={blocked} aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? <Pencil size={16}/> : <Eye size={16}/>} {preview ? "Continue editing" : "Preview"}</button></div>{post.published && <a className="admin-text-button" href={localizedPath(`/insights/${post.slug}`, post.locale)} target="_blank" rel="noopener noreferrer">View live <ArrowUpRight size={14}/></a>}</div>}
+    <div className={styles.composerHeading}><div className={styles.editorIdentity}><div className={styles.documentIcon}><FileText size={19}/></div><div><h2>{post.deleted ? "Article in Trash" : post.createdAt ? "Edit article" : "New article"}</h2><span>{status(post)}</span></div></div><span className={styles.saveState} role="status">{busy ? "Saving…" : uploading ? "Uploading…" : changed ? "Unsaved changes" : post.updatedAt ? `Saved ${new Date(post.updatedAt).toLocaleString()}` : "Not saved yet"}</span></div>
+      {!post.deleted && <div className={styles.publishBar}><div className={styles.actions}><button className="admin-button" disabled={blocked} onClick={() => save("save")}><Save size={16}/> Save draft</button><button className="admin-button primary" disabled={blocked} onClick={() => save("publish")}><Send size={16}/>{post.published ? "Publish changes" : "Publish article"}</button><button className="admin-button" disabled={blocked} aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? <Pencil size={16}/> : <Eye size={16}/>} {preview ? "Continue editing" : "Preview"}</button></div>{post.published && <a className="admin-text-button" href={`/insights/${post.slug}`} target="_blank" rel="noopener noreferrer">View live <ArrowUpRight size={14}/></a>}</div>}
     </div>
     {error && <div className="admin-message error" role="alert">{error}<button type="button" className="admin-text-button" onClick={onReload}>Reload articles</button></div>}
     {post.deleted ? <div className={styles.empty}><Trash2 size={32}/><h3>{draft.title}</h3><p>This article is no longer published. Restore it to continue editing.</p><button className="admin-button" disabled={blocked} onClick={() => save("restore")}><Undo2 size={16}/> Restore as draft</button></div> : <>
       <p className={styles.publishHelp}>{post.published ? "Saving a draft keeps the current article live. Publish changes when your edit is ready." : "Drafts are private. Publishing adds this article to the website and sitemap."}</p>
-      {preview ? <div className={styles.preview} lang={post.locale} dir={post.locale === "ar" ? "rtl" : "ltr"}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><img src={draft.image.path} alt={draft.image.alt} loading="lazy" decoding="async"/>{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/>{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div hidden={preview}>
+      {preview ? <div className={styles.preview}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><img src={draft.image.path} alt={draft.image.alt} loading="lazy" decoding="async"/>{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/>{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div hidden={preview}>
         <div className={styles.document}>
           <fieldset disabled={blocked} className={styles.fields}>
-          <label className={`admin-field ${styles.titleField}`}>Article title<textarea aria-label="Article title" rows={2} className={styles.titleInput} lang={post.locale} dir="auto" maxLength={180} value={draft.title} placeholder="Give your story a headline" onChange={event => { change("title", event.target.value); if (!locked && !customSlug) setSlug(event.target.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120)); }}/></label>
+          <label className={`admin-field ${styles.titleField}`}>Article title<textarea aria-label="Article title" rows={2} className={styles.titleInput} dir="auto" maxLength={180} value={draft.title} placeholder="Give your story a headline" onChange={event => { change("title", event.target.value); if (!locked && !customSlug) setSlug(event.target.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120)); }}/></label>
           <label className={`admin-field ${styles.excerptField}`}>Excerpt / search description<textarea maxLength={500} rows={2} dir="auto" value={draft.description} placeholder="A short introduction for article cards and search results" onChange={event => change("description", event.target.value)}/></label>
           </fieldset>
         <div className={styles.bodyLabel}><strong>Article body</strong><span>{wordCount.toLocaleString()} words · {Math.max(1, Math.ceil(wordCount / 200))} min read</span></div>
-        <div dir={post.locale === "ar" ? "rtl" : "ltr"} lang={post.locale}><BlogRichEditor initial={draft.body} onChange={body => change("body", body)} onBusy={imageBusy} disabled={blocked}/></div>
+        <BlogRichEditor initial={draft.body} onChange={body => change("body", body)} onBusy={imageBusy} disabled={blocked}/>
         </div>
         <div className={styles.articleSettings}>
           <div className={styles.settingsHeading}><h3>Article settings</h3><p>Set how this story appears on your website and in search.</p></div>
           <div className={styles.settingsGrid}>
             <fieldset disabled={blocked} className={styles.fields}>
-          <div className={styles.metaGrid}><label className="admin-field">URL slug<input aria-label="URL slug" disabled={locked} maxLength={120} value={slug} placeholder="messi-ronaldo-latest-analysis" onChange={event => { setCustomSlug(true); setSlug(event.target.value); setChanged(true); onDirty(true); }}/><small className="admin-help">{localizedPath(`/insights/${slug || "your-article"}`, post.locale)}{locked ? " · URL fixed after first save" : " · lowercase letters, numbers and hyphens"}</small></label><label className="admin-field">Category<input maxLength={80} value={draft.category} dir="auto" onChange={event => change("category", event.target.value)}/></label></div>
+          <div className={styles.metaGrid}><label className="admin-field">URL slug<input aria-label="URL slug" disabled={locked} maxLength={120} value={slug} placeholder="messi-ronaldo-latest-analysis" onChange={event => { setCustomSlug(true); setSlug(event.target.value); setChanged(true); onDirty(true); }}/><small className="admin-help">{`/insights/${slug || "your-article"}`}{locked ? " · URL fixed after first save" : " · lowercase letters, numbers and hyphens"}</small></label><label className="admin-field">Category<input maxLength={80} value={draft.category} dir="auto" onChange={event => change("category", event.target.value)}/></label></div>
           <label className="admin-field">At a glance (optional)<textarea maxLength={2000} rows={2} dir="auto" value={draft.summary} onChange={event => change("summary", event.target.value)} placeholder="A concise answer or takeaway"/></label>
-              <p className="admin-help">Use the same URL slug in another language to connect a translated version.</p>
             </fieldset>
             <fieldset disabled={blocked} className={styles.fields}>
           <div className={styles.cover}><strong>Cover image</strong>{draft.image ? <><div className={styles.coverPreview}><img src={draft.image.path} alt={draft.image.alt} loading="lazy" decoding="async"/></div><label className="admin-field">Cover image alt text<input required maxLength={500} value={draft.image.alt} onChange={event => change("image", { ...draft.image!, alt: event.target.value })}/></label><label className="admin-field">Cover image caption / credit<input maxLength={500} value={draft.image.caption ?? ""} onChange={event => change("image", { ...draft.image!, caption: event.target.value })}/></label><button className="admin-text-button" onClick={() => change("image", null)}>Remove cover</button></> : <p className="admin-help">Shown above the article and when sharing its link.</p>}<button className="admin-button" onClick={() => setUploadCover(true)}><ImagePlus size={16}/>{draft.image ? "Replace cover image" : "Add cover image"}</button></div>

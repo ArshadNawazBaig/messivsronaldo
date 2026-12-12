@@ -25,7 +25,6 @@ async function main() {
   const mediaPath = await saveMedia(bytes);
   const draft = { title: "Cache verification fixture", description: "Synthetic local cache test.", category: "Test", summary: "", citations: [], image: { path: mediaPath, alt: "Synthetic image" }, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Synthetic public fixture." }] }] } };
   let post = await writePost({ id: randomUUID(), locale: "en", slug: `cache-${randomUUID()}`, revision: 0, action: "publish", draft });
-  let spanish = await writePost({ id: randomUUID(), locale: "es", slug: `cache-${randomUUID()}`, revision: 0, action: "publish", draft });
   await closeDatabase();
 
   const origin = "http://localhost:3002";
@@ -39,7 +38,7 @@ async function main() {
       CRON_SECRET: "cache-test-cron-secret", HEALTHCHECK_SECRET: "cache-test-health-secret" },
   });
   const closed = new Promise(resolve => app.once("close", resolve));
-  const paths = ["/", "/goals", "/api/data-version", "/api/comparison/career", "/sitemap.xml", "/llms.txt", `/insights/${post.slug}`, `/es/insights/${spanish.slug}`, mediaPath];
+  const paths = ["/", "/goals", "/api/data-version", "/api/comparison/career", "/sitemap.xml", "/llms.txt", `/insights/${post.slug}`, mediaPath];
   const position = () => readFileSync(logFile).length;
   const since = (offset: number) => readFileSync(logFile).subarray(offset).toString();
   async function request(path: string, init?: RequestInit) {
@@ -69,12 +68,9 @@ async function main() {
       return JSON.parse((await request(path, { method: "POST", headers: { origin, cookie, "content-type": "application/json" }, body: JSON.stringify(body) })).body);
     }
     // Invalidate feeds generated at build time before measuring this isolated
-    // database. Every locale in the sitemap must be warmed at runtime as well.
     post = (await mutate("/api/admin/blog", { ...post, action: "publish", draft })).post;
-    spanish = (await mutate("/api/admin/blog", { ...spanish, action: "publish", draft })).post;
     await publicReads();
     assert.ok((await request("/sitemap.xml")).body.includes(post.slug));
-    assert.ok((await request("/sitemap.xml")).body.includes(spanish.slug));
     assert.ok((await request("/llms.txt")).body.includes(post.slug));
     const originalVersion = JSON.parse((await request("/api/data-version")).body).version;
     const originalComparison = JSON.parse((await request("/api/comparison/career")).body);
@@ -114,22 +110,13 @@ async function main() {
     assert.notDeepEqual(social, originalSocial, "The cached social preview must reflect published statistics");
     assert.deepEqual(await socialImage(), social, "Repeated social requests must reuse the rendered image");
 
-    spanish = (await mutate("/api/admin/blog", { ...spanish, action: "publish", draft: { ...draft, title: "Updated Spanish article" } })).post;
-    offset = position();
-    await request(`/insights/${post.slug}`);
-    assert.doesNotMatch(since(offset), /CASE WHEN|FROM matches/, "Publishing Spanish must preserve English content and statistics");
-    offset = position();
-    assert.match((await request(`/es/insights/${spanish.slug}`)).body, /Updated Spanish article/);
-    assert.match(since(offset), /CASE WHEN/, "Publishing Spanish must reload Spanish content");
     offset = position();
     const image = await fetch(origin + mediaPath);
     assert.deepEqual(Buffer.from(await image.arrayBuffer()), bytes);
     assert.doesNotMatch(since(offset), /FROM blog_media/, "Publication must preserve immutable image bytes");
 
-    await mutate("/api/admin/blog", { ...spanish, action: "unpublish" });
     await mutate("/api/admin/blog", { ...post, action: "unpublish" });
     assert.ok(!(await request("/sitemap.xml")).body.includes(post.slug), "The sitemap must remove unpublished articles immediately");
-    assert.ok(!(await request("/sitemap.xml")).body.includes(spanish.slug), "The sitemap must remove unpublished localized articles immediately");
     assert.ok(!(await request("/llms.txt")).body.includes(post.slug), "The crawler feed must remove unpublished articles immediately");
     assert.equal((await fetch(origin + mediaPath)).status, 404);
     assert.equal((await fetch(origin + mediaPath, { headers: { cookie } })).status, 200);

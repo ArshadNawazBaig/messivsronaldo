@@ -6,6 +6,10 @@ export function isCalendarDate(value: string) {
   const date = calendarDate(value);
   return Number.isFinite(date.getTime()) && dateKey(date) === value;
 }
+const displayDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export function formatDate(value: string) {
+  return isCalendarDate(value) ? displayDate.format(calendarDate(value)) : value;
+}
 export const inDateRange = (value: string, min: string, max: string) => isCalendarDate(value) && value >= min && value <= max;
 export const clampDate = (value: string, min: string, max: string) => value < min ? min : value > max ? max : value;
 export function addDays(value: string, days: number) {

@@ -37,22 +37,20 @@ test("advertising initializes before slow images finish loading", async ({ page 
   }
 });
 
-for (const prefix of ["", "/fr"]) {
-  test(`public page navigation initializes advertising for the destination (${prefix || "English"})`, async ({ page }) => {
-    await page.goto(prefix || "/");
-    const enabled = await adsEnabled(page);
-    const initialDocument = await page.evaluate(() => performance.timeOrigin);
-    if (enabled) await expect(page.locator("html")).toHaveAttribute("data-ad-test-path", prefix || "/");
-    await page.locator(`a[href="${prefix}/goals"]`).first().click();
-    await expect(page).toHaveURL(new RegExp(`${prefix}/goals$`));
-    await expect(page.locator("h1")).toBeVisible();
-    expect((await page.evaluate(() => performance.timeOrigin)) !== initialDocument).toBe(enabled);
-    if (enabled) await expect(page.locator("html")).toHaveAttribute("data-ad-test-path", `${prefix}/goals`);
-    await page.goBack();
-    await expect(page).toHaveURL(new RegExp(`${prefix || "/"}$`));
-    await expect(page.locator("h1")).toBeVisible();
-  });
-}
+test("public page navigation initializes advertising for the destination", async ({ page }) => {
+  await page.goto("/");
+  const enabled = await adsEnabled(page);
+  const initialDocument = await page.evaluate(() => performance.timeOrigin);
+  if (enabled) await expect(page.locator("html")).toHaveAttribute("data-ad-test-path", "/");
+  await page.locator(`a[href="/goals"]`).first().click();
+  await expect(page).toHaveURL(new RegExp(`/goals$`));
+  await expect(page.locator("h1")).toBeVisible();
+  expect((await page.evaluate(() => performance.timeOrigin)) !== initialDocument).toBe(enabled);
+  if (enabled) await expect(page.locator("html")).toHaveAttribute("data-ad-test-path", `/goals`);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/$`));
+  await expect(page.locator("h1")).toBeVisible();
+});
 
 test("year selection initializes the destination while preserving filters; changing a filter keeps the document", async ({ page }) => {
   await page.goto("/seasons/2012#scope=club&metric=assists&per90=0");

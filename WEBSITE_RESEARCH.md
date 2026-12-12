@@ -48,4 +48,4 @@ Ads, relevant affiliates, sponsorship, and optional membership are possible chan
 
 **Recommendation**
 
-First establish which historical data can be verified and published within the eventual budget. Build a focused, attractive comparison product around that coverage, publish original explanations, and measure acquisition and revenue after launch. Treat US$1,000 monthly profit as the business objective and SEO as ongoing work. The accompanying WEBSITE_BUILD_PROMPT.md turns these findings into implementation requirements without assuming unavailable data, automatic rankings, or guaranteed earnings.
+First establish which historical data can be verified and published within the eventual budget. Build a focused, attractive comparison product around that coverage, publish original explanations, and measure acquisition and revenue after launch. Treat US$1,000 monthly profit as the business objective and SEO as ongoing work.

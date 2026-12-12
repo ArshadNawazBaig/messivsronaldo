@@ -16,13 +16,13 @@ async function read(path, headers = {}) {
 function uncached(response, path) {
   assert.ok(!/^(HIT|STALE)$/i.test(response.headers.get("x-cache") || ""), `${path} must bypass the edge cache`);
 }
-const home = await read("/", { "accept-language": "en" });
+const home = await read("/");
 assert.equal(home.response.status, 200);
 const html = home.bytes.toString();
 const js = html.match(/src="([^"]*\/_next\/static\/[^"]+\.js)"/)?.[1];
 const css = html.match(/href="([^"]*\/_next\/static\/[^"]+\.css)"/)?.[1];
 assert.ok(js && css, "Find deployed JavaScript and CSS assets");
-const assets = [js, css, "/fonts/i18n/noto-sans-arabic.woff2", "/images/brand/the-rivalry-mark-lime.svg",
+const assets = [js, css, "/fonts/og/inter-latin-400.woff", "/images/brand/the-rivalry-mark-lime.svg",
   "/_next/image?url=%2Fimages%2Fplayers%2Fmessi-world-cup-2026-cutout.webp&w=256&q=75"];
 for (const path of assets) {
   const headers = { accept: "image/webp,*/*" };
@@ -37,9 +37,9 @@ for (const path of assets) {
   assert.match(cached.response.headers.get("x-cache") || "", /^(HIT|STALE)$/i, `${path} must be served from the CDN`);
   assert.deepEqual(cached.bytes, first.bytes, `${path} cached bytes`);
 }
-for (const path of ["/", "/es/goals", "/api/data-version", "/api/comparison/career", "/sitemap.xml", "/llms.txt", "/opengraph-image/dark"]) {
+for (const path of ["/", "/goals", "/api/data-version", "/api/comparison/career", "/sitemap.xml", "/llms.txt", "/opengraph-image/dark"]) {
   for (let repeat = 0; repeat < 2; repeat++) {
-    const { response } = await read(path, { "accept-language": "en" });
+    const { response } = await read(path);
     assert.equal(response.status, 200, path);
     uncached(response, path);
   }
@@ -53,18 +53,12 @@ for (const [path, status] of [["/api/admin/session", 200], ["/api/admin/stat-ima
     if (path === "/api/admin/session") assert.deepEqual(JSON.parse(bytes), { admin: false });
   }
 }
-const spanish = await read("/goals", { "accept-language": "es-ES,es;q=0.9" });
-assert.equal(spanish.response.status, 307);
-assert.equal(new URL(spanish.response.headers.get("location"), origin).pathname, "/es/goals");
-uncached(spanish.response, "Spanish negotiation");
-const english = await read("/goals", { "accept-language": "en-GB" });
-assert.equal(english.response.status, 200);
-assert.match(english.bytes.toString(), /lang="en"/);
-uncached(english.response, "English after Spanish");
-const cookieLanguage = await read("/goals", { "accept-language": "en", cookie: "rivalry-locale=fr" });
-assert.equal(cookieLanguage.response.status, 307);
-assert.equal(new URL(cookieLanguage.response.headers.get("location"), origin).pathname, "/fr/goals");
-for (const path of ["/comparison-posters", "/es/comparison-posters", "/api/comparison-poster", "/api/comparison-poster/old/career"]) {
+const { response: oldArticle } = await read("/es/goals?source=bookmark");
+assert.equal(oldArticle.status, 308);
+const destination = new URL(oldArticle.headers.get("location"), origin);
+assert.equal(destination.pathname, "/goals");
+assert.equal(destination.search, "?source=bookmark");
+for (const path of ["/comparison-posters", "/api/comparison-poster", "/api/comparison-poster/old/career"]) {
   assert.equal((await read(path)).response.status, 404, path);
 }
 assert.equal((await read("/_next/image?url=%2Fmedia%2Fblog%2Fcdn-private-check.webp&w=256&q=75")).response.status, 400);

@@ -1,13 +1,11 @@
 import { discoveryUpdated } from "../src/lib/content-discovery";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildPublishedData } from "../src/lib/published-data";
 import { calculatorRecords, calculatorPresets, calculatorHash, normalizeCalculator, parseCalculator, scoringProjection } from "../src/lib/calculator";
 import { interactiveGuides } from "../src/lib/interactive-guides";
 import { getArticle } from "../src/lib/articles";
 import { getPublicPages } from "../src/lib/public-pages";
-import { locales } from "../src/lib/i18n/config";
 
 const data = buildPublishedData();
 const records = calculatorRecords(data);
@@ -41,7 +39,7 @@ test("share links round-trip and hostile or invalid hash values are bounded", ()
     assert.ok(Number.isFinite(state.amount) && state.amount >= 90 && state.amount <= 9000);
   }
 });
-test("all interactive guides have complete translations, real presets and dated sitemap entries", () => {
+test("all interactive guides have real presets and dated sitemap entries", () => {
   const pages = getPublicPages(data.calendarYears, data.snapshotDate);
   assert.ok(pages.some(page => page.path === "/scoring-calculator"));
   for (const guide of interactiveGuides) {
@@ -49,12 +47,5 @@ test("all interactive guides have complete translations, real presets and dated 
     assert.equal(article.preset, guide.preset);
     assert.ok(Object.hasOwn(calculatorPresets, article.preset!));
     assert.equal(pages.find(page => page.path === `/insights/${article.slug}`)?.updated, [discoveryUpdated, article.updated!].sort().at(-1));
-    for (const locale of locales) {
-      const messages = { ...JSON.parse(readFileSync(`src/lib/i18n/messages/${locale}.json`, "utf8")), ...JSON.parse(readFileSync(`src/lib/i18n/article-messages/${locale}.json`, "utf8")) };
-      for (const key of [article.title, article.description, article.category, ...article.sections.flatMap(section => [section.heading, section.text])]) {
-        assert.ok(messages[key], `${locale}: missing ${key}`);
-        if (locale !== "en") assert.notEqual(messages[key], key, `${locale}: untranslated ${key}`);
-      }
-    }
   }
 });

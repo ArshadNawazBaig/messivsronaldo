@@ -8,8 +8,8 @@ To rotate the password, run `npm run admin:setup -- --reset` and restart. The se
 
 ## Workspace navigation
 
-- **Overview:** real counts of published language editions, drafts, match records and open support reports; recent statistics activity and player totals.
-- **Posts & articles:** write and manage articles in all nine languages.
+- **Overview:** real counts of published articles, drafts, match records and open support reports; recent statistics activity and player totals.
+- **Posts & articles:** write and manage articles.
 - **Match records:** search by opponent, competition, team or date; filter by player and date; edit, remove and paginate records.
 - **Players:** inspect published career totals and open each player's match records or statistics entry form.
 - **Add statistics:** publish a sourced match and its verified scoring breakdown. Related totals are recalculated together.
@@ -25,7 +25,7 @@ Admin pages share the same heading, card padding, form controls and responsive s
 
 ## Daily operation
 
-For articles, open **Posts & articles** from the admin navigation, or go directly to `/admin/blog`. Choose a language, write in the visual editor, upload images, save drafts, preview and publish. Existing articles can be edited, unpublished or moved to recoverable Trash. See [the blog editor guide](docs/blog-editor.md) for the publishing workflow, language versions and storage details.
+For articles, open **Posts & articles** from the admin navigation, or go directly to `/admin/blog`. Write in the visual editor, upload images, save drafts, preview and publish. Existing articles can be edited, unpublished or moved to recoverable Trash. See [the blog editor guide](docs/blog-editor.md) for the publishing workflow and storage details.
 
 1. Sign in and open **Settings**. Paste your API-Football API-Sports key and click **Connect API-Football**. The server checks player profiles against their birth dates and verifies Inter Miami, Al Nassr, Argentina, and Portugal by name, country, and club/national-team status. Al Nassr uses a `Nassr` search so spaces and hyphens do not prevent discovery; the server checks the returned country locally because API-Football forbids combining `search` and `country`. Failed or ambiguous identity checks do not save the connection.
 2. Production runs **once daily around 1 PM Pakistan time (08:00 UTC)** using Vercel Cron. No browser tab or button click is needed. Configure the private `CRON_SECRET` and deploy as described in [DEPLOYMENT.md](DEPLOYMENT.md). On Vercel Hobby, execution can occur between 1:00 and 1:59 PM Pakistan time. The dashboard shows the schedule and latest run status. Completed fixtures and player statistics are fetched, goal events are reconciled with the final score, and conventional assists are cross-checked against events. The job checks the previous two UTC dates for late results, retries unresolved fixtures, and catches up unchecked dates after the baseline. Each batch checks at most seven dates and stops after four minutes or a provider quota/outage error; remaining dates continue the next day. Postponed, unfinished, or disputed fixtures stay queued without blocking other valid dates.
@@ -65,7 +65,7 @@ While signed in as an administrator, open a public comparison page and choose **
 
 Choose **Lionel Messi** or **Cristiano Ronaldo**, then choose a **Tournament / competition**. Messi uses Argentina's flag; Ronaldo uses Portugal's. The tournament list includes the Champions League, World Cup stats, La Liga and each player's continental championship, plus career, club and international scopes. World Cup stats cover tournament matches across all rounds, excluding qualifiers and shootouts. Copa América and the European Championship, and Inter Miami and Al Nassr, switch to the correct player automatically. Posters show goals, matches, assists, minutes and goals per game, using the same published data and assist conventions as the site. Every image includes its scope's data date and coverage notes.
 
-Choose a light or dark theme and Square (1080 × 1080), Portrait (1080 × 1350) or Story (1080 × 1920), then **Download PNG**. **Open image** and supported mobile sharing remain available. Exported artwork uses English labels; the controls follow the selected site language. Generating a poster does not change any published data.
+Choose a light or dark theme and Square (1080 × 1080), Portrait (1080 × 1350) or Story (1080 × 1920), then **Download PNG**. **Open image** and supported mobile sharing remain available. Generating a poster does not change any published data.
 
 Choose **Comparison poster** for a side-by-side Messi/Ronaldo design with the Player poster's textured background, blue/coral accent stripes, national flags, bold surnames and stacked logo. It initially opens in Portrait format. Career comparisons show games, goals + assists, goals, assists, team trophies, Ballon d’Or awards, European Golden Shoes, hat-tricks and free-kick goals. Tournament comparisons use that competition's match totals and scoring rates, with goal-type rows when available. Trophy totals follow the site's full honours register, including youth/Olympic and conference honours. Match statistics, goal-type records and awards keep their separate data dates in the image. The existing Stat card and Player poster designs remain selectable.
 

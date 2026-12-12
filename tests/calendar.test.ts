@@ -1,3 +1,4 @@
+import { formatDate } from "../src/lib/calendar";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addDays, dateValidation, isCalendarDate, monthDays, moveMonth } from "../src/lib/calendar";
@@ -25,4 +26,9 @@ test("date limits reject invalid, future and unavailable ranges without changing
   assert.match(dateValidation("2026-09-22", "2002-01-01", "2026-09-21", true), /from/);
   assert.match(dateValidation("2026-02-30", "2002-01-01", "2026-09-21", true), /valid/);
   assert.match(dateValidation("2026-09-21", "2026-09-22", "2026-09-21", true), /No dates/);
+});
+
+test("display dates use English UTC dates without rolling invalid inputs forward", () => {
+  assert.equal(formatDate("2024-02-29"), "29 February 2024");
+  assert.equal(formatDate("2026-02-29"), "2026-02-29");
 });

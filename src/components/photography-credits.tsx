@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { playerPhotoLicense, playerPortraits } from "@/lib/player-artwork";
 
-// Keep the legal attribution exact, including on translated editions.
 export function PhotographyCredits() {
   return <div className="prose panel" lang="en">
     <p>The player photographs below are by <strong>{playerPhotoLicense.credit}</strong>, supplied through Wikimedia Commons under <a href={playerPhotoLicense.licenseUrl} rel="license">Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</a>. This license permits commercial use, including on an advertising-supported website, subject to its terms.</p>

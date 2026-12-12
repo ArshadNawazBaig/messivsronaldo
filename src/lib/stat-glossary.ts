@@ -1,6 +1,4 @@
 import { scopes } from "./data";
-import type { createTranslator } from "./i18n/translate";
-import { localizedUrl, type Locale } from "./i18n/config";
 
 // Definitions come from the same metric catalog as the comparison tables.
 // Keep numerical totals out of this reference page so it cannot become stale.
@@ -18,16 +16,16 @@ export const glossaryTerms = scopes.career.metrics.map(metric => ({
   href: destinations[metric.id] ?? "/compare",
 }));
 
-export function glossarySchema(locale: Locale, origin: string, t: ReturnType<typeof createTranslator>) {
-  const url = localizedUrl("/glossary", locale, origin);
+export function glossarySchema(origin: string) {
+  const url = new URL("/glossary", origin).href;
   const id = `${url}#terms`;
   return {
     "@context": "https://schema.org", "@type": "DefinedTermSet", "@id": id,
-    name: t("Football statistics glossary"), url, inLanguage: locale,
+    name: "Football statistics glossary", url, inLanguage: "en",
     mainEntityOfPage: { "@id": `${url}#webpage` }, publisher: { "@id": `${origin}/#publisher` },
     hasDefinedTerm: glossaryTerms.map(term => ({
       "@type": "DefinedTerm", "@id": `${url}#${term.id}`, url: `${url}#${term.id}`,
-      name: t(term.label), description: t(term.definition), inDefinedTermSet: { "@id": id },
+      name: term.label, description: term.definition, inDefinedTermSet: { "@id": id },
     })),
   };
 }

@@ -32,7 +32,6 @@
 .relatedGrid a:hover strong, .answer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .empty { padding: 30px 0; }
 .answers :is(a,button,input,summary):focus-visible, .related a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-:global([dir="rtl"]) .relatedGrid a { padding-inline: 0 42px; }
 @media (max-width: 700px) {
   .heading { align-items: flex-start; flex-direction: column; gap: 10px; }
   .preview, .relatedGrid { grid-template-columns: 1fr; }

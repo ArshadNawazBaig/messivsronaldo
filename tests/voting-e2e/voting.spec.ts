@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { locales, localizedPath } from "../../src/lib/i18n/config";
 
 test("one final vote survives reloads, other tabs and direct duplicate requests", async ({ page, context, browser, baseURL }) => {
   const errors: string[] = [];
@@ -82,27 +81,22 @@ test("unavailable results and blocked cookies fail clearly without a false succe
 
 test("all languages, mobile layouts, themes, navigation and accessibility work", async ({ page }, testInfo) => {
   test.setTimeout(120000);
-  for (const locale of locales) {
-    await page.goto(localizedPath("/vote", locale));
-    await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `http://localhost:3012${localizedPath("/vote", locale)}`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (locale !== "en") await expect(page.locator("h1")).not.toHaveText("Messi or Ronaldo? Cast your vote.");
-    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(10);
-  }
-  for (const locale of ["en", "ar"] as const) {
-    await page.goto(localizedPath("/vote", locale));
-    await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
-    for (const theme of ["light", "dark"]) {
+  await page.goto("/vote");
+  await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `http://localhost:3012${"/vote"}`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  await page.goto("/vote");
+  await expect(page.locator('[data-vote-button="messi"]')).toBeEnabled();
+  for (const theme of ["light", "dark"]) {
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
       expect((await new AxeBuilder({ page }).include("[data-fan-vote]").analyze()).violations).toEqual([]);
     }
-    await page.locator('[data-fan-vote]').screenshot({ path: `.artifacts/voting/${testInfo.project.name}-${locale}.png` });
-  }
+  await page.locator('[data-fan-vote]').screenshot({ path: `.artifacts/voting/${testInfo.project.name}-en.png` });
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("/tools");
   await expect(page.locator('a[href="/vote"]').first()).toBeAttached();
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
-  for (const locale of locales) expect(sitemap).toContain(`<loc>http://localhost:3012${localizedPath("/vote", locale)}</loc>`);
+  expect(sitemap).toContain(`<loc>http://localhost:3012${"/vote"}</loc>`);
 });

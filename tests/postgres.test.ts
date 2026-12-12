@@ -79,7 +79,7 @@ test("Postgres persists publications, serializes competing writers, and protects
     post = await writePost({ ...command, action: "publish", revision: post.revision });
     await db.closeDatabase();
     assert.equal(mediaIsPublic(mediaId, await readPosts()), true);
-    assert.equal(mergePublished("en", await readPosts())[0].title, command.draft.title);
+    assert.equal(mergePublished(await readPosts())[0].title, command.draft.title);
     const blogWrites = await Promise.allSettled([1, 2].map(number => writePost({ ...command, revision: post.revision, draft: { ...command.draft, title: `Draft ${number}` } })));
     assert.equal(blogWrites.filter(result => result.status === "fulfilled").length, 1);
     post = (await readPosts())[0];

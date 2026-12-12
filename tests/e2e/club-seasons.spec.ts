@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { clubSeasons } from "../../src/lib/club-seasons";
 import { clubSeasonNotes } from "../../src/lib/period-analysis";
-import { locales, localizedPath } from "../../src/lib/i18n/config";
 
 test("all club seasons return their own stats, sources and search metadata without JavaScript", async ({ browser, baseURL, request }) => {
   test.setTimeout(120_000);
@@ -19,7 +18,7 @@ test("all club seasons return their own stats, sources and search metadata witho
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(canonical).toMatch(new RegExp(`${path}$`));
       expect(sitemap).toContain(`<loc>${canonical}</loc>`);
-      await expect(page.locator("link[hreflang]")).toHaveCount(locales.length + 1);
+      await expect(page.locator("link[hreflang]")).toHaveCount(0);
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       expect(description).toContain(`Messi ${season.stats.goals.messi} goals and ${season.stats.assists.messi} assists`);
       expect(description).toContain(`Ronaldo ${season.stats.goals.ronaldo} goals and ${season.stats.assists.ronaldo} assists`);
@@ -49,26 +48,18 @@ test("all club seasons return their own stats, sources and search metadata witho
   } finally { await context.close(); }
 });
 
-test("season pages translate every language and preserve scoped links and layout", async ({ page }) => {
+test("season pages preserve scoped links and layout", async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  for (const locale of locales) {
-    const path = localizedPath("/club-stats/2012-2013", locale);
-    expect((await page.goto(path))!.status()).toBe(200);
-    await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.locator("h1")).toContainText("2012/2013");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
-    await expect(page.locator('[data-club-season-summary] tbody tr').first().locator("td")).toHaveText(["60", "55"]);
-    expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}|NaN|Infinity/);
-    if (locale !== "en") {
-      await expect(page.locator("h1")).not.toContainText("Season Goals & Stats");
-      await expect(page.locator("[data-club-season-summary]")).not.toContainText("Club competitions only");
-      await expect(page.locator("[data-period-reading]")).not.toContainText(clubSeasonNotes["2012-2013"]);
-      await expect(page.locator("[data-period-reading]")).not.toContainText("What changes the comparison");
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
+  const path = "/club-stats/2012-2013";
+  expect((await page.goto(path))!.status()).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("h1")).toContainText("2012/2013");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
+  await expect(page.locator('[data-club-season-summary] tbody tr').first().locator("td")).toHaveText(["60", "55"]);
+  expect(await page.locator("main").innerText()).not.toMatch(/\{\d+\}|NaN|Infinity/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("/club-stats/2012-2013");
   for (const theme of ["light", "dark"]) {
     await page.evaluate(value => document.documentElement.dataset.theme = value, theme);

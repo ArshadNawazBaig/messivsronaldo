@@ -3,9 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ballonArticles, ballonSources } from "../src/lib/ballon-articles";
 import { articles } from "../src/lib/articles";
-import { locales } from "../src/lib/i18n/config";
 import { getPublicPages } from "../src/lib/public-pages";
-import type { Article } from "../src/lib/article-types";
 import { discoveryUpdated } from "../src/lib/content-discovery";
 
 test("award articles keep club and European scoring samples separate and calculate rates from the same sample", () => {
@@ -28,27 +26,6 @@ test("award articles keep club and European scoring samples separate and calcula
   }
 });
 
-test("all localized article prose, tables and metadata have translations rather than English fallbacks", () => {
-  const collect = (article: Article) => [
-    article.title, article.description, article.category, article.readTime, article.summary, article.image?.alt,
-    ...article.sections.flatMap(section => [section.heading, section.text]),
-    ...(article.tables ?? []).flatMap(table => [table.caption, table.note, ...table.columns, ...table.rows.flatMap(row => row.cells.filter((cell): cell is string => typeof cell === "string" && !/^[\d,.\s]+$/.test(cell)))]),
-  ].filter((key): key is string => Boolean(key));
-  const english = JSON.parse(readFileSync("src/lib/i18n/article-messages/en.json", "utf8"));
-  for (const locale of locales) {
-    const body = JSON.parse(readFileSync(`src/lib/i18n/article-messages/${locale}.json`, "utf8"));
-    const shared = JSON.parse(readFileSync(`src/lib/i18n/messages/${locale}.json`, "utf8"));
-    assert.deepEqual(Object.keys(body).sort(), Object.keys(english).sort(), locale);
-    for (const key of articles.flatMap(collect)) assert.ok((body[key] ?? shared[key])?.trim(), `${locale}: ${key}`);
-    if (locale !== "en") {
-      for (const article of articles) {
-        for (const key of [article.title, article.description, ...(article.summary ? [article.summary] : []), ...article.sections.flatMap(s => [s.heading, s.text])]) {
-          assert.notEqual(body[key] ?? shared[key], key, `${locale}: untranslated ${key}`);
-        }
-      }
-    }
-  }
-});
 
 test("articles have valid primary citations, related pages, original share images and dated sitemap entries", () => {
   const hosts = new Set(["www.uefa.com", "ballondor.com", "fcbayern.com", "www.realmadrid.com", "www.fcbarcelona.com", "inside.fifa.com"]);

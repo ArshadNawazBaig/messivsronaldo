@@ -1,8 +1,6 @@
 import { snapshotLabel, sources, type Pair, type ScopeId } from "./data";
 import type { PublishedData } from "./published-data";
-import type { createTranslator } from "./i18n/translate";
 
-type Translate = ReturnType<typeof createTranslator>;
 export const comparisonContentUpdated = "2026-10-06";
 export const refreshedComparisons = new Set(["goals", "free-kicks", "la-liga", "honours", "assists", "penalties", "hat-tricks", "compare"]);
 export const internationalAnswerUpdated = "2026-10-15";
@@ -12,80 +10,80 @@ export const comparisonContentRevisions: Record<string, string> = {
 
 // Match imports must not replace distinct page topics with a shared generic
 // description. Goal-type pages retain their own verified classification cutoff.
-export function comparisonDescription(page: { description: string; scope?: ScopeId; scoring?: boolean; focusMetric?: string }, data: PublishedData, t: Translate) {
-  if (!page.scope) return t(page.description);
+export function comparisonDescription(page: { description: string; scope?: ScopeId; scoring?: boolean; focusMetric?: string }, data: PublishedData) {
+  if (!page.scope) return page.description;
   const scope = data.scopes[page.scope];
   const metric = scope.metrics.find(item => item.id === page.focusMetric);
   const cutoff = page.scoring ? metric?.updatedThrough ?? data.baselineDate : scope.updatedThrough;
-  return `${t(page.description)} ${t("Data cutoff: ")}${t(cutoff)}.`;
+  return `${page.description} ${"Data cutoff: "}${cutoff}.`;
 }
 
 // Metadata and the visible introduction use the same published values. A new
 // match must not make an older goal-type breakdown appear to be up to date.
-export function comparisonIntro(slug: string, data: PublishedData, t: Translate, trophies?: Pair) {
+export function comparisonIntro(slug: string, data: PublishedData, trophies?: Pair) {
   const career = data.scopes.career;
   if (slug === "international") {
     const scope = data.scopes.international;
     const assists = scope.metrics.find(metric => metric.id === "assists");
     if (!assists) return undefined;
-    return t("International records: Messi {0} goals and {1} assists; Ronaldo {2} goals and {3} assists. {4}. See the counting rules and sources.", { 0: scope.goals.messi, 1: assists.values.messi, 2: scope.goals.ronaldo, 3: assists.values.ronaldo, 4: t(scope.period) });
+    return `International records: Messi ${scope.goals.messi} goals and ${assists.values.messi} assists; Ronaldo ${scope.goals.ronaldo} goals and ${assists.values.ronaldo} assists. ${scope.period}. See the counting rules and sources.`;
   }
   if (slug === "2026") {
     const year = data.scopes["2026"];
-    return t("2026 goals so far: Messi {0}, Ronaldo {1}. Club and country, from 1 January. {2}. Compare assists, appearances and minutes.", { 0: year.goals.messi, 1: year.goals.ronaldo, 2: t(year.period) });
+    return `2026 goals so far: Messi ${year.goals.messi}, Ronaldo ${year.goals.ronaldo}. Club and country, from 1 January. ${year.period}. Compare assists, appearances and minutes.`;
   }
-  if (slug === "goals") return t("Messi has {0} career goals and Ronaldo has {1}. Compare club and international totals, appearances and scoring rates. {2}.", { 0: career.goals.messi, 1: career.goals.ronaldo, 2: t(career.period) });
+  if (slug === "goals") return `Messi has ${career.goals.messi} career goals and Ronaldo has ${career.goals.ronaldo}. Compare club and international totals, appearances and scoring rates. ${career.period}.`;
   if (slug === "free-kicks") {
     const metric = career.metrics.find(item => item.id === "freeKicks");
     if (!metric) return undefined;
-    return t("Direct free-kick goals: Messi {0}, Ronaldo {1}. Compare their totals and see what counts as a free-kick goal. {2}.", { 0: metric.values.messi, 1: metric.values.ronaldo, 2: t(metric.coverage ?? `Through ${snapshotLabel}`) });
+    return `Direct free-kick goals: Messi ${metric.values.messi}, Ronaldo ${metric.values.ronaldo}. Compare their totals and see what counts as a free-kick goal. ${metric.coverage ?? `Through ${snapshotLabel}`}.`;
   }
   if (slug === "la-liga") {
     const liga = data.scopes["la-liga"];
-    return t("Messi scored {0} La Liga goals in {1} appearances; Ronaldo scored {2} in {3}. Compare career totals and goals per game.", { 0: liga.goals.messi, 1: liga.appearances.messi, 2: liga.goals.ronaldo, 3: liga.appearances.ronaldo });
+    return `Messi scored ${liga.goals.messi} La Liga goals in ${liga.appearances.messi} appearances; Ronaldo scored ${liga.goals.ronaldo} in ${liga.appearances.ronaldo}. Compare career totals and goals per game.`;
   }
-  if (slug === "honours" && trophies) return t("Messi: {0} team trophies. Ronaldo: {1}. Compare the trophy list, counting rules and individual awards separately. {2}.", { 0: trophies.messi, 1: trophies.ronaldo, 2: t(`Through ${snapshotLabel}`) });
+  if (slug === "honours" && trophies) return `Messi: ${trophies.messi} team trophies. Ronaldo: ${trophies.ronaldo}. Compare the trophy list, counting rules and individual awards separately. Through ${snapshotLabel}.`;
 }
 
-export function comparisonQuestions(slug: string, data: PublishedData, t: Translate) {
+export function comparisonQuestions(slug: string, data: PublishedData) {
   const { career, club, international } = data.scopes;
   const year = data.scopes["2026"];
   const yearQuestion = {
-    question: t("How many goals have Messi and Ronaldo scored in 2026?"),
-    answer: t("In the 2026 calendar year, Messi has {0} goals and Ronaldo has {1}. {2}. These are senior club and international goals from 1 January, not all-time career totals. The match update log documents later additions.", { 0: year.goals.messi, 1: year.goals.ronaldo, 2: t(year.period) }),
+    question: "How many goals have Messi and Ronaldo scored in 2026?",
+    answer: `In the 2026 calendar year, Messi has ${year.goals.messi} goals and Ronaldo has ${year.goals.ronaldo}. ${year.period}. These are senior club and international goals from 1 January, not all-time career totals. The match update log documents later additions.`,
     href: slug === "2026" ? "/updates" : "/2026",
-    link: t(slug === "2026" ? "Published match updates" : "Messi vs Ronaldo 2026 Goals, Assists & Stats"),
+    link: slug === "2026" ? "Published match updates" : "Messi vs Ronaldo 2026 Goals, Assists & Stats",
   };
   if (slug === "2026") return [
     yearQuestion,
-    { question: t("Are 2026 goals the same as career totals?"), answer: t("No. The 2026 comparison counts matches from 1 January 2026. Career totals cover all included senior seasons: Messi {0} goals and Ronaldo {1}. {2}. A goal scored in 2026 belongs to both views, so the two totals must not be added together.", { 0: career.goals.messi, 1: career.goals.ronaldo, 2: t(career.period) }), href: "/goals", link: t("Messi vs Ronaldo career goals") },
-    { question: t("Where the figures come from"), answer: t(sources[year.source[0]].note), href: sources[year.source[0]].url, link: t(sources[year.source[0]].name) },
+    { question: "Are 2026 goals the same as career totals?", answer: `No. The 2026 comparison counts matches from 1 January 2026. Career totals cover all included senior seasons: Messi ${career.goals.messi} goals and Ronaldo ${career.goals.ronaldo}. ${career.period}. A goal scored in 2026 belongs to both views, so the two totals must not be added together.`, href: "/goals", link: "Messi vs Ronaldo career goals" },
+    { question: "Where the figures come from", answer: sources[year.source[0]].note, href: sources[year.source[0]].url, link: sources[year.source[0]].name },
   ];
   if (slug === "international") {
     const assists = international.metrics.find(metric => metric.id === "assists");
     if (!assists) return [];
     return [
-      { question: t("How many international assists does Ronaldo have?"), answer: t("Ronaldo has {0} international assists in this dataset. {1}. Assist totals follow the named provider’s definition.", { 0: assists.values.ronaldo, 1: t(international.period) }), href: "/methodology", link: t("Sources & counting rules") },
-      { question: t("Why can international assist totals differ?"), answer: t("Assist totals depend on the matches covered and the provider’s definition of the final action before a goal. Compare definitions and cutoff dates. Our baseline source and later match additions are documented separately."), href: "/insights/why-assist-totals-differ", link: t("Why assist totals differ") },
-      { question: t("Do international friendlies and club friendlies count?"), answer: t("Career totals include senior competitive club games and recognized senior A internationals, including international friendlies.") + " " + t("Club friendlies, exhibitions, youth/reserve games and shootout kicks are excluded."), href: "/insights/what-counts-as-a-career-goal", link: t("How we count") },
+      { question: "How many international assists does Ronaldo have?", answer: `Ronaldo has ${assists.values.ronaldo} international assists in this dataset. ${international.period}. Assist totals follow the named provider’s definition.`, href: "/methodology", link: "Sources & counting rules" },
+      { question: "Why can international assist totals differ?", answer: "Assist totals depend on the matches covered and the provider’s definition of the final action before a goal. Compare definitions and cutoff dates. Our baseline source and later match additions are documented separately.", href: "/insights/why-assist-totals-differ", link: "Why assist totals differ" },
+      { question: "Do international friendlies and club friendlies count?", answer: "Career totals include senior competitive club games and recognized senior A internationals, including international friendlies." + " " + "Club friendlies, exhibitions, youth/reserve games and shootout kicks are excluded.", href: "/insights/what-counts-as-a-career-goal", link: "How we count" },
     ];
   }
   if (slug === "goals" || slug === "compare") return [
-    { question: t("How many matches have Messi and Ronaldo played?"), answer: t("Messi has {0} career appearances and Ronaldo has {1}. A substitute appearance counts as one match. {2}.", { 0: career.appearances.messi, 1: career.appearances.ronaldo, 2: t(career.period) }), href: "/compare", link: t("Messi vs Ronaldo Comparison Explorer") },
-    { question: t("How many goals have Messi and Ronaldo scored for club and country?"), answer: t("Messi: {0} club goals and {1} international goals. Ronaldo: {2} club goals and {3} international goals. {4}.", { 0: club.goals.messi, 1: international.goals.messi, 2: club.goals.ronaldo, 3: international.goals.ronaldo, 4: t(career.period) }), href: "/international", link: t("Messi vs Ronaldo International Goals & Assists — 2026") },
-    { question: t("Do international friendlies and club friendlies count?"), answer: t("Career totals include senior competitive club games and recognized senior A internationals, including international friendlies.") + " " + t("Club friendlies, exhibitions, youth/reserve games and shootout kicks are excluded."), href: "/insights/what-counts-as-a-career-goal", link: t("How we count") },
+    { question: "How many matches have Messi and Ronaldo played?", answer: `Messi has ${career.appearances.messi} career appearances and Ronaldo has ${career.appearances.ronaldo}. A substitute appearance counts as one match. ${career.period}.`, href: "/compare", link: "Messi vs Ronaldo Comparison Explorer" },
+    { question: "How many goals have Messi and Ronaldo scored for club and country?", answer: `Messi: ${club.goals.messi} club goals and ${international.goals.messi} international goals. Ronaldo: ${club.goals.ronaldo} club goals and ${international.goals.ronaldo} international goals. ${career.period}.`, href: "/international", link: "Messi vs Ronaldo International Goals & Assists — 2026" },
+    { question: "Do international friendlies and club friendlies count?", answer: "Career totals include senior competitive club games and recognized senior A internationals, including international friendlies." + " " + "Club friendlies, exhibitions, youth/reserve games and shootout kicks are excluded.", href: "/insights/what-counts-as-a-career-goal", link: "How we count" },
     yearQuestion,
   ];
   if (slug === "free-kicks") return [
-    { question: t("What counts as a direct free-kick goal?"), answer: t("A direct free-kick goal is scored from the kick itself. A goal after a pass from a free kick is not a direct free-kick goal. Penalty goals are counted separately."), href: "/penalties", link: t("Messi vs Ronaldo Penalties: Scored, Missed & Conversion") },
-    { question: t("How current are the free-kick totals?"), answer: t("Free-kick coverage: {0}. Verified match classifications update this total. Check the update log for evidence and any remaining coverage gaps.", { 0: t(career.metrics.find(metric => metric.id === "freeKicks")?.coverage ?? snapshotLabel) }), href: "/updates", link: t("Published match updates") },
+    { question: "What counts as a direct free-kick goal?", answer: "A direct free-kick goal is scored from the kick itself. A goal after a pass from a free kick is not a direct free-kick goal. Penalty goals are counted separately.", href: "/penalties", link: "Messi vs Ronaldo Penalties: Scored, Missed & Conversion" },
+    { question: "How current are the free-kick totals?", answer: `Free-kick coverage: ${career.metrics.find(metric => metric.id === "freeKicks")?.coverage ?? snapshotLabel}. Verified match classifications update this total. Check the update log for evidence and any remaining coverage gaps.`, href: "/updates", link: "Published match updates" },
   ];
   if (slug === "la-liga") return [
-    { question: t("Who has more La Liga goals: Messi or Ronaldo?"), answer: comparisonIntro(slug, data, t)!, href: "/scoring-calculator", link: t("Messi vs Ronaldo Scoring Calculator: Compare Seasons & Rates") },
-    { question: t("Does this comparison cover only the years they both played in Spain?"), answer: t("These are their complete La Liga careers, including Messi’s seasons before Ronaldo arrived and after he left. Use the season archive for the shared 2009/10–2017/18 period."), href: "/seasons/2017-18", link: t("Messi vs Ronaldo, 2017/18") },
+    { question: "Who has more La Liga goals: Messi or Ronaldo?", answer: comparisonIntro(slug, data)!, href: "/scoring-calculator", link: "Messi vs Ronaldo Scoring Calculator: Compare Seasons & Rates" },
+    { question: "Does this comparison cover only the years they both played in Spain?", answer: "These are their complete La Liga careers, including Messi’s seasons before Ronaldo arrived and after he left. Use the season archive for the shared 2009/10–2017/18 period.", href: "/seasons/2017-18", link: "Messi vs Ronaldo, 2017/18" },
   ];
   if (slug === "honours") return [
-    { question: t("Are Ballon d’Or awards included in the trophy total?"), answer: t("Overall trophy totals sum the team honours listed in the table, including youth and Olympic titles and the MLS conference championship. Ballon d’Or and other individual awards are separate. The table identifies youth and Olympic awards, conference championships and senior titles. The Supporters’ Shield and MLS Cup are different achievements. Participation exceptions for super cups are stated next to the category."), href: "/ballon-dor", link: t("Ballon d’Or") },
+    { question: "Are Ballon d’Or awards included in the trophy total?", answer: "Overall trophy totals sum the team honours listed in the table, including youth and Olympic titles and the MLS conference championship. Ballon d’Or and other individual awards are separate. The table identifies youth and Olympic awards, conference championships and senior titles. The Supporters’ Shield and MLS Cup are different achievements. Participation exceptions for super cups are stated next to the category.", href: "/ballon-dor", link: "Ballon d’Or" },
   ];
   const scopeByPage: Record<string, ScopeId> = {
     "champions-league": "champions-league", international: "international", assists: "career", "2026": "2026",
@@ -99,9 +97,9 @@ export function comparisonQuestions(slug: string, data: PublishedData, t: Transl
   const metric = scope.metrics.find(item => item.id === metricId);
   const source = sources[scope.source[0]];
   return [
-    ...(slug === "assists" ? [{ question: t("International goals and assists"), answer: comparisonIntro("international", data, t)!, href: "/international", link: t("International goals and assists") }] : []),
-    { question: t("The comparison boundaries"), answer: t(scope.description), href: "/methodology", link: t("Sources & methodology") },
-    ...(metric ? [{ question: t(metric.label), answer: `${t(metric.explanation)}${metric.coverage ? ` ${t(metric.coverage)}.` : ""}`, href: `/glossary#${metric.id}`, link: t("Football statistics glossary") }] : []),
-    { question: t("Where the figures come from"), answer: t(source.note), href: source.url, link: t(source.name) },
+    ...(slug === "assists" ? [{ question: "International goals and assists", answer: comparisonIntro("international", data)!, href: "/international", link: "International goals and assists" }] : []),
+    { question: "The comparison boundaries", answer: scope.description, href: "/methodology", link: "Sources & methodology" },
+    ...(metric ? [{ question: metric.label, answer: `${metric.explanation}${metric.coverage ? ` ${metric.coverage}.` : ""}`, href: `/glossary#${metric.id}`, link: "Football statistics glossary" }] : []),
+    { question: "Where the figures come from", answer: source.note, href: source.url, link: source.name },
   ];
 }

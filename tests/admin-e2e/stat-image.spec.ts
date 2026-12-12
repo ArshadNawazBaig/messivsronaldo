@@ -383,7 +383,7 @@ test("filtered calendar, awards, club records and scenarios export their display
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
-test("RTL preview supports native file sharing and session-expiry recovery", async ({
+test("image preview supports native file sharing and session-expiry recovery", async ({
   page,
   isMobile,
 }) => {
@@ -401,18 +401,18 @@ test("RTL preview supports native file sharing and session-expiry recovery", asy
       },
     });
   });
-  await page.goto("/ar");
+  await page.goto("/");
   await page.evaluate(() =>
     document.documentElement.setAttribute("data-theme", "dark"),
   );
   await page
-    .getByRole("button", { name: /^تنزيل الصورة:/ })
+    .getByRole("button", { name: /^Download image:/ })
     .first()
     .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator("a[download]")).toBeVisible({ timeout: 30000 });
   const shareButton = dialog.getByRole("button", {
-    name: "مشاركة الصورة",
+    name: "Share image",
     exact: true,
   });
   if (isMobile) await shareButton.tap();
@@ -433,8 +433,8 @@ test("RTL preview supports native file sharing and session-expiry recovery", asy
     headers: { origin },
     data: {},
   });
-  await dialog.getByRole("button", { name: /عمودي/ }).click();
-  await expect(dialog.getByRole("alert")).toContainText("انتهت جلسة المشرف");
+  await dialog.getByRole("button", { name: /Portrait/ }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Your admin session has expired");
   await expect(dialog.locator("a[download]")).toHaveCount(0);
   await page.keyboard.press("Escape");
 });

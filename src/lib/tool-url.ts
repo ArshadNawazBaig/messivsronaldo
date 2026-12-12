@@ -36,10 +36,3 @@ export function cancelToolHash(owner: symbol) {
   timer = undefined;
   pending = undefined;
 }
-
-export function currentToolUrl() {
-  const url = new URL(window.location.href);
-  // Language changes can happen before the debounced URL has been committed.
-  if (pending?.href === url.href) url.hash = pending.hash;
-  return url;
-}

@@ -14,14 +14,12 @@ import json
 from pathlib import Path
 import re
 import unicodedata
-from urllib.parse import urlsplit
 
 
 DIMENSIONS = {
     "Chart": "Date", "Pages": "Top pages", "Queries": "Top queries",
     "Countries": "Country", "Devices": "Device", "Search appearance": "Search Appearance",
 }
-LOCALES = {"ar", "de", "es", "fr", "hi", "nl", "pt", "th"}
 
 # Operational review thresholds, not Google classifications or CTR benchmarks.
 NEAR_ZERO_MAX = 10
@@ -119,26 +117,14 @@ def write_csv(path, rows):
 # Editorially selected distinct tasks for this export. Query metrics always come
 # from the exact query row. Candidate URLs are suggestions, never joined GSC data.
 OPPORTUNITIES = [
-    ("total de but de messi et ronaldo 2026", "/fr/goals", "/fr/2026",
-     "Clarify career totals versus 2026-only totals in the first answer; show as-of date and sources."),
-    ("wanneer wordt de ballon d or uitgereikt 2026", "/nl/insights/ballon-dor-2026-date-voting-rules", "",
-     "Verify the official ceremony date/status and lead with it in Dutch; do not infer a date or treat an elapsed event as upcoming."),
     ("ronaldo international assists", "/international", "",
      "Answer Portugal senior assists directly with provider definition, as-of date and source; distinguish competitive matches and friendlies."),
-    ("nombre de coup franc marqué par messi et ronaldo", "/fr/insights/messi-ronaldo-free-kick-records", "/fr/free-kicks",
-     "State sourced direct-free-kick totals and exclusions in French; assign a distinct role to the records article and stats table."),
     ("2008 ronaldo vs 2009 messi stats", "/seasons/2008", "/seasons/2009",
      "Confirm the actual landing page in GSC; link the existing year pages and compare matching calendar-year scopes before considering one dedicated comparison."),
-    ("messi vs cr7 estadísticas 2026", "/es/2026", "",
-     "Provide a Spanish year-to-date comparison with a timestamp, competition coverage and definition of goals/assists."),
-    ("wie viele freistoßtore hat messi", "/de/free-kicks", "",
-     "Place a sourced German direct answer above the free-kick table with update date and counting rules."),
     ("messi vs ronaldo free kick goals", "/free-kicks", "",
      "Improve the direct answer and table labels for total direct free kicks; cite sources and link the methodology."),
     ("total goals scored by messi and ronaldo", "/goals", "",
      "Lead with career club-plus-country totals, date and scope; retain separate year-only and non-penalty breakdowns."),
-    ("wer ist besser messi oder ronaldo 2026", "/de/2026", "",
-     "Answer with transparent 2026 comparison criteria and sourced statistics; avoid presenting an opinion as an objective winner."),
 ]
 
 
@@ -225,14 +211,6 @@ def main():
         raise ValueError("Chart.csv has missing dates; do not silently treat them as zero")
     summary = {name: totals(rows) for name, rows in tables.items()}
     baseline = summary["Chart"]
-    groups, families = defaultdict(list), defaultdict(list)
-    for row in tables["Pages"]:
-        path = urlsplit(row["Top pages"]).path
-        first_segment = path.strip("/").split("/")[0]
-        locale = first_segment if first_segment in LOCALES else "en"
-        family = (path[len(first_segment) + 1:] or "/") if first_segment in LOCALES else path
-        groups[locale].append(row)
-        families[family].append(row)
     weeks = []
     if len(chart) >= 14:
         for rows in (chart[-14:-7], chart[-7:]):
@@ -246,7 +224,6 @@ def main():
         "Query rows may be incomplete. No query-to-page join is present in these separate tables.",
         "Position aggregates here are estimates weighted from already rounded exported values.",
         "Date labels are retained as supplied; daily Search Console reports use Pacific Time.",
-        "URL language groups describe URL prefixes, not the searcher's language or country.",
         "A page absent from Pages.csv is not thereby known to be unindexed.",
         "A page with impressions was credited search visibility during this window; its current indexing state is unknown.",
         "No page-by-date or query-by-page table was supplied: page gains/losses and cannibalization cannot be established.",
@@ -269,8 +246,6 @@ def main():
             for metric in ("clicks", "impressions")
         },
         "latest_two_complete_seven_day_blocks": weeks,
-        "url_language_totals": {locale: totals(rows) for locale, rows in sorted(groups.items())},
-        "page_family_totals": {path: totals(rows) for path, rows in sorted(families.items())},
         "pages_with_at_least_100_impressions_and_no_clicks": [
             row for row in tables["Pages"] if row["Impressions"] >= 100 and row["Clicks"] == 0
         ],
@@ -329,10 +304,6 @@ def main():
         "high_impression_low_ctr_pages": sorted(
             [row for row in tables["Pages"] if page_bucket(row)["very_low_ctr_flag"]],
             key=lambda row: row["Impressions"], reverse=True)[:25],
-        "top_page_families_by_clicks": [
-            {"path_without_language_prefix": key, **totals(rows)}
-            for key, rows in sorted(families.items(), key=lambda item: totals(item[1])["clicks"], reverse=True)[:20]
-        ],
         "query_brand_heuristic": {
             "definition": "Explicit contiguous domain/name messivsronaldo17; entity names and season queries such as 17/18 do not count",
             "totals": {key: totals(brand_groups[key]) for key in ("explicit_site_brand", "no_explicit_site_brand")},
@@ -345,11 +316,6 @@ def main():
             question_rows, key=lambda row: row["Impressions"], reverse=True)[:30]},
         "comparison_or_best_query_heuristic": totals(comparison_rows),
         "selected_query_clusters": {
-            "dutch_ballon_ceremony_date": {
-                "definition": "Query contains ballon and at least one of wanneer, uitreik, hoe laat; observed query rows only",
-                **totals([row for row in tables["Queries"] if "ballon" in row["Top queries"]
-                          and any(term in row["Top queries"] for term in ("wanneer", "uitreik", "hoe laat"))]),
-            },
             "messi_ronaldo_2008_2009": {
                 "definition": "Query contains both 2008 and 2009, plus messi or ronaldo; observed query rows only",
                 **totals([row for row in tables["Queries"] if "2008" in row["Top queries"]
@@ -363,8 +329,8 @@ def main():
             [row for row in tables["Queries"] if row["Position"] is not None
              and 8 <= row["Position"] <= 20 and row["Impressions"] >= 30],
             key=lambda row: row["Impressions"], reverse=True),
-        "top_10_distinct_editorial_query_opportunities": opportunities,
-        "opportunity_selection": "Ten manually selected distinct query/topic tasks from this audit's data, balancing impressions, CTR and position; no projected clicks or inferred URL attribution",
+        "editorial_query_opportunities": opportunities,
+        "opportunity_selection": "Manually selected query/topic tasks from this audit's data, balancing impressions, CTR and position; no projected clicks or inferred URL attribution",
         "devices": tables["Devices"],
         "top_countries_by_clicks": sorted(tables["Countries"], key=lambda row: row["Clicks"], reverse=True)[:15],
         "search_appearance": {"rows": len(tables["Search appearance"]), "interpretation": "Empty table; cannot infer rich-result eligibility, absence of features or AI visibility"},

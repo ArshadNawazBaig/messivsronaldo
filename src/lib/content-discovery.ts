@@ -7,7 +7,7 @@ import { calendarYearTitle } from "./archive-summary";
 import { clubSeasons, clubSeasonTitle } from "./club-seasons";
 
 export const discoveryUpdated = "2026-10-06";
-// CMS articles only become destinations in a language where they are published.
+// Only published CMS articles can be linked here.
 // These relationships connect their explanations to the maintained record pages.
 export const articleTopicLinks: Record<string, readonly string[]> = {
   "messi-ronaldo-free-kick-records": ["/free-kicks", "/glossary", "/insights/what-counts-as-a-career-goal"],

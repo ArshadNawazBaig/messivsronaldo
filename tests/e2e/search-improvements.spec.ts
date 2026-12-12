@@ -23,13 +23,13 @@ test("the peak-year calculation is readable without JavaScript and its download 
   await context.close();
 });
 
-test("priority answers keep their language, metadata and mobile layout after hydration", async ({ page }) => {
+test("priority answers keep their metadata and mobile layout after hydration", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/nl/insights/ballon-dor-2026-date-voting-rules");
-  await expect(page.locator("h1")).toHaveText("Wanneer is de Ballon d’Or 2026? Datum en stemregels");
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /26 oktober.*Londen/);
-  await expect(page.locator('aside[aria-labelledby="article-answer"]')).toContainText("26 oktober 2026");
+  await page.goto("/insights/ballon-dor-2026-date-voting-rules");
+  await expect(page.locator("h1")).toHaveText(/Ballon d.Or 2026/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /London/i);
+  await expect(page.locator('aside[aria-labelledby="article-answer"]')).toContainText("26 October 2026");
   await page.goto("/international");
   await expect(page.getByRole("heading", { name: "How many international assists does Ronaldo have?" })).toBeVisible();
   const response = await page.request.get("/api/comparison/international");
@@ -37,11 +37,10 @@ test("priority answers keep their language, metadata and mobile layout after hyd
   // Same public source as the visible comparison; do not freeze a live total.
   const assists = published.comparison.metrics.find((metric: { id: string }) => metric.id === "assists");
   expect(assists).toBeDefined();
-  await expect(page.locator("[data-record-answers] p").first()).toContainText(String(assists.values.ronaldo));
-  for (const prefix of ["", "/ar", "/th"]) {
-    await page.goto(`${prefix}/insights/messi-2012-vs-ronaldo-2013-goals`);
-    await expect(page.locator("[data-peak-year-study]")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  }
+  const answer = page.locator("[data-record-answers] section").filter({ has: page.getByRole("heading", { name: "How many international assists does Ronaldo have?" }) });
+  await expect(answer.locator("p").first()).toContainText(String(assists.values.ronaldo));
+  await page.goto("/insights/messi-2012-vs-ronaldo-2013-goals");
+  await expect(page.locator("[data-peak-year-study]")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });

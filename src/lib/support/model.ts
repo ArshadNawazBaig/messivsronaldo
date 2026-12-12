@@ -10,7 +10,6 @@ export const supportSubmission = z.object({
   page: z.string().trim().max(300).default(""),
   source: optionalUrl,
   details: z.string().trim().min(15).max(4000),
-  locale: z.enum(["en", "es", "pt", "nl", "fr", "de", "ar", "hi", "th"]).default("en"),
   website: z.string().max(200).default(""),
 }).strict();
 export type SupportSubmission = Omit<z.infer<typeof supportSubmission>, "website">;

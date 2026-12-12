@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import ts from "typescript";
 import { buildPublishedData } from "../src/lib/published-data";
 import { milestoneGames, normalizeMilestone, normalizeTimeline, quizQuestions, quizWinner, timelineRows } from "../src/lib/engagement";
 import { toolPages, toolLinks, toolsUpdated } from "../src/lib/tools";
 import { getPublicPages } from "../src/lib/public-pages";
-import { locales } from "../src/lib/i18n/config";
 
 const data = buildPublishedData();
 test("poster creation is excluded from public tools and the shared page catalog", () => {
@@ -59,26 +56,7 @@ test("milestone scenarios handle zero pace, reached targets, whole appearances a
   assert.deepEqual(normalizeMilestone(new URLSearchParams("target=99999&messi=-3&ronaldo=0.735")), { target: 2000, messi: 0, ronaldo: 0.74 });
   assert.deepEqual(normalizeMilestone(new URLSearchParams("target=NaN&messi=Infinity&ronaldo=")), { target: 1000, messi: 0.8, ronaldo: 0.8 });
 });
-test("every tool and literal UI message has all translations and dated canonical sitemap entries", () => {
-  const keys = new Set([...Object.values(toolPages).flatMap(p => Object.values(p)), ...toolLinks.flatMap(p => [p.label, p.description])]);
-  for (const q of quizQuestions(data)) keys.add(q.prompt);
-  for (const component of ["football-quiz", "career-timeline", "milestone-planner", "tool-cards"]) {
-    const file = `src/components/${component}.tsx`;
-    const tree = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    function collect(node: ts.Node) {
-      if (ts.isStringLiteral(node)) keys.add(node.text);
-      else if (ts.isConditionalExpression(node)) { collect(node.whenTrue); collect(node.whenFalse); }
-    }
-    function visit(node: ts.Node) {
-      if (ts.isCallExpression(node) && node.expression.getText(tree) === "t" && node.arguments[0]) collect(node.arguments[0]);
-      ts.forEachChild(node, visit);
-    }
-    visit(tree);
-  }
+test("every tool has a dated canonical sitemap entry", () => {
   const pages = getPublicPages(data.calendarYears, data.snapshotDate);
   for (const slug of Object.keys(toolPages)) assert.equal(pages.find(p => p.path === `/${slug}`)?.updated, toolsUpdated);
-  for (const locale of locales) {
-    const messages = JSON.parse(readFileSync(`src/lib/i18n/messages/${locale}.json`, "utf8"));
-    for (const key of keys) assert.ok(messages[key], `${locale}: missing ${key}`);
-  }
 });

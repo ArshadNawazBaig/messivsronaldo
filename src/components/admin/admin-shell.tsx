@@ -1,4 +1,5 @@
 "use client";
+import { toggleTheme } from "../theme-initializer";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -32,12 +33,6 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
       if (!response.ok) throw new Error("Sign out failed. Please try again.");
       router.replace("/admin/login"); router.refresh();
     } catch (failure) { setError((failure as Error).message); setSigningOut(false); }
-  }
-  function toggleTheme() {
-    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.themePreference = theme;
-    try { localStorage.setItem("rivalry-theme", theme); } catch { /* Theme works without persistence. */ }
   }
   function sidebar(mobile = false) { return <>
     <div className={styles.brandRow}><Link href={adminHome} className={styles.brand} onClick={() => navigation.current?.close()}><Image src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={38} alt="" unoptimized/><span>THE RIVALRY<small>ADMINISTRATION</small></span></Link>{mobile && <button className={styles.closeMenu} aria-label="Close admin navigation" onClick={() => navigation.current?.close()}><X size={20}/></button>}</div>

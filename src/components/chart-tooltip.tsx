@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { PlayerId } from "@/lib/football";
-import { useI18n } from "./i18n-provider";
 import styles from "./chart-tooltip.module.css";
 
 type Entry = { player: PlayerId; value: string };
@@ -71,7 +70,6 @@ export function ChartTooltip({ id, open, anchorRef, tooltipRef, x = .5, y = 0, t
   onPointerEnter: () => void;
   onPointerLeave: (event: PointerEvent<Element>) => void;
 }) {
-  const { t, locale } = useI18n();
 
   // Render outside chart panels so small screens and overflow clipping cannot
   // cut off a readout. Reposition on scroll, resize and changing values.
@@ -115,9 +113,9 @@ export function ChartTooltip({ id, open, anchorRef, tooltipRef, x = .5, y = 0, t
   }, [open, anchorRef, tooltipRef, x, y, title, metric, entries, note, footer]);
 
   if (!open) return null;
-  return createPortal(<div ref={tooltipRef} id={id} className={styles.tooltip} role="tooltip" dir={locale === "ar" ? "rtl" : "ltr"} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+  return createPortal(<div ref={tooltipRef} id={id} className={styles.tooltip} role="tooltip" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
     <div className={styles.heading}><strong>{title}</strong><span>{metric}</span></div>
-    <dl className={styles.values}>{entries.map(({ player, value }) => <div key={player} data-player={player}><dt><i aria-hidden="true"/>{t(player === "messi" ? "Messi" : "Ronaldo")}</dt><dd>{value === "—" ? <abbr title={t("Not available")}>{value}</abbr> : value}</dd></div>)}</dl>
+    <dl className={styles.values}>{entries.map(({ player, value }) => <div key={player} data-player={player}><dt><i aria-hidden="true"/>{player === "messi" ? "Messi" : "Ronaldo"}</dt><dd>{value === "—" ? <abbr title="Not available">{value}</abbr> : value}</dd></div>)}</dl>
     {footer && <p className={styles.footer}>{footer}</p>}
     {note && <p className={styles.note}>{note}</p>}
   </div>, document.body);

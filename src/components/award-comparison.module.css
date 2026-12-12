@@ -22,7 +22,6 @@
 .comparison > * { min-width: 0; margin-block: 0; }
 .comparison > :global([data-interactive-chart]), .comparison > :global(.story-grid) { margin-block: 0; }
 .coverage { padding: 0 0 0 16px; border-inline-start: 2px solid var(--border); }
-:global([dir='rtl']) .coverage { padding: 0 16px 0 0; }
 .coverage p { max-width: 90ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
 .tableWrap { direction: ltr; }
 .table { direction: ltr; min-width: 0; table-layout: fixed; }

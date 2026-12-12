@@ -1,0 +1,5 @@
+import { PageContext } from "@/components/page-context";
+import { EditorialCards } from "@/components/editorial";
+import { pageMetadata } from "@/lib/site";
+export async function generateMetadata() { return pageMetadata("Football analysis: Ballon d’Or, records & stats", "Explore Ballon d’Or 2026 contenders, verified season stats and Messi–Ronaldo records with sourced analysis and interactive comparisons.", "/insights"); }
+export default function InsightsPage() { return <div className="page-container inner-page"><PageContext path="/insights" title="Football analysis: Ballon d’Or, records &amp; stats" kind="CollectionPage" breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/insights", name: "The reading room" }]} /><div className="page-intro inner-intro"><div><span className="eyebrow"><span className="tiny-dot"/>THE READING ROOM</span><h1>Football analysis: Ballon d’Or, records &amp; stats</h1><p>The award debates, the standout seasons and the numbers behind them.</p></div></div><EditorialCards /></div>; }

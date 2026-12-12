@@ -366,9 +366,6 @@ html {
 .nav-dropdown a:focus-visible {
   outline-offset: -2px;
 }
-[dir='rtl'] .nav-link-arrow {
-  transform: scaleX(-1);
-}
 .mobile-profile-links {
   display: none;
 }
@@ -1497,8 +1494,6 @@ html {
     font-size: 12px;
   }
 }
-
-/* Apply the same visual language to the archive and administration pages. */
 .club-card,
 .honour-player,
 .source-register-card,
@@ -2010,235 +2005,10 @@ html {
     font-size: 8px;
   }
 }
-
-/* Language navigation shares the site's compact, keyboard-accessible menus. */
-.language-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 9px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.language-trigger:hover,
-.language-trigger[data-state='open'] {
-  border-color: var(--border);
-  background: var(--panel);
-}
-.language-trigger:focus-visible,
-.language-menu a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.language-code {
-  display: none;
-  font-size: 11px;
-  font-weight: 650;
-}
-.language-menu {
-  z-index: 110;
-  width: 240px;
-  max-width: calc(100vw - 24px);
-  max-height: var(--radix-popover-content-available-height);
-  overflow: auto;
-  padding: 8px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 12px 40px #0002;
-}
-.language-menu-title {
-  padding: 9px 10px 13px;
-  font-size: 11px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 5px;
-}
-.language-menu ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.language-menu a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 43px;
-  padding: 10px;
-  border-radius: 4px;
-  font-size: 14px;
-}
-.language-menu a:hover,
-.language-menu a[aria-current='true'] {
-  background: var(--panel-hover);
-  color: var(--accent);
-}
-.language-menu a > span:first-child {
-  flex: 1;
-}
-.language-item-code {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-html[lang='ar'] body {
-  font-family: 'Noto Sans Arabic', Arial, Tahoma, sans-serif;
-}
-html[lang='ar'] :is(h1, h2, h3, .big-score) {
-  font-family: 'Noto Sans Arabic', Arial, Tahoma, sans-serif;
-  letter-spacing: 0;
-}
-html[lang='hi'] body,
-html[lang='hi'] :is(h1, h2, h3) {
-  font-family:
-    'Noto Sans Devanagari', var(--font-inter), 'Nirmala UI',
-    'Devanagari Sangam MN', sans-serif;
-  letter-spacing: 0;
-}
-html[lang='th'] body,
-html[lang='th'] :is(h1, h2, h3) {
-  font-family: 'Noto Sans Thai', var(--font-inter), Tahoma, sans-serif;
-  letter-spacing: 0;
-}
-[lang='th'] :is(h1, h2, h3) {
-  line-height: 1.5;
-}
-[lang='th'] :is(.eyebrow, .section-kicker, .player-epithet, .player-score > div > span:first-child) {
-  letter-spacing: 0;
-}
-html[lang='th'] .page-intro h1 {
-  font-size: clamp(28px, 4.5vw, 60px);
-  line-height: 1.4;
-}
-/* The player names use Latin lettering in every current translation. */
-html:is([lang='ar'], [lang='hi'], [lang='th']) .player-identity h2 {
-  font-family: var(--font-display), 'Noto Sans Arabic', 'Noto Sans Devanagari', sans-serif;
-  letter-spacing: -.02em;
-}
-[dir='rtl'] .brand,
-[dir='rtl'] .footer-brand,
-[dir='rtl'] .player-matchup,
-[dir='rtl'] .profile-hero,
-[dir='rtl'] .season-bar-chart,
-[dir='rtl'] .award-svg {
-  direction: ltr;
-}
-[dir='rtl'] .primary-navigation,
-[dir='rtl'] .site-footer,
-[dir='rtl'] .search-dialog {
-  text-align: right;
-}
-[dir='rtl'] .header-tools {
-  padding-left: 0;
-  padding-right: 22px;
-  border-left: 0;
-  border-right: 1px solid var(--border);
-}
-[dir='rtl'] .header-players {
-  margin-left: 0;
-  margin-right: auto;
-}
-[dir='rtl'] .masthead-identity > p {
-  padding-left: 0;
-  padding-right: 25px;
-  border-left: 0;
-  border-right: 1px solid var(--border);
-}
-[dir='rtl'] .player-score > div,
-[dir='rtl'] .player-identity > p {
-  direction: rtl;
-  text-align: left;
-}
-[dir='rtl'] .select-trigger {
-  text-align: right;
-}
-[dir='rtl'] .select-chevron {
-  border-left: 0;
-  border-right: 1px solid var(--border);
-}
-html:not([lang='en']) .primary-nav-list {
-  gap: clamp(8px, 1.2vw, 20px);
-}
-html:not([lang='en']) .primary-nav-trigger {
-  font-size: 12px;
-}
-html:not([lang='en']) .player-epithet {
-  letter-spacing: 0.2px;
-}
 @media (max-width: 1250px) {
-  .language-current {
-    display: none;
-  }
-  .language-code {
-    display: inline;
-  }
   .masthead-identity > p {
     display: none;
   }
-}
-@media (max-width: 1000px) {
-  [dir='rtl'] .header-tools {
-    margin-left: 0;
-    margin-right: auto;
-    padding: 0;
-    border: 0;
-  }
-  html:not([lang='en']) .primary-nav-trigger {
-    font-size: 14px;
-  }
-}
-@media (max-width: 600px) {
-  .language-trigger {
-    padding: 0 6px;
-    gap: 4px;
-  }
-  .language-trigger > svg:last-child {
-    display: none;
-  }
-  .language-trigger > svg:first-child {
-    width: 16px;
-  }
-  .language-menu {
-    width: 220px;
-  }
-}
-
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  src: url('/fonts/i18n/noto-sans-arabic.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Noto Sans Devanagari';
-  src: url('/fonts/i18n/noto-sans-devanagari.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Noto Sans Thai';
-  src: url('/fonts/i18n/noto-sans-thai.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: optional;
-}
-
-/* Keep Messi and Ronaldo columns aligned with the portrait cards in RTL. */
-[dir='rtl'] .stats-table,
-[dir='rtl'] .calendar-table,
-[dir='rtl'] .honours-table {
-  direction: ltr;
-}
-[dir='rtl'] .stats-table .metric-label {
-  direction: rtl;
 }
 @media (max-width: 360px) {
   .site-masthead {
@@ -2251,15 +2021,10 @@ html:not([lang='en']) .player-epithet {
     width: 34px;
     padding-inline: 4px;
   }
-  .header-tools .language-trigger {
-    padding-inline: 4px;
-  }
   .masthead-identity .brand-second {
     font-size: 22px;
   }
 }
-
-/* The photo credit is visible on every public page, independent of its language. */
 .photo-attribution { font-size: 12px; line-height: 1.8; color: var(--muted); }
 .photo-attribution a { text-decoration: underline; text-underline-offset: 3px; }
 .site-footer .photo-attribution { flex-basis: 100%; margin: 0; }
