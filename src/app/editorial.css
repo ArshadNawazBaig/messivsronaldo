@@ -1650,6 +1650,9 @@ html {
   .footer-bottom {
     font-size: 10px;
   }
+  .footer-bottom {
+    align-items: flex-start;
+  }
   .honour-player h2 {
     font-size: 24px;
   }

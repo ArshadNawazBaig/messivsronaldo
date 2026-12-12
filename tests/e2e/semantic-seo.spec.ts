@@ -27,7 +27,7 @@ test("glossary definitions, entity links and translations are delivered without 
   } finally { await context.close(); }
 });
 
-test("breadcrumbs match visible navigation across comparisons, awards, years, profiles and articles", async ({ page }) => {
+test("public pages keep their hierarchy in structured data without a breadcrumb bar", async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -36,16 +36,21 @@ test("breadcrumbs match visible navigation across comparisons, awards, years, pr
     const nodes = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
     const breadcrumbs = nodes.filter(node => node["@type"] === "BreadcrumbList");
     expect(breadcrumbs).toHaveLength(1);
-    expect(await page.locator("[data-breadcrumbs] li").allTextContents()).toEqual(breadcrumbs[0].itemListElement.map((item: { name: string }, index: number) => `${index ? "/" : ""}${item.name}`));
+    await expect(page.locator('[data-breadcrumbs], nav[aria-label*="breadcrumb" i]')).toHaveCount(0);
+    expect(new URL(breadcrumbs[0].itemListElement.at(-1).item).pathname).toBe(path);
     await expect(page.locator("h1")).toHaveCount(1);
     const webpage = nodes.find(node => node["@type"] === "WebPage");
+    expect(webpage.breadcrumb["@id"]).toBe(breadcrumbs[0]["@id"]);
     expect(webpage["@id"]).toBe(`${await page.locator("link[rel=canonical]").getAttribute("href")}#webpage`);
     expect(webpage.about).toHaveLength(path.includes("/players/") ? 1 : 2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  await page.locator('[data-breadcrumbs] a[href="/insights"]').click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await navigation.getByRole("button", { name: "Read & research" }).click();
+  await navigation.getByRole("link", { name: "The reading room" }).click();
   await expect(page).toHaveURL(/\/insights$/);
-  await expect(page.locator('[data-breadcrumbs] [aria-current="page"]')).toHaveText("The reading room");
+  await expect(page.locator("h1")).toContainText("Football analysis");
   expect(errors).toEqual([]);
 });
 

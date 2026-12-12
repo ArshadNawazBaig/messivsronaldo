@@ -19,6 +19,23 @@ test("server markup hydrates without browser errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("header, footer and menu follow the main content edges", async ({ page }) => {
+  for (const path of ["/", "/goals", "/players/messi"]) {
+    await page.goto(path);
+    const body = await page.locator("main .page-container").boundingBox();
+    for (const selector of [".rivalry-bar", ".site-footer", ".footer-bottom"]) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box!.x, selector).toBeCloseTo(body!.x, 0);
+      expect(box!.width, selector).toBeCloseTo(body!.width, 0);
+    }
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const menu = await page.locator("#main-navigation").boundingBox();
+    expect(menu!.x + menu!.width).toBeCloseTo(body!.x + body!.width, 0);
+    expect(menu!.x).toBeGreaterThanOrEqual(body!.x - 0.5);
+  }
+});
+
 test("statistics are available in HTML without JavaScript", async ({ request }) => {
   const response = await request.get("/champions-league");
   expect(response.status()).toBe(200);

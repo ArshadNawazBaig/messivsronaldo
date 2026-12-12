@@ -6,15 +6,13 @@
   --profile-accent: var(--ronaldo);
   --stripe: linear-gradient(112deg, #b01350, #d6195c 45%, #80143b);
 }
-.profileNavigation, .page .otherPlayer, .nationality, .page .compareButton {
+.page .otherPlayer, .nationality, .page .compareButton {
   display:flex;
   align-items:center;
   gap:10px;
 }
-.profileNavigation {justify-content: space-between; flex-wrap:wrap; font-size:12px}
-.profileNavigation :global([data-breadcrumbs]) {margin:0}
-.profileNavigation a {color:var(--muted); padding-block:10px}
-.profileNavigation a:hover {color:var(--text)}
+.page .otherPlayer {width:fit-content; margin-inline-start:auto; padding-block:10px; color:var(--muted); font-size:12px}
+.page .otherPlayer:hover {color:var(--text)}
 .hero {container-type: inline-size; overflow: clip}
 .heroStage {
   position:relative; isolation:isolate;
@@ -44,8 +42,7 @@
 .summaryStats dt {font-size:11px;line-height:1.4;letter-spacing:.08em;font-weight:650;text-transform:uppercase}
 .summaryStats dd {order:-1;margin:0;font:820 clamp(24px,6cqw,54px)/1 var(--font-score);letter-spacing:-.03em}
 @media(max-width:720px) {
-  .profileNavigation {font-size:11px;gap:4px}
-  .profileNavigation :global([data-breadcrumbs]) {font-size:11px}
+  .page .otherPlayer {font-size:11px}
   .heroStage {padding:18px 0 24px;gap:6%}
   .portrait {width:34%}
   .portrait span {display:none}

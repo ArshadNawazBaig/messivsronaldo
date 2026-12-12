@@ -390,16 +390,6 @@ time {
   background: var(--bg);
   gap: 20px;
 }
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 10px;
-  color: var(--subtle);
-}
-.breadcrumb-current {
-  color: var(--muted);
-}
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -1890,9 +1880,6 @@ dialog::backdrop {
     padding-left: 27px;
     padding-right: 27px;
   }
-  .breadcrumb {
-    font-size: 9px;
-  }
   .search-trigger span {
     display: none;
   }
@@ -2220,9 +2207,6 @@ dialog::backdrop {
   .topbar {
     height: 62px;
     padding: 0 18px;
-  }
-  .breadcrumb {
-    gap: 7px;
   }
   .topbar-actions {
     gap: 8px;

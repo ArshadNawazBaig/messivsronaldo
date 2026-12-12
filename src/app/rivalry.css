@@ -19,9 +19,7 @@
   align-items: center;
 }
 .rivalry-bar {
-  width: min(calc(100% - 88px), 1216px);
   height: 64px;
-  margin: auto;
   justify-content: space-between;
 }
 .rivalry-brand {
@@ -99,8 +97,8 @@
 .rivalry-header .site-navigation.is-open {
   display: block;
   position: absolute;
-  inset: calc(100% + 6px) max(20px, calc(50vw - 608px)) auto auto;
-  width: min(380px, calc(100% - 24px));
+  inset: calc(100% + 6px) calc((100% - var(--page-width)) / 2) auto auto;
+  width: min(380px, var(--page-width));
   max-height: calc(100dvh - 90px);
   overflow: auto;
   overscroll-behavior: contain;
@@ -169,7 +167,7 @@
   --panel-radius: 14px;
 }
 .site-body .page-container.inner-page {
-  max-width: calc(960px + 2 * var(--page-gutter));
+  padding-top: 18px;
   --section-space: 24px;
   --panel-space: clamp(14px, 3vw, 24px);
 }
@@ -177,9 +175,6 @@
   color: var(--accent);
 }
 @media (max-width: 1140px) {
-  .rivalry-bar {
-    width: calc(100% - 52px);
-  }
   .rivalry-shortcuts {
     gap: 2vw;
   }
@@ -193,9 +188,6 @@
   }
 }
 @media (max-width: 850px) {
-  .rivalry-bar {
-    width: calc(100% - 37px);
-  }
   .rivalry-brand {
     font-size: 22px;
   }
@@ -218,7 +210,6 @@
     padding-bottom: var(--rivalry-bottom);
   }
   .rivalry-bar {
-    width: calc(100% - 28px);
     height: 54px;
   }
   .rivalry-brand {
@@ -293,7 +284,7 @@
   }
   .rivalry-header .site-navigation.is-open {
     position: fixed;
-    inset: auto 12px calc(var(--rivalry-bottom) + 8px) auto;
+    inset: auto var(--page-gutter) calc(var(--rivalry-bottom) + 8px) auto;
     max-height: calc(100dvh - var(--rivalry-bottom) - 22px);
   }
 }
@@ -331,12 +322,6 @@
   }
 }
 
-.site-body .page-container.inner-page {
-  padding-top: 18px;
-}
-.site-body .inner-page > [data-breadcrumbs] {
-  margin-bottom: 8px;
-}
 .site-body .page-intro.comparison-intro {
   display: block;
   margin: 0 0 22px;
@@ -371,10 +356,7 @@
 }
 @media (max-width: 760px) {
   .site-body .page-container.inner-page {
-    padding: 12px 12px 30px;
-  }
-  .site-body .inner-page > [data-breadcrumbs] {
-    font-size: 12px;
+    padding-block: 12px 30px;
   }
   .site-body .page-intro.comparison-intro p {
     font-size: 12px;

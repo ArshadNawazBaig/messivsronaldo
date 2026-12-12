@@ -1,8 +1,6 @@
 .home:global(.page-container.home-page) {
   --section-space: 40px;
-  width: min(calc(100% - 48px), 960px);
-  padding: 0 0 46px;
-  margin: auto;
+  padding-block: 0 46px;
 }
 .home :global(.numbers-panel .panel-heading h2),
 .home :global(.section-title-row h2),
@@ -169,7 +167,6 @@
 @media (max-width: 760px) {
   .home:global(.home-page) {
     --panel-space: 18px;
-    width: min(calc(100% - 28px), 650px);
   }
   .home :global(.comparison-timeline > summary > span) {
     flex-direction: column;
@@ -199,16 +196,5 @@
   .home :global(.explore-card),
   .home :global(.player-card) {
     transition: none;
-  }
-}
-
-@media (max-width: 580px) {
-  .home:global(.page-container.home-page) {
-    width: calc(100% - 22px);
-  }
-}
-@media (max-width: 369px) {
-  .home:global(.page-container.home-page) {
-    width: calc(100% - 16px);
   }
 }

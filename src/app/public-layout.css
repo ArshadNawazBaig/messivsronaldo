@@ -13,18 +13,24 @@
 .penalty-coverage caption { padding-block: 12px; text-align: start; font-size: 13px; color: var(--muted); }
 .penalty-inputs { display: flex; flex-wrap: wrap; gap: 8px 24px; font-variant-numeric: tabular-nums; }
 :root {
-  --page-max-width: 1280px;
-  --page-gutter: clamp(24px,3.1vw,44px);
+  --page-max-width: 960px;
+  --page-gutter: 24px;
+  --page-width: min(var(--page-max-width), 100% - 2 * var(--page-gutter));
 }
-.site-masthead,
-.primary-navigation,
-.site-body .page-container {
-  max-width: var(--page-max-width);
-  padding-inline: var(--page-gutter);
+@media (max-width: 760px) {
+  :root { --page-gutter: 14px; }
 }
+@media (max-width: 580px) {
+  :root { --page-gutter: 11px; }
+}
+@media (max-width: 369px) {
+  :root { --page-gutter: 8px; }
+}
+.rivalry-bar,
+.site-body .page-container,
+.site-body .rivalry-status,
 .site-body .site-footer {
-  width: calc(100% - 2 * var(--page-gutter));
-  max-width: calc(var(--page-max-width) - 2 * var(--page-gutter));
+  width: var(--page-width);
   margin-inline: auto;
   padding-inline: 0;
 }
@@ -127,7 +133,6 @@
 .site-body .year-table tbody :is(th,td) { font-family: var(--font-reading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .site-body .page-container table tbody tr:hover { background: transparent; }
 @media (max-width:720px) {
-  :root { --page-gutter: 20px; }
   .site-body { --section-space: 36px; --panel-space: 20px; --section-heading-size: 22px; }
   .site-body .page-intro p { font-size: 14px; }
   .site-body .page-container { padding-block: 24px 36px; }
@@ -139,7 +144,6 @@
   .site-body .year-table thead th { font-size: 10px; }
 }
 @media (max-width:380px) {
-  :root { --page-gutter: 16px; }
   .site-body { --panel-space: 16px; }
 }
 @media (max-width:360px) {
