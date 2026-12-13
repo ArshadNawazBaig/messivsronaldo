@@ -12,9 +12,10 @@ export const statusStyles = `
 .rivalry-status h1{font-family:"Exo 2",var(--font-headline,RivalryHeading),sans-serif;font-style:italic;text-transform:uppercase;font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:23px 0}
 .rivalry-status p{font-size:14px;line-height:1.8;max-width:490px;margin:0;color:var(--status-muted)}
 .rivalry-status-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.rivalry-status-actions a,.rivalry-status-actions button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 18px;border:1px solid #354152;background:#1c2430;color:var(--status-text);box-shadow:inset 0 1px 0 #ffffff09,0 2px 3px #0002;text-decoration:none;font:600 13px "Exo 2",var(--font-body,Arial),sans-serif;cursor:pointer;border-radius:10px}
+:where(.rivalry-status-actions) :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 18px;border:1px solid #354152;background:#1c2430;color:var(--status-text);box-shadow:inset 0 1px 0 #ffffff09,0 2px 3px #0002;text-decoration:none;font:600 13px "Exo 2",var(--font-body,Arial),sans-serif;cursor:pointer;border-radius:10px}
+.rivalry-status-actions .action-button{border-radius:var(--pill-radius,100px);min-height:44px}
 .rivalry-status-actions svg{color:#d1fe17}
-.rivalry-status-actions :is(a,button):hover{border-color:#516077;background:#252f3e}
+:where(.rivalry-status-actions) :is(a,button):hover{border-color:#516077;background:#252f3e}
 .rivalry-status-actions .rivalry-status-secondary{background:transparent;color:var(--status-text);border-color:var(--status-line)}
 .rivalry-status a:focus-visible,.rivalry-status button:focus-visible,.rivalry-status-header a:focus-visible{outline:2px solid #d1fe17;outline-offset:4px}
 .rivalry-status-pitch{aspect-ratio:2;position:relative;border-radius:14px;display:grid;place-items:center;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse 38% 80% at 10% 50%,#00dcd429,transparent),radial-gradient(ellipse 38% 80% at 90% 50%,#ff256729,transparent),#0d131e}

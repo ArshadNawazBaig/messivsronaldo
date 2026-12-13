@@ -99,7 +99,7 @@ export function AboutRivalry({ career }: { career: Scope }) {
       </div>
       <div>
         <h2>Using our numbers</h2>
-        <p>You can download a chart from the season comparison. If you quote our analysis, credit The Rivalry and link to the comparison so readers can check the figures.</p>
+        <p>If you quote our analysis, credit The Rivalry and link to the comparison so readers can check the figures.</p>
         <Link href="/terms#using-the-content">Read our sharing guidelines <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </div>
     </section>

@@ -36,6 +36,40 @@ test("header, footer and menu follow the main content edges", async ({ page }) =
   }
 });
 
+test("mobile shortcuts and More stay flush with the bottom on scroll and resize", async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile, "The desktop links are in the header.");
+  if (browserName === "chromium") {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 34 } });
+  }
+  await page.goto("/");
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+  const nav = page.getByRole("navigation", { name: "Comparisons", exact: true });
+  const more = page.getByRole("button", { name: "Open menu" });
+  const checkPosition = async () => {
+    const bar = (await nav.boundingBox())!;
+    const button = (await more.boundingBox())!;
+    const { width, height } = page.viewportSize()!;
+    expect(bar.x).toBe(0);
+    expect(bar.width).toBeCloseTo(width, 0);
+    expect(bar.y + bar.height).toBeCloseTo(height, 0);
+    expect(button.y + button.height).toBeCloseTo(height, 0);
+    const icon = (await more.locator("svg").boundingBox())!;
+    expect(icon.y).toBeCloseTo((await nav.locator("svg").first().boundingBox())!.y, 0);
+    if (browserName === "chromium") expect(icon.y + icon.height).toBeLessThan(height - 34);
+    return bar;
+  };
+  await checkPosition();
+  await page.setViewportSize({ width: 360, height: 568 });
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  const bar = await checkPosition();
+  const footer = (await page.locator(".footer-bottom").boundingBox())!;
+  expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+  await more.tap();
+  const menu = (await page.locator("#main-navigation").boundingBox())!;
+  expect(menu.y + menu.height).toBeLessThan(bar.y);
+});
+
 test("statistics are available in HTML without JavaScript", async ({ request }) => {
   const response = await request.get("/champions-league");
   expect(response.status()).toBe(200);
@@ -259,8 +293,7 @@ test("calendar explorer includes current years, restores filters and handles no 
   await page.getByRole("checkbox", { name: "Per 90 minutes" }).check();
   await chooseOption(page, "Calendar year", "2002");
   await expect(page.locator("[data-focus-score]").first()).toHaveText("—");
-  await expect(page.getByRole("button", { name: "Download chart", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Download image:/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /download/i })).toHaveCount(0);
   await chooseOption(page, "Calendar year", "All years · 2002–2026");
   await chooseOption(page, "Calendar statistic", "Goals");
   await page.getByRole("button", { name: "Club + country", exact: true }).click();

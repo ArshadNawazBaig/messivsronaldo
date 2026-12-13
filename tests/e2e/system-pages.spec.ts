@@ -50,6 +50,21 @@ test("policy pages, directory and footer work under both system color schemes an
   await expect(page.locator("#fair-use-of-the-site")).toBeInViewport();
 });
 
+test("the 404 overview link uses the rounded action style and respects motion preferences", async ({ page, isMobile }) => {
+  for (const path of ["/404", "/seasons/no-such-year"]) {
+    await page.goto(path);
+    const back = page.getByRole("link", { name: "Back to the overview" });
+    await expect(back).toHaveAttribute("href", "/");
+    await expect(back).toHaveCSS("border-radius", "100px");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await back.hover();
+    const animation = () => back.evaluate(el => getComputedStyle(el, "::after").animationName);
+    expect(await animation()).toBe(isMobile ? "none" : "football-roll");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await animation()).toBe("none");
+  }
+});
+
 test("unknown routes return a branded 404 and let visitors recover", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

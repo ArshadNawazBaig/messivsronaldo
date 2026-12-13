@@ -94,7 +94,7 @@ export default async function ContentPage({ params }: {
     {slug === "career-timeline" && <TimelineWithMatches/>}
     {archiveView && <MatchArchive view={archiveView}/>}
     {slug === "compare-seasons" && <SeasonComparison />}
-    {slug === "compare" && <div className="archive-link"><Link href="/compare-seasons">Compare different seasons and download a chart</Link></div>}
+    {slug === "compare" && <div className="archive-link"><Link href="/compare-seasons">Compare different seasons</Link></div>}
     {slug === "milestone-planner" && <MilestonePlanner/>}
     {slug === "scoring-calculator" && <><ScoringCalculator /><EditorialCards limit={3} calculatorsOnly/></>}
     {slug === "records" && <><CurrentHighlights /><RaceProgress current={liveData.scopes.career.goals} /></>}

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile } from "node:fs/promises";
 
 test("match views have crawlable results, distinct canonicals and internal links", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
@@ -46,12 +45,7 @@ test("opponent goals, competition filters and knockout evidence survive navigati
   await page.getByRole("option", { name: "Final", exact: true }).click();
   await expect(results.getByRole("listitem")).toHaveCount(9);
   await expect(results).toContainText("1–1 Atlético de Madrid");
-  const [file] = await Promise.all([
-    page.waitForEvent("download"),
-    panel.getByRole("button", { name: "Download chart", exact: true }).click(),
-  ]);
-  const png = await readFile((await file.path())!);
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1600,1000]);
+  await expect(panel.getByRole("button", { name: /download/i })).toHaveCount(0);
   const violations = (await new AxeBuilder({page}).include('[aria-label="Match explorer"]').analyze()).violations;
   expect(violations.filter(v => ["critical","serious"].includes(v.impact ?? "")).map(v => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();

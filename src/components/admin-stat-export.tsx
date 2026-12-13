@@ -79,6 +79,10 @@ export function AdminExportProvider({
   );
 }
 
+export function useCanExportStats() {
+  return useContext(Context) !== null;
+}
+
 export function StatImageButton({
   stat,
   stats,

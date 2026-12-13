@@ -1,7 +1,7 @@
 import { getArticleNavigation } from '@/lib/blog/server';
 import { DataProvider } from '@/components/data-provider';
 import { getStatsPayload } from '@/lib/server-data';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { fontVariables } from '@/app/fonts';
 import '@/app/globals.css';
 import '@/app/editorial.css';
@@ -19,11 +19,13 @@ import { publisherConfiguration } from '@/lib/publisher-config';
 import { socialImageAlt, socialImagePath } from '@/lib/social-image';
 
 const publisher = publisherConfiguration(process.env);
+export const viewport: Viewport = { viewportFit: 'cover' };
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Messi vs Ronaldo: Goals, Stats & Perspective',
   description:
-    'Compare Messi and Ronaldo’s goals, assists and trophies. Explore individual matches, compare seasons and download charts for club and international football.',
+    'Compare Messi and Ronaldo’s goals, assists and trophies. Explore individual matches and compare seasons for club and country.',
   robots: {
     index: indexable,
     follow: true,

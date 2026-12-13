@@ -1,4 +1,5 @@
 import { fontVariables } from "@/app/fonts";
+import "@/app/controls.css";
 import { StatusScreen } from "@/components/status-screen";
 import { missingPageMetadata } from "@/lib/site";
 import Link from "next/link";

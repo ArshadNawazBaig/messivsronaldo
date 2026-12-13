@@ -14,17 +14,18 @@
 .penalty-inputs { display: flex; flex-wrap: wrap; gap: 8px 24px; font-variant-numeric: tabular-nums; }
 :root {
   --page-max-width: 960px;
-  --page-gutter: 24px;
+  --page-spacing: 24px;
+  --page-gutter: max(var(--page-spacing), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --page-width: min(var(--page-max-width), 100% - 2 * var(--page-gutter));
 }
 @media (max-width: 760px) {
-  :root { --page-gutter: 14px; }
+  :root { --page-spacing: 14px; }
 }
 @media (max-width: 580px) {
-  :root { --page-gutter: 11px; }
+  :root { --page-spacing: 11px; }
 }
 @media (max-width: 369px) {
-  :root { --page-gutter: 8px; }
+  :root { --page-spacing: 8px; }
 }
 .rivalry-bar,
 .site-body .page-container,

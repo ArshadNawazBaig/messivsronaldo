@@ -1,18 +1,7 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile } from "node:fs/promises";
 
-async function saveChart(page: Page, panel: Locator) {
-  const download = page.waitForEvent("download");
-  await panel.getByRole("button", { name: "Download chart", exact: true }).click();
-  const image = await download;
-  const data = await readFile((await image.path())!);
-  expect(data.subarray(1, 4).toString()).toBe("PNG");
-  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1600, 1000]);
-  return { name: image.suggestedFilename(), data };
-}
-
-test("independent period selections, scoring rates, sharing and PNG export", async ({ page }) => {
+test("visitors can select periods, compare rates and share without image downloads", async ({ page }) => {
   await page.goto("/compare-seasons");
   const tool = page.getByRole("region", { name: "Season comparison" });
   const scores = tool.locator("tbody tr").first().locator("td");
@@ -31,8 +20,7 @@ test("independent period selections, scoring rates, sharing and PNG export", asy
   await page.goto(link);
   await page.reload();
   await expect(scores.first()).toHaveText("1.00");
-  const chart = await saveChart(page, tool);
-  expect(chart.name).toMatch(/2016-vs-2013-goals-per-90\.png$/);
+  await expect(tool.getByRole("button", { name: /download/i })).toHaveCount(0);
   await tool.getByRole("button", { name: "Club seasons" }).click();
   await tool.getByRole("combobox", { name: "Messi season" }).click();
   await page.getByRole("option", { name: "2002/03", exact: true }).click();
@@ -50,17 +38,15 @@ test("independent period selections, scoring rates, sharing and PNG export", asy
   expect(result.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
 });
 
-test("the exported PNG follows chart selection, scope, metric and style", async ({ page }) => {
+test("visitors can explore charts without image download controls", async ({ page }) => {
   await page.goto("/seasons/2016#scope=club&metric=assists&per90=1");
   const chart = page.locator("[data-interactive-chart]");
   await expect(chart.locator("[data-heading]")).toContainText("Assists");
-  const line = await saveChart(page, chart);
-  expect(line.name).toContain("calendar-years-club-assists-90-min-2016-line");
+  await expect(chart.getByRole("button", { name: /download/i })).toHaveCount(0);
   await chart.getByRole("button", { name: "Bars" }).click();
   await chart.getByRole("img").press("ArrowRight");
-  const bars = await saveChart(page, chart);
-  expect(bars.name).toContain("2017-bars");
-  expect(line.data.equals(bars.data)).toBe(false);
+  await expect(chart.locator('[aria-live="polite"]')).toContainText("2017");
+  await expect(chart.getByRole("button", { name: /download/i })).toHaveCount(0);
 });
 
 test("season discovery and competition-specific titles work without scripts", async ({ browser, baseURL, request }) => {

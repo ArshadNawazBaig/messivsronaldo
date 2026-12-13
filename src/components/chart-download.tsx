@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import type { ChartImage } from "@/lib/chart-image";
+import { useCanExportStats } from "./admin-stat-export";
 import styles from "./chart-download.module.css";
 
 export function ChartDownload({ chart }: { chart: ChartImage }) {
+  const canExport = useCanExportStats();
   const [state, setState] = useState<"ready" | "saving" | "error">("ready");
+  if (!canExport) return null;
+
   async function save() {
     setState("saving");
     try {

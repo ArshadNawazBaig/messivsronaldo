@@ -44,8 +44,7 @@ test("timeline filters, cumulative totals, keyboard exploration, table and share
   await expect(tool.getByRole("row", { name: "2013 136 132", exact: true })).toBeVisible();
   await tool.getByRole("slider").focus(); await page.keyboard.press("Home");
   await expect(tool.getByRole("slider")).toHaveAttribute("aria-valuetext", "2012");
-  await expect(tool.getByRole("button", { name: "Download chart", exact: true })).toBeVisible();
-  await expect(tool.getByRole("button", { name: /^Download image:/ })).toHaveCount(0);
+  await expect(tool.getByRole("button", { name: /download/i })).toHaveCount(0);
   await page.goto(await sharedComparison(tool));
   await expect(tool.getByRole("checkbox")).toBeChecked();
   await expect(tool.getByTestId("timeline-messi-total")).toHaveText("136");

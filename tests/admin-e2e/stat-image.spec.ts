@@ -30,6 +30,44 @@ function dimensions(buffer: Buffer) {
   expect(buffer.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
 }
+test("only admins see chart downloads and the exported PNG follows the selected data", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Download chart", exact: true });
+  async function saveChart() {
+    const download = page.waitForEvent("download");
+    await button.click();
+    const image = await download;
+    const data = await readFile((await image.path())!);
+    expect(dimensions(data)).toEqual([1600, 1000]);
+    return { name: image.suggestedFilename(), data };
+  }
+
+  await page.goto("/compare-seasons#mode=year&messi=2016&ronaldo=2013&per90=1");
+  await expect(button).toHaveCount(0);
+  await login(page);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Per 90", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect((await saveChart()).name).toMatch(/2016-vs-2013-goals-per-90\.png$/);
+
+  await page.goto("/big-games#competition=Champions+League&stage=Final");
+  await expect(page.getByRole("combobox", { name: "Round" })).toContainText("Final");
+  expect((await saveChart()).name).toContain("champions-league-final");
+
+  await page.goto("/seasons/2016#scope=club&metric=assists&per90=1");
+  const chart = page.locator("[data-interactive-chart]");
+  await expect(chart.locator("[data-heading]")).toContainText("Assists");
+  const line = await saveChart();
+  expect(line.name).toContain("calendar-years-club-assists-90-min-2016-line");
+  await chart.getByRole("button", { name: "Bars" }).click();
+  await chart.getByRole("img").press("ArrowRight");
+  const bars = await saveChart();
+  expect(bars.name).toContain("2017-bars");
+  expect(line.data.equals(bars.data)).toBe(false);
+
+  await page.request.post("/api/admin/logout", { headers: { origin }, data: {} });
+  await page.reload();
+  await expect(button).toHaveCount(0);
+});
+
 test("exports require an active admin session and same-origin request", async ({
   page,
 }) => {

@@ -7,7 +7,7 @@ import { clubSeasons } from "@/lib/club-seasons";
 import { pageMetadata } from "@/lib/site";
 
 const title = "Messi vs Ronaldo by Club Season – Goals, Assists & Stats";
-const description = "Compare Messi and Ronaldo across all club competitions from 2002/03 to 2026/27. Explore goals, assists and goals per 90 or download a chart.";
+const description = "Compare Messi and Ronaldo across all club competitions from 2002/03 to 2026/27. Explore goals, assists and goals per 90 by season.";
 export async function generateMetadata() { return pageMetadata(title, description, "/club-stats"); }
 
 export default function ClubSeasonsPage() {

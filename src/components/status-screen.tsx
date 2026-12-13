@@ -15,7 +15,7 @@ export function StatusScreen({ notFound = false, onRetry }: {
         <div className="rivalry-status-actions">
           {onRetry && <button onClick={onRetry}><RotateCcw size={16} aria-hidden="true"/>Try again</button>}
           {/* Full navigation can also recover from a client router error. */}
-          <a className={onRetry ? "rivalry-status-secondary" : undefined} href="/">Back to the overview<ArrowRight size={16} aria-hidden="true"/></a>
+          <a className={onRetry ? "rivalry-status-secondary" : "action-button"} href="/">Back to the overview<ArrowRight size={16} aria-hidden="true"/></a>
         </div>
       </div>
       <div className="rivalry-status-pitch" aria-hidden="true"><span>{notFound ? "404" : "500"}</span></div>

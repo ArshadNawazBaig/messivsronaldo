@@ -8,7 +8,7 @@ import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { getPublishedData } from "@/lib/server-data";
 import { seasons } from "@/lib/seasons";
 import { pageMetadata } from "@/lib/site";
-export async function generateMetadata() { return pageMetadata("Messi vs Ronaldo by Year: 2002–2026 Goals & Assists", "Compare Messi and Ronaldo by calendar year. Filter goals and assists by club, country or league, view per-90 rates and download a chart.", "/seasons"); }
+export async function generateMetadata() { return pageMetadata("Messi vs Ronaldo by Year: 2002–2026 Goals & Assists", "Compare Messi and Ronaldo by calendar year. Filter goals and assists by club, country or league and view per-90 rates.", "/seasons"); }
 export default async function SeasonsPage() {
     const { calendarYears } = await getPublishedData();
     return <div className="page-container inner-page">

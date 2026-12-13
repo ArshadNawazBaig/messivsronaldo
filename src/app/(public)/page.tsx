@@ -20,7 +20,7 @@ export async function generateMetadata() {
   const { scopes } = await getPublishedData();
   return pageMetadata(
     homeTitle,
-    `Messi has ${scopes.career.goals.messi} career goals and Ronaldo has ${scopes.career.goals.ronaldo}. Compare assists, trophies and scoring rates for club and country, or download a season comparison.`,
+    `Messi has ${scopes.career.goals.messi} career goals and Ronaldo has ${scopes.career.goals.ronaldo}. Compare assists, trophies and scoring rates by season, club and country.`,
     "/"
   );
 }
