@@ -71,19 +71,19 @@ function PlayerCell({ row, player, decimals }: { row: ComparisonRow; player: Pla
   );
 }
 
-type TableProps = {
+type FrameProps = {
   title: string;
-  rows: ComparisonRow[];
   heading?: string;
   periods?: Record<PlayerId, string>;
   showCaption?: boolean;
-  emptyMessage?: string;
 };
 
-export function ComparisonTable({ title, rows, heading = "Statistic", periods, showCaption, emptyMessage }: TableProps) {
+export function ComparisonTableFrame({
+  title, heading = "Statistic", periods, showCaption, className = "", children,
+}: FrameProps & { className?: string; children: ReactNode }) {
   return (
     <div className={`stats-table-wrap ${styles.wrap}`}>
-      <table className={`stats-table ${styles.table}`} dir="ltr">
+      <table className={`stats-table ${styles.table} ${className}`} dir="ltr">
         <caption className={showCaption ? undefined : "sr-only"} dir="auto">{title}</caption>
         <thead>
           <tr>
@@ -92,24 +92,37 @@ export function ComparisonTable({ title, rows, heading = "Statistic", periods, s
             <th scope="col"><span>Cristiano </span>Ronaldo{periods && <small>{periods.ronaldo}</small>}</th>
           </tr>
         </thead>
-        <tbody>
-          {!rows.length && <tr><td colSpan={3}>{emptyMessage}</td></tr>}
-          {rows.map(row => {
-            const decimals = comparisonPrecision(row.values, row.decimals);
-            return (
-              <tr key={row.id ?? row.label} data-metric={row.id}>
-                <PlayerCell row={row} player="messi" decimals={decimals} />
-                <th scope="row" dir="auto">
-                  {row.label}
-                  {row.coverage && <small className="metric-coverage">{row.coverage}</small>}
-                  {row.action}
-                </th>
-                <PlayerCell row={row} player="ronaldo" decimals={decimals} />
-              </tr>
-            );
-          })}
-        </tbody>
+        {children}
       </table>
     </div>
+  );
+}
+
+export function ComparisonStatRow({ row, headerId }: { row: ComparisonRow; headerId?: string }) {
+  const decimals = comparisonPrecision(row.values, row.decimals);
+  return (
+    <tr data-metric={row.id}>
+      <PlayerCell row={row} player="messi" decimals={decimals} />
+      <th id={headerId} scope="row" dir="auto">
+        {row.label}
+        {row.coverage && <small className="metric-coverage">{row.coverage}</small>}
+        {row.action}
+      </th>
+      <PlayerCell row={row} player="ronaldo" decimals={decimals} />
+    </tr>
+  );
+}
+
+export function ComparisonTable({ rows, emptyMessage, ...frame }: FrameProps & {
+  rows: ComparisonRow[];
+  emptyMessage?: string;
+}) {
+  return (
+    <ComparisonTableFrame {...frame}>
+      <tbody>
+        {!rows.length && <tr><td colSpan={3}>{emptyMessage}</td></tr>}
+        {rows.map(row => <ComparisonStatRow key={row.id ?? row.label} row={row} />)}
+      </tbody>
+    </ComparisonTableFrame>
   );
 }

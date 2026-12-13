@@ -2763,33 +2763,33 @@ dialog::backdrop {
 .year-table-wrap {
   overflow-x: auto;
 }
-.year-table {
+.calendar-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 530px;
   font-variant-numeric: tabular-nums;
 }
-.year-table th,
-.year-table td {
+.calendar-table th,
+.calendar-table td {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   text-align: right;
   font-size: 13px;
 }
-.year-table th:first-child,
-.year-table td:first-child {
+.calendar-table th:first-child,
+.calendar-table td:first-child {
   text-align: left;
 }
-.year-table thead th {
+.calendar-table thead th {
   font-size: 10px;
   letter-spacing: 0.05em;
   color: var(--muted);
 }
-.year-table th a {
+.calendar-table th a {
   font-weight: 650;
   color: var(--text);
 }
-.year-table small {
+.calendar-table small {
   display: block;
   font-size: 10px;
   color: var(--muted);
@@ -2843,17 +2843,6 @@ dialog::backdrop {
 .club-card > a {
   font-size: 11px;
   color: var(--muted);
-}
-.trophy-table td,
-.trophy-table th {
-  vertical-align: top;
-}
-.trophy-table th:first-child {
-  width: 64%;
-}
-.trophy-table small {
-  font-weight: 400;
-  line-height: 1.7;
 }
 .archive-link {
   margin: 24px 0;
@@ -2924,15 +2913,12 @@ dialog::backdrop {
   .club-columns {
     grid-template-columns: 1fr;
   }
-  .year-table th,
-  .year-table td {
+  .calendar-table th,
+  .calendar-table td {
     padding: 14px;
   }
   .year-legend {
     flex-wrap: wrap;
-  }
-  .trophy-table {
-    min-width: 430px;
   }
 }
 

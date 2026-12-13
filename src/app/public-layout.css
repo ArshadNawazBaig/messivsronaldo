@@ -87,10 +87,9 @@
 .site-body .year-table-wrap:has(> .calendar-table) { direction: ltr; }
 .site-body .panel > .year-table-wrap:focus-visible { outline-offset: -2px; }
 /* Content length must not move the comparison columns between periods or filters. */
-.site-body .year-table { table-layout: fixed; }
-.site-body .year-table :is(th,td) { padding-inline: clamp(8px,1.5vw,20px); text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
-.site-body .year-table:not(.calendar-table) tr > :first-child { text-align: start; padding-inline-start: 0; }
-.site-body .year-table :is(.messi-text,.ronaldo-text) { white-space: nowrap; }
+.site-body .calendar-table { table-layout: fixed; }
+.site-body .calendar-table :is(th,td) { padding-inline: clamp(8px,1.5vw,20px); text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
+.site-body .calendar-table :is(.messi-text,.ronaldo-text) { white-space: nowrap; }
 .site-body .panel > .year-table-wrap table:not(:has(tfoot)) tbody tr:last-child > * { border-bottom: 0; }
 .site-body .panel > .year-table-wrap:last-child { padding-bottom: 12px; }
 .site-body .year-legend { padding: 16px 0; flex-wrap: wrap; gap: 10px 20px; border-top: 1px solid var(--border-subtle); }
@@ -124,8 +123,8 @@
 .site-body .club-card p { font-size: 13px; line-height: 1.75; }
 .site-body .club-stat-grid strong { font-weight: 650; font-variant-numeric: tabular-nums; }
 .site-body .club-stat-grid span { font-size: 10px; }
-.site-body .year-table thead th { font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .025em; }
-.site-body .year-table tbody :is(th,td) { font-family: var(--font-reading); font-weight: 500; font-variant-numeric: tabular-nums; }
+.site-body .calendar-table thead th { font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .025em; }
+.site-body .calendar-table tbody :is(th,td) { font-family: var(--font-reading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .site-body .page-container table tbody tr:hover { background: transparent; }
 @media (max-width:720px) {
   .site-body { --section-space: 36px; --panel-space: 20px; --section-heading-size: 22px; }
@@ -136,7 +135,7 @@
   .site-body .page-container .section-title-row { align-items: flex-start; }
   .site-body .comparison-toolbar .scope-tabs { gap: 20px; }
   .site-body .article-page .prose :is(p,li) { font-size: 15px; }
-  .site-body .year-table thead th { font-size: 10px; }
+  .site-body .calendar-table thead th { font-size: 10px; }
 }
 @media (max-width:380px) {
   .site-body { --panel-space: 16px; }

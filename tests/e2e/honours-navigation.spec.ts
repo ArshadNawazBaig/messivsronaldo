@@ -1,4 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function expectHonoursTableToFit(table: Locator) {
+  await table.evaluate(() => document.fonts.ready);
+  const overflow = await table.evaluate(el => {
+    const cells = [el.parentElement!, ...el.querySelectorAll("th, td, .metric-number")];
+    return cells.filter(cell => cell.scrollWidth > cell.clientWidth + 1).map(cell => cell.textContent);
+  });
+  expect(overflow).toEqual([]);
+}
 
 async function openHonours(page: Page) {
   if (!await page.locator("#nav-trigger-honours").isVisible()) await page.getByRole("button", { name: "Open menu" }).click();
@@ -34,7 +43,30 @@ test("honours uses the same accessible dropdown behavior as scoring records", as
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
 });
 
-test("award pages show scoped records, paired portraits and search metadata", async ({ page }) => {
+test("the trophy cabinet keeps both scores visible and lets readers reveal counting notes", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/honours");
+  const table = page.locator(".trophy-table");
+  const toggle = page.getByRole("switch", { name: "Show notes" });
+  const note = table.getByText(/Ronaldo's 2016 title is included/);
+  await expect(toggle).not.toBeChecked();
+  await expect(note).toBeHidden();
+  await expect(table.locator("tbody th")).toHaveCount(15);
+  await expect(table.locator("tbody tr").first().locator("td")).toHaveText(["4", "5"]);
+  await expect(table.getByRole("img", { name: /is tied for uefa super cup/ })).toHaveCount(2);
+  await expect(table.locator("tfoot td")).toHaveText(["49", "37"]);
+  await expectHonoursTableToFit(table);
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeChecked();
+  await expect(note).toBeVisible();
+  await expectHonoursTableToFit(table);
+  await toggle.click();
+  await expect(note).toBeHidden();
+});
+
+test("award pages show scoped records, paired portraits and search metadata", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const [slug, messi, ronaldo] of [["ballon-dor", "8", "5"], ["golden-boots", "6", "4"], ["man-of-the-match", "333", "168"], ["fifa-awards", "3", "2"], ["uefa-awards", "2", "3"]]) {
@@ -44,7 +76,17 @@ test("award pages show scoped records, paired portraits and search metadata", as
     await expect(page.locator("#page-introduction img")).toHaveCount(2);
     await expect(page.locator('[data-focus-score="messi"]')).toHaveText(messi);
     await expect(page.locator('[data-focus-score="ronaldo"]')).toHaveText(ronaldo);
-    await expect(page.locator(".year-table thead th")).toHaveCount(3);
+    const table = page.locator(".year-table");
+    await expect(table.locator("thead th")).toHaveCount(3);
+    await expectHonoursTableToFit(table);
+    if (slug === "man-of-the-match") {
+      await expect(table.locator("tbody td")).toHaveText([messi, ronaldo, "51%", "30%"]);
+      await expect(table.locator("tfoot")).toHaveCount(0);
+    } else {
+      await expect(table.locator("tfoot td")).toHaveText([messi, ronaldo]);
+      await expect(table.locator('tbody td[data-player="messi"]').getByText("Winner")).toHaveCount(Number(messi));
+      await expect(table.locator('tbody td[data-player="ronaldo"]').getByText("Winner")).toHaveCount(Number(ronaldo));
+    }
     await expect(page.getByRole("columnheader", { name: "Evidence", exact: true })).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/${slug}$`));
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);

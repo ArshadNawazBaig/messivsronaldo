@@ -109,9 +109,9 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.table tbody tr:last-child > * { border-bottom: 0; }
-.table tbody tr:last-child > :first-child { border-bottom-left-radius: 10px; }
-.table tbody tr:last-child > :last-child { border-bottom-right-radius: 10px; }
+.table tbody:last-child tr:last-child > * { border-bottom: 0; }
+.table tbody:last-child tr:last-child > :first-child { border-bottom-left-radius: 10px; }
+.table tbody:last-child tr:last-child > :last-child { border-bottom-right-radius: 10px; }
 .table tbody tr:is(:hover, :focus-within) > * {
   background: color-mix(in srgb, var(--text) 3%, var(--panel));
 }
