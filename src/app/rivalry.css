@@ -348,7 +348,7 @@
 .comparison-feed .answer-card {
   margin-bottom: 0;
 }
-.rivalry-header + .site-body .comparison:not(:has(.comparison-feed)) .comparison-filters {
+.rivalry-header + .site-body .comparison:not(:has(.comparison-feed)) > .comparison-filters {
   margin-bottom: 18px;
 }
 @media (max-width: 760px) {

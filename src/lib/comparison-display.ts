@@ -1,4 +1,10 @@
-import { players, type GoalMode, type Metric, type Pair, type Scope } from "./football";
+import { players, type GoalMode, type Metric, type MetricGroup, type Pair, type Scope, type ScopeId } from "./football";
+
+export function comparisonHash(scope: ScopeId, mode: GoalMode, view: MetricGroup | "all", differences = false) {
+  const params = new URLSearchParams({ scope, mode, view });
+  if (differences) params.set("different", "1");
+  return `#${params}`;
+}
 
 // Keep the full verification dates in the published records and exports.
 // Public comparisons only need a note when the figures cover fewer matches.

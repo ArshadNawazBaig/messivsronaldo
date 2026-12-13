@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode, type Ref } from "react";
-import { ChevronDown, ChevronRight, Info, Lightbulb } from "lucide-react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { ChevronRight, Info, Lightbulb } from "lucide-react";
 import {
+  comparisonHash,
   comparisonInsight,
   comparisonMetrics,
   coverageLabel,
@@ -15,6 +16,7 @@ import type { StatImage } from "@/lib/stat-image";
 import { StatImageButton } from "./admin-stat-export";
 import { AppImage } from "./app-image";
 import { useFootballData } from "./data-provider";
+import { StatsSheet } from "./stats-sheet";
 import Link from "./public-link";
 import styles from "./comparison-card.module.css";
 
@@ -34,6 +36,9 @@ const titles: Record<ScopeId, [string, string]> = {
   "2026": ["2026 so far", "Club and country"],
 };
 const sides = ["messi", "ronaldo"] as const;
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 function StatLine({ metric, label, incomplete }: { metric: Metric; label: string; incomplete: boolean }) {
   const { messi, ronaldo } = metric.values;
@@ -175,7 +180,9 @@ type CardProps = {
   onModeChange: (mode: GoalMode) => void;
   children?: ReactNode;
   linkToTable?: boolean;
-  detailsRef?: Ref<HTMLDetailsElement>;
+  shareHash: string;
+  sheetOpen: boolean;
+  onSheetOpenChange: (open: boolean) => void;
 };
 
 export function ComparisonCard({
@@ -184,8 +191,11 @@ export function ComparisonCard({
   onModeChange,
   children,
   linkToTable,
-  detailsRef,
+  shareHash,
+  sheetOpen,
+  onSheetOpenChange,
 }: CardProps) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const { scopes, baselineDate } = useFootballData();
   const scope = scopes[scopeId];
   const metrics = comparisonMetrics(scope, mode, baselineDate);
@@ -245,6 +255,18 @@ export function ComparisonCard({
       </span>
     </span>
   );
+  const units = (
+    <div className={`segment-control ${styles.tools}`} role="group" aria-label={`${title} units`}>
+      {(["total", mode === "per-game" ? "per-game" : "per-90"] as const).map((unit) => (
+        <button key={unit} aria-pressed={mode === unit} onClick={() => onModeChange(unit)}>
+          {displayModes[unit]}
+        </button>
+      ))}
+    </div>
+  );
+  const table = children ?? <DetailTable metrics={metrics} mode={mode} />;
+  const buttonLabel = <>All stats <ChevronRight size={16} aria-hidden="true" /></>;
+  const buttonStyle = `football-hover ${styles.detailButton}`;
   return (
     <section className={styles.card} data-comparison-card={scopeId} aria-label={title}>
       <div className={styles.cardHead}>
@@ -262,13 +284,7 @@ export function ComparisonCard({
           </div>
           <p className={styles.scopeNote}>{subtitle}</p>
         </div>
-        <div className={`segment-control ${styles.tools}`} role="group" aria-label={`${title} units`}>
-          {(["total", mode === "per-game" ? "per-game" : "per-90"] as const).map((unit) => (
-            <button key={unit} aria-pressed={mode === unit} onClick={() => onModeChange(unit)}>
-              {displayModes[unit]}
-            </button>
-          ))}
-        </div>
+        {units}
       </div>
       {info && (
         <div className={styles.info}>
@@ -294,32 +310,31 @@ export function ComparisonCard({
           )}
         </div>
       </div>
-      {linkToTable ? (
-        <div className={styles.tail}>
-          {takeaway}
-          <a
-            className={`football-hover ${styles.detailButton}`}
-            href="#statistics"
-            onClick={(event) => {
-              event.preventDefault();
-              const table = document.getElementById("statistics");
-              table?.focus({ preventScroll: true });
-              table?.scrollIntoView({ block: "start" });
-            }}
-          >
-            All stats <ChevronDown size={16} aria-hidden="true" />
-          </a>
-        </div>
-      ) : (
-        <details ref={detailsRef} className={styles.details}>
+      {/* Keep a native disclosure or an in-page link when scripts are unavailable. */}
+      {!ready && !linkToTable ? (
+        <details className={styles.details}>
           <summary className={styles.tail} aria-label={`All stats for ${title}`} aria-description={insight}>
             {takeaway}
-            <span className={`football-hover ${styles.detailButton}`}>
-              All stats <ChevronDown size={16} aria-hidden="true" />
-            </span>
+            <span className={buttonStyle}>{buttonLabel}</span>
           </summary>
-          {children ?? <DetailTable metrics={metrics} mode={mode} />}
+          {table}
         </details>
+      ) : (
+        <div className={styles.tail}>
+          {takeaway}
+          {ready ? (
+            <StatsSheet
+              title={title}
+              open={sheetOpen}
+              onOpenChange={onSheetOpenChange}
+              shareHash={shareHash}
+              trigger={<button type="button" className={buttonStyle} aria-label={`All stats for ${title}`}>{buttonLabel}</button>}
+            >
+              {!children && units}
+              {table}
+            </StatsSheet>
+          ) : <a className={buttonStyle} href="#statistics">{buttonLabel}</a>}
+        </div>
       )}
     </section>
   );
@@ -327,5 +342,15 @@ export function ComparisonCard({
 
 export function AdditionalCard({ scopeId }: { scopeId: ScopeId }) {
   const [mode, setMode] = useState<GoalMode>("total");
-  return <ComparisonCard scopeId={scopeId} mode={mode} onModeChange={setMode} />;
+  const [sheetOpen, setSheetOpen] = useState(false);
+  return (
+    <ComparisonCard
+      scopeId={scopeId}
+      mode={mode}
+      onModeChange={setMode}
+      sheetOpen={sheetOpen}
+      onSheetOpenChange={setSheetOpen}
+      shareHash={comparisonHash(scopeId, mode, "all")}
+    />
+  );
 }

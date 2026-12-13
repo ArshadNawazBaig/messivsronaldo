@@ -38,7 +38,7 @@ test("every comparison route loads the same styled and working options", async (
       if (focusMetric) {
         await expect(page.locator('[data-focus-score="messi"]').locator("..")).toContainText(focusLabels[focusMetric]);
       } else {
-        await expect(page.locator("[data-comparison-card]").first().getByRole("button", { name: "Totals" })).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator("[data-comparison-card]").first().getByRole("button", { name: "Totals", includeHidden: true })).toHaveAttribute("aria-pressed", "true");
       }
       await expect(page).toHaveURL(new RegExp(`scope=${scope}&mode=total&view=`));
       await options.getByRole("button", { name: "Done", exact: true }).click();
@@ -97,7 +97,7 @@ test("options support keyboard selection, persist settings and reset without cha
   await expect(page.getByRole("rowheader", { name: "Penalty goals", exact: true })).toBeVisible();
 
   await trigger.click();
-  await page.locator("#page-introduction h1").click();
+  await page.getByRole("dialog", { name: /stats$/i }).getByRole("heading").click();
   await expect(options).not.toBeVisible();
 });
 

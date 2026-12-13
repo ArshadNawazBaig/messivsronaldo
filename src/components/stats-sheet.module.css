@@ -1,0 +1,126 @@
+.overlay,
+.sheet {
+  position: fixed;
+  inset: 0;
+}
+.overlay {
+  z-index: 78;
+  background: #0009;
+}
+.sheet {
+  z-index: 79;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  isolation: isolate;
+  text-align: start;
+}
+.header {
+  flex: none;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--border);
+  background: var(--rivalry-chrome);
+}
+.bar,
+.content {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "heading actions close";
+  gap: 16px 28px;
+  align-items: center;
+  padding-block: 20px;
+}
+.heading { grid-area: heading; }
+.heading h2 {
+  margin: 4px 0 0;
+  font-size: clamp(24px, 3.5vw, 34px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.close {
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--control-face);
+  color: var(--text);
+  border-radius: 50%;
+  border: 1px solid var(--control-edge);
+  cursor: pointer;
+}
+.close:hover { color: var(--accent); }
+.close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 60px 20px;
+  outline-offset: -3px;
+}
+.content {
+  padding-block: 18px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.sheet .content :global(.comparison-filters) { margin: 0; }
+.sheet .content :global(.comparison-toolbar) { flex-wrap: wrap; }
+.sheet .content :global(.comparison-toolbar .scope-tabs) { flex-wrap: wrap; row-gap: 4px; }
+.sheet .scroll .content :global(.numbers-panel.panel) {
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.content thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 0 1px var(--border);
+}
+@media (max-width: 760px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "heading close" "actions actions";
+    gap: 12px;
+    padding-block: 14px;
+  }
+  .content { padding-top: 12px; }
+}
+@media (max-width: 440px) {
+  .sheet .content :global(.comparison-toolbar .scope-tabs) {
+    column-gap: clamp(9px, 15vw - 38px, 20px);
+  }
+  .content :global(.stats-table .legend-dot) { display: none; }
+}
+@media (max-height: 480px) {
+  .bar { padding-block: 8px; gap: 6px 12px; }
+  .heading > span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { --sheet-offset: translateX(100%); }
+  .sheet[data-state="open"] { animation: slide 280ms cubic-bezier(.22, 1, .36, 1); }
+  .sheet[data-state="closed"] { animation: slideOut 180ms ease-in; }
+  .overlay[data-state="open"] { animation: fade 220ms ease-out; }
+  .overlay[data-state="closed"] { animation: fadeOut 180ms ease-in; }
+}
+@media (max-width: 760px) {
+  .sheet { --sheet-offset: translateY(100%); }
+}
+@keyframes slide { from { transform: var(--sheet-offset); } }
+@keyframes slideOut { to { transform: var(--sheet-offset); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }

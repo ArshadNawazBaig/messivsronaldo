@@ -27,7 +27,7 @@ test("the first card follows the selected competition and preserves appearances 
   await expect(page.getByRole("button", { name: "Options", exact: true })).toBeVisible();
 });
 
-test("the stacked comparisons have independent units and expandable tables", async ({ page, request }) => {
+test("the stacked comparisons have independent units and full-screen tables", async ({ page, request }) => {
   const { comparison } = await (await request.get("/api/comparison/club")).json();
   await page.goto("/");
   const career = primaryCard(page);
@@ -39,12 +39,70 @@ test("the stacked comparisons have independent units and expandable tables", asy
   );
   await expect(career.getByRole("button", { name: "Totals" })).toHaveAttribute("aria-pressed", "true");
   await expect(club.getByRole("table")).toBeHidden();
-  await club.locator("summary").press("Enter");
-  await expect(club.getByRole("columnheader", { name: "Per 90" })).toBeVisible();
+  const trigger = club.getByRole("button", { name: "All stats for Club career" });
+  await trigger.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Club career stats" });
+  await expect(sheet.getByRole("columnheader", { name: "Per 90" })).toBeVisible();
   await expect(career.getByRole("table")).toBeHidden();
-  await club.getByRole("button", { name: "Totals" }).click();
+  await sheet.getByRole("button", { name: "Totals" }).click();
+  await expect(sheet.getByRole("columnheader", { name: "Totals" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(trigger).toBeFocused();
   await expect(club.locator('[data-stat="goals"] b')).toHaveText([String(comparison.goals.messi), String(comparison.goals.ronaldo)]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("All stats fills the viewport, scrolls independently and returns to its trigger", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/", "/international"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const trigger = page.getByRole("button", { name: /^All stats for / }).first();
+    await trigger.evaluate(button => button.scrollIntoView({ block: "center", behavior: "instant" }));
+    const start = await page.evaluate(() => scrollY);
+    await trigger.click();
+    const sheet = page.getByRole("dialog", { name: /stats$/i });
+    await expect(sheet).toHaveAttribute("aria-modal", "true");
+    const close = sheet.getByRole("button", { name: "Close statistics" });
+    await expect(close).toBeFocused();
+    expect(await sheet.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+    const area = sheet.getByRole("region", { name: "Statistics", exact: true });
+    await area.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    expect(await area.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await expect(area.getByRole("columnheader").first()).toBeInViewport();
+    await expect(sheet.getByText("Share on Social", { exact: true })).toBeInViewport();
+    await close.click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(start);
+  }
+});
+
+test("the site search shortcut releases the stats sheet before searching", async ({ page }) => {
+  await page.goto("/");
+  const sheet = await showStats(page);
+  await sheet.getByRole("button", { name: "Close statistics" }).press("Control+k");
+  const search = page.getByRole("textbox", { name: "Search pages" });
+  await expect(search).toBeFocused();
+  await expect(sheet).toBeHidden();
+  await search.click();
+  await page.keyboard.press("Escape");
+  await expect(search).toBeHidden();
+});
+
+test.describe("All stats without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the homepage disclosure and comparison page link still reach the tables", async ({ page }) => {
+    await page.goto("/");
+    const card = primaryCard(page);
+    await card.locator("summary").click();
+    await expect(card.getByRole("table")).toBeVisible();
+    await page.goto("/international");
+    await page.getByRole("link", { name: "All stats", exact: true }).click();
+    await expect(page).toHaveURL(/#statistics$/);
+    await expect(page.locator("#statistics table")).toBeInViewport();
+  });
 });
 
 test("the 1,000 goal tracker uses career totals and rounds match estimates up", async ({ page, request }) => {
@@ -104,14 +162,15 @@ test("the Club shortcut shows whole careers and the current-club link opens the 
   await expect(page.locator('[data-comparison-card="current-clubs"]')).toBeVisible();
 });
 
-test("homepage timeline and contextual answers can be explored with the keyboard", async ({ page }) => {
+test("the homepage timeline starts open and can be toggled with the keyboard", async ({ page }) => {
   await page.goto("/");
   const timeline = page.locator(".comparison-timeline");
-  await expect(timeline.locator("[data-interactive-chart]")).toBeHidden();
-
-  await timeline.locator("summary").focus();
-  await page.keyboard.press("Enter");
+  const summary = timeline.locator("summary");
   const chart = timeline.locator("[data-interactive-chart]");
+  await expect(chart).toBeVisible();
+  await summary.press("Enter");
+  await expect(chart).toBeHidden();
+  await summary.press("Enter");
   await expect(chart).toBeVisible();
   const plot = chart.getByRole("img");
   await plot.focus();
@@ -142,15 +201,20 @@ test("scores, secondary totals, details and inline digits share the numeric font
   await expect(table.getByRole("rowheader").first()).toHaveCSS("text-align", "center");
   const primaryNumber = table.locator(".metric-number").first();
   await expect(primaryNumber).toHaveCSS("font-family", scoreFamily);
+  await expect(primaryNumber).toHaveCSS("font-size", await page.evaluate(() => innerWidth <= 580 ? "12px" : "14px"));
+  const typography = await primaryNumber.evaluate(el => {
+    const properties = ["font-family", "font-weight", "font-size", "line-height", "letter-spacing"];
+    return Object.fromEntries(properties.map(property => [property, getComputedStyle(el).getPropertyValue(property)]));
+  });
+  await page.getByRole("button", { name: "Close statistics" }).click();
   const clubCard = page.locator('[data-comparison-card="club"]');
-  await clubCard.locator("summary").click();
+  await clubCard.getByRole("button", { name: "All stats for Club career" }).click();
   const clubNumber = clubCard.locator("tbody td").first();
   await expect(clubNumber).toBeVisible();
-  for (const property of ["font-family", "font-weight", "font-size", "line-height", "letter-spacing"]) {
-    const reference = await clubNumber.evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
-    await expect(primaryNumber).toHaveCSS(property, reference);
+  for (const [property, value] of Object.entries(typography)) {
+    await expect(clubNumber).toHaveCSS(property, value);
   }
-  await expect(primaryNumber).toHaveCSS("font-size", await page.evaluate(() => innerWidth <= 580 ? "12px" : "14px"));
+  await page.getByRole("button", { name: "Close statistics" }).click();
 
   for (const path of ["/", "/players/messi", "/club-stats/2012-2013", "/scoring-calculator", "/insights", "/404", "/maintenance"]) {
     if (path !== "/") await page.goto(path);
@@ -180,8 +244,10 @@ test("stat update dates appear only in the footer", async ({ page }) => {
   for (const path of ["/", "/free-kicks", "/penalties", "/players/messi", "/seasons", "/scoring-calculator"]) {
     await page.goto(path);
     if (path === "/") {
-      await showStats(page);
-      await page.locator('[data-comparison-card="club"] summary').click();
+      const sheet = await showStats(page);
+      await expect(sheet.locator("time")).toHaveCount(0);
+      await sheet.getByRole("button", { name: "Close statistics" }).click();
+      await page.getByRole("button", { name: "All stats for Club career" }).click();
     }
     const footer = page.locator("footer .footer-update");
     await expect(footer).toHaveAttribute("href", "/updates");

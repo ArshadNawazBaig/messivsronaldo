@@ -80,6 +80,7 @@
 }
 .tools {
   flex: none;
+  width: fit-content;
 }
 .tools button {
   padding: 0 16px;
@@ -255,6 +256,7 @@
 }
 .detailButton {
   flex: none;
+  cursor: pointer;
   justify-content: center;
   min-height: 40px;
   gap: 9px;
@@ -292,7 +294,7 @@
   border-color: var(--control-active-edge);
 }
 .details[open] .detailButton svg {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 .details summary:focus-visible {
   outline: none;
@@ -766,6 +768,9 @@
 }
 .table {
   margin-top: 20px;
+}
+.tools + .table {
+  margin-top: 10px;
 }
 .table table {
   border-collapse: collapse;

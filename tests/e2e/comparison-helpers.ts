@@ -12,6 +12,9 @@ export function primaryCard(page: Page) {
 }
 
 export async function showStats(page: Page) {
-  const details = primaryCard(page).locator("details");
-  if (await details.getAttribute("open") === null) await details.locator("summary").click();
+  const card = primaryCard(page);
+  const sheet = card.getByRole("dialog", { name: /stats$/i });
+  if (!await sheet.isVisible()) await card.getByRole("button", { name: /^All stats for / }).click();
+  await sheet.waitFor();
+  return sheet;
 }

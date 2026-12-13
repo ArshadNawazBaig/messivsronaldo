@@ -390,7 +390,7 @@ test("expanded year, club, honours and tournament pages remain accessible", asyn
 test("custom dropdown supports keyboard selection, dismissal, long lists and accessible open menus", async ({ page }) => {
   await page.goto("/");
   const goals = primaryCard(page).locator('[data-stat="goals"] b');
-  await primaryCard(page).locator("summary").press("Enter");
+  await primaryCard(page).getByRole("button", { name: /^All stats for / }).press("Enter");
   const scope = page.getByRole("combobox", { name: "More comparisons", exact: true });
   await scope.focus();
   await page.keyboard.press("ArrowDown");
@@ -409,7 +409,7 @@ test("custom dropdown supports keyboard selection, dismissal, long lists and acc
   await expect(page.locator(".site-body")).not.toHaveAttribute("inert");
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await scope.click();
-  await page.locator("#page-introduction h1").click({ force: true });
+  await page.getByRole("dialog", { name: /career stats/i, includeHidden: true }).locator("h2").first().click({ force: true });
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await page.goto("/seasons");
   await chooseOption(page, "Calendar year", "2002");

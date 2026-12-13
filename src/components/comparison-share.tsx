@@ -98,15 +98,18 @@ export function ComparisonShare({ hash, context }: { hash: string; context: stri
 
   return (
     <div role="group" aria-label="Share comparison" className={styles.group}>
-      <ShareLink network="Facebook" icon={faFacebookF} className={styles.facebook}
-        href={`https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`} />
-      <InstagramShare key={url} url={url} title={title} />
-      <ShareLink network="X (Twitter)" icon={faXTwitter} className={styles.twitter}
-        href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`} />
-      <ShareLink network="Pinterest" icon={faPinterestP} className={styles.pinterest}
-        href={`https://www.pinterest.com/pin/create/button/?${new URLSearchParams({ url, media, description: title })}`} />
-      <ShareLink network="WhatsApp" icon={faWhatsapp} className={styles.whatsapp}
-        href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`} />
+      <span className={styles.title}>Share on Social</span>
+      <div className={styles.icons}>
+        <ShareLink network="Facebook" icon={faFacebookF} className={styles.facebook}
+          href={`https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`} />
+        <InstagramShare key={url} url={url} title={title} />
+        <ShareLink network="X (Twitter)" icon={faXTwitter} className={styles.twitter}
+          href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`} />
+        <ShareLink network="Pinterest" icon={faPinterestP} className={styles.pinterest}
+          href={`https://www.pinterest.com/pin/create/button/?${new URLSearchParams({ url, media, description: title })}`} />
+        <ShareLink network="WhatsApp" icon={faWhatsapp} className={styles.whatsapp}
+          href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`} />
+      </div>
     </div>
   );
 }
