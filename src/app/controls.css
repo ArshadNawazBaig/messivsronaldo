@@ -226,7 +226,7 @@
 @keyframes football-roll {
   /* Translate by the ball's own width so both ends stay within the button. */
   0% { left: 2px; translate: 0 -50%; rotate: 0turn; scale: 0; }
-  9%, 85% { scale: .85; }
+  9%, 85% { scale: .75; }
   100% { left: calc(100% - 2px); translate: -100% -50%; rotate: var(--ball-turns, 1turn); scale: 0; }
 }
 
