@@ -103,16 +103,18 @@
   .heading > span { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sheet { --sheet-offset: translateX(100%); }
-  .sheet[data-state="open"] { animation: slide 280ms cubic-bezier(.22, 1, .36, 1); }
-  .sheet[data-state="closed"] { animation: slideOut 180ms ease-in; }
-  .overlay[data-state="open"] { animation: fade 220ms ease-out; }
-  .overlay[data-state="closed"] { animation: fadeOut 180ms ease-in; }
+  .sheet,
+  .overlay {
+    animation-duration: 360ms;
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+  }
+  .sheet[data-state="open"] { animation-name: slideUp; }
+  .sheet[data-state="closed"] { animation-name: slideDown; }
+  .overlay[data-state="open"] { animation-name: fadeIn; }
+  .overlay[data-state="closed"] { animation-name: fadeOut; }
 }
-@media (max-width: 760px) {
-  .sheet { --sheet-offset: translateY(100%); }
-}
-@keyframes slide { from { transform: var(--sheet-offset); } }
-@keyframes slideOut { to { transform: var(--sheet-offset); } }
-@keyframes fade { from { opacity: 0; } }
+@keyframes slideUp { from { transform: translateY(100%); } }
+@keyframes slideDown { to { transform: translateY(100%); } }
+@keyframes fadeIn { from { opacity: 0; } }
 @keyframes fadeOut { to { opacity: 0; } }

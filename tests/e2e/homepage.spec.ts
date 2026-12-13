@@ -119,6 +119,41 @@ test("stats cards keep paired values, names and leader stars together at each sc
   await expect(card("hatTricks")).toBeVisible();
 });
 
+test("All stats slides up from the bottom and back down on close", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  // Sample the motion without depending on the browser's frame rate.
+  await page.addStyleTag({ content: '[role="dialog"][aria-modal="true"] { animation-play-state: paused !important; }' });
+  const sheet = await showStats(page);
+  const sample = () => sheet.evaluate(el => {
+    const [animation] = el.getAnimations();
+    const duration = Number(animation.effect!.getComputedTiming().duration);
+    const positions = [0, 0.5].map(progress => {
+      animation.currentTime = duration * progress;
+      const { x, y, height } = el.getBoundingClientRect();
+      return { x, y: y / height };
+    });
+    animation.play();
+    return { duration, positions };
+  });
+  const opening = await sample();
+  const [bottom, rising] = opening.positions;
+  expect(opening.duration).toBeGreaterThan(0);
+  expect(bottom).toEqual({ x: 0, y: 1 });
+  expect(rising.x).toBe(0);
+  expect(rising.y).toBeGreaterThan(0);
+  expect(rising.y).toBeLessThan(1);
+  await sheet.getByRole("button", { name: "Close statistics" }).click();
+  const closing = await sample();
+  const [top, falling] = closing.positions;
+  expect(closing.duration).toBe(opening.duration);
+  expect(top).toEqual({ x: 0, y: 0 });
+  expect(falling.x).toBe(0);
+  expect(falling.y).toBeGreaterThan(0);
+  expect(falling.y).toBeLessThan(1);
+  await expect(sheet).toBeHidden();
+});
+
 test("All stats fills the viewport, scrolls independently and returns to its trigger", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/international"]) {
@@ -130,6 +165,7 @@ test("All stats fills the viewport, scrolls independently and returns to its tri
     await trigger.click();
     const sheet = page.getByRole("dialog", { name: /stats$/i });
     await expect(sheet).toHaveAttribute("aria-modal", "true");
+    await expect(sheet).toHaveCSS("animation-name", "none");
     const close = sheet.getByRole("button", { name: "Close statistics" });
     await expect(close).toBeFocused();
     expect(await sheet.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
