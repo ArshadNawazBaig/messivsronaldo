@@ -8,7 +8,7 @@ import Link from "@/components/public-link";
 import { AppImage } from "@/components/app-image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
 const SiteSearch = dynamic(() => import("./site-search").then(mod => mod.SiteSearch), { ssr: false });
 const NavigationIcon = dynamic(() => import("./ui/navigation-icon").then(mod => mod.NavigationIcon), { ssr: false });
 
@@ -201,6 +201,27 @@ function SiteHeader({ pathname, onSearch }: {
     </div>
   </header>;
 }
+function BackToTop() {
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+        const update = () => setVisible(window.scrollY > 200);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        return () => window.removeEventListener("scroll", update);
+    }, []);
+
+    if (!visible) return null;
+    function backToTop() {
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+    }
+    return <button type="button" className="back-to-top action-button football-hover-compact"
+        aria-label="Back to top" title="Back to top" onClick={backToTop}>
+        <ArrowUp size={22} strokeWidth={2.25} aria-hidden="true" />
+    </button>;
+}
+
 export function SiteShell({ children, articleLinks }: {
     children: ReactNode;
     articleLinks: { href: string; label: string }[];
@@ -222,7 +243,7 @@ export function SiteShell({ children, articleLinks }: {
     <a href="#main-content" className="skip-link">Skip to content</a>
     <SiteHeader key={pathname} pathname={pathname} onSearch={() => setSearchOpen(true)}/>
     <div className="site-body">
-      <main id="main-content" tabIndex={-1}>{children}</main>
+      <main id="main-content" tabIndex={-1}>{children}<BackToTop /></main>
       <footer className="site-footer">
         <div className="footer-intro"><Link href="/" className="rivalry-brand"><AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt=""/>The Rivalry</Link><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
         <nav className="footer-navigation" aria-label="Footer navigation">

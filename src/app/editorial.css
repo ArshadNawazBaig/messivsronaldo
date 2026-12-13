@@ -1305,29 +1305,11 @@ html {
   .story-grid {
     grid-template-columns: 1fr;
   }
-  .legacy-card {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 25px;
-  }
   .legacy-card > h2 {
     margin-top: 10px;
   }
-  .legacy-card > .section-kicker {
-    grid-column: 1/-1;
-  }
-  .legacy-card > p {
-    grid-column: 2;
-    grid-row: 2;
-  }
   .legacy-counts {
-    grid-column: 1;
-    grid-row: 3;
     margin: 10px 0;
-  }
-  .legacy-card > a {
-    grid-column: 2;
-    grid-row: 3;
   }
   .editorial-grid {
     gap: 20px;

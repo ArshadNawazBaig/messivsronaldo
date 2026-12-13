@@ -68,6 +68,30 @@ test("the 1,000 goal tracker uses career totals and rounds match estimates up", 
   await expect(dialog).toBeHidden();
 });
 
+test("the Ballon d’Or totals stay clear of the summary on phones and tablets", async ({ page }) => {
+  await page.goto("/");
+  const awards = page.locator("#home-awards");
+  await awards.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 390, 430, 700, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await awards.evaluate(section => {
+      const bounds = (selector: string) => section.querySelector(selector)!.getBoundingClientRect();
+      const heading = bounds(".legacy-card h2");
+      const totals = bounds(".legacy-counts");
+      const text = bounds(".legacy-card p");
+      const link = bounds(".legacy-card a");
+      return {
+        fits: section.scrollWidth <= section.clientWidth,
+        textInOrder: heading.bottom <= text.top && text.bottom <= link.top,
+        totalsClear: heading.right <= totals.left && (totals.bottom <= text.top || text.right <= totals.left),
+      };
+    });
+    expect(layout, `Awards layout at ${width}px`).toEqual({ fits: true, textInOrder: true, totalsClear: true });
+  }
+});
+
 test("the Club shortcut shows whole careers and the current-club link opens the narrower record", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Comparisons", exact: true });

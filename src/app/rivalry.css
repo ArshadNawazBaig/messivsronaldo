@@ -180,6 +180,27 @@
 .rivalry-header + .site-body {
   --panel-radius: 14px;
 }
+.site-body .back-to-top {
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: max(16px, var(--page-gutter));
+  bottom: calc(var(--rivalry-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--control-edge));
+  box-shadow: 0 4px 16px #0006;
+}
+.rivalry-header:has(.site-navigation.is-open) ~ .site-body .back-to-top {
+  display: none;
+}
+@media (max-width: 1120px) {
+  /* Leave room for the fixed button beside the last update link. */
+  .site-body .footer-bottom {
+    padding-inline-end: 60px;
+  }
+}
 .site-body .page-container.inner-page {
   padding-top: 18px;
   --section-space: 24px;

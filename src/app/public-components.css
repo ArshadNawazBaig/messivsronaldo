@@ -116,12 +116,29 @@
   .site-body :where(.page-container) .current-tile strong { grid-column:2; grid-row:1 / 3; margin:0; font-size:30px; gap:22px; }
   .site-body :where(.page-container) .current-tile p { grid-column:1; font-size:12px; }
   .site-body :where(.page-container) .current-title { font-size:18px; }
+  .site-body .award-chart .panel-heading { gap:12px; }
+  .site-body .award-chart .chart-toggle button { min-height:36px; }
+  .site-body .award-chart .chart-subline { font-size:11px; }
+  /* Compensate for the 690-unit SVG shrinking to phone width. */
+  .award-chart .chart-axis { font-size:clamp(11px, 32px - 3vw, 23px); }
+  .award-chart .chart-end-label { font-size:clamp(13px, 36px - 3.3vw, 26px); }
+  .site-body .page-container .story-grid .legacy-card { gap:12px; }
   .site-body :where(.page-container) .legacy-card h2 { font-size:36px; }
   .site-body :where(.page-container) .legacy-card h2 > span { font-size:18px; }
-  .site-body :where(.page-container) .legacy-counts { gap:20px; grid-row:1 / 3; }
+  .site-body :where(.page-container) .legacy-counts {
+    grid-row:1 / 3;
+    display:grid;
+    grid-template-columns:1fr 1px 1fr;
+    justify-items:center;
+    gap:clamp(8px, 3vw, 20px);
+  }
+  .site-body .legacy-counts > div { flex-direction:column; gap:5px; }
   .site-body :where(.page-container) .legacy-counts strong { font-size:38px; }
+  .site-body .legacy-counts span { font-size:10px; }
+  .site-body .legacy-count-divider { width:1px; height:40px; background:var(--border); }
   .site-body :where(.page-container) .legacy-card p,
   .site-body :where(.page-container) .legacy-card > a { grid-column:1 / -1; }
+  .site-body .legacy-card > a { min-height:44px; padding-top:0; font-size:12px; }
   .site-body :where(.page-container) .editorial-grid { grid-template-columns:1fr; gap:12px; }
   .site-body :where(.page-container) .editorial-card:first-child { grid-row:auto; }
   .site-body :where(.page-container) .editorial-card:first-child h3 { font-size:26px; margin-block:12px; }
@@ -129,6 +146,4 @@
 }
 @media (max-width:380px) {
   .site-body :where(.page-container) .current-tile strong { gap:14px; font-size:27px; }
-  .site-body .page-container .story-grid .legacy-card { display:flex; align-items:flex-start; }
-  .site-body :where(.page-container) .legacy-counts { align-self:flex-start; }
 }

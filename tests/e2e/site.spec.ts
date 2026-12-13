@@ -65,9 +65,42 @@ test("mobile shortcuts and More stay flush with the bottom on scroll and resize"
   const bar = await checkPosition();
   const footer = (await page.locator(".footer-bottom").boundingBox())!;
   expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+  const backToTop = page.getByRole("button", { name: "Back to top" });
+  await expect(backToTop).toBeVisible();
+  const topButton = (await backToTop.boundingBox())!;
+  expect(topButton.y + topButton.height).toBeLessThan(bar.y);
+  const update = (await page.locator(".footer-update").boundingBox())!;
+  expect(update.x + update.width).toBeLessThan(topButton.x);
   await more.tap();
+  await expect(backToTop).toBeHidden();
   const menu = (await page.locator("#main-navigation").boundingBox())!;
   expect(menu.y + menu.height).toBeLessThan(bar.y);
+});
+
+test("Back to top appears after scrolling and returns focus to the start of the page", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Back to top" });
+  const scroll = (top: number) => page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), top);
+  await expect(button).toBeHidden();
+  await scroll(100);
+  await expect(button).toBeHidden();
+  await scroll(300);
+  await expect(button).toBeVisible();
+  await expect(button).toHaveCSS("position", "fixed");
+  const position = await button.boundingBox();
+  await scroll(1700);
+  expect(await button.boundingBox()).toEqual(position);
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toBeHidden();
+  await expect(page.locator("#main-content")).toBeFocused();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/goals");
+  await scroll(750);
+  await button.press("Enter");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toBeHidden();
 });
 
 test("statistics are available in HTML without JavaScript", async ({ request }) => {
