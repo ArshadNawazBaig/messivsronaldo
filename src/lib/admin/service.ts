@@ -4,7 +4,7 @@ import { snapshotDate } from "@/lib/data";
 import { AdminError, checkDate, matchSchema, type AdminState, type MatchRecord, type ProviderConnection } from "./model";
 import { acquireSync, commitRecords, getConnection, history, logRun, readRecords, revision, readSnapshot } from "./database";
 import { fetchDate } from "./provider";
-import type { ProviderFetch } from "./provider-client";
+import { FixtureDateRestriction, type ProviderFetch } from "./provider-client";
 import { dailySyncSchedule, readDailySyncState } from "./daily-sync-state";
 export async function getAdminState(): Promise<AdminState> {
   const [connection, snapshot, runs, daily] = await Promise.all([getConnection(), readSnapshot(), history(), readDailySyncState()]);
@@ -47,7 +47,7 @@ export async function syncDateUnderLock(date: string, expected: number, connecti
     else await commitRecords(expected,next,date,"sync",message);
     return {message, pending: result.pending > 0, changed: !unchanged};
   } catch (error) {
-    await logRun(date,"sync","failed",error instanceof AdminError ? error.message : "The provider response could not be verified. No data was published.");
+    await logRun(date,"sync",error instanceof FixtureDateRestriction ? "restricted" : "failed",error instanceof AdminError ? error.message : "The provider response could not be verified. No data was published.");
     throw error;
   }
 }

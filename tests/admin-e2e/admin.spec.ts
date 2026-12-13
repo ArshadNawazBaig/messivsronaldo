@@ -99,7 +99,12 @@ test("latest update sends the revision and displays partial coverage without cla
   const payload=encryptConnection({key:"synthetic-ui-test-only",messi:{player:1,club:2,country:3},ronaldo:{player:4,club:5,country:6}});
   if(previousSecret===undefined)delete process.env.ADMIN_SESSION_SECRET;else process.env.ADMIN_SESSION_SECRET=previousSecret;
   db.prepare("INSERT INTO settings(key,value) VALUES ('provider',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(payload);
-  try { await navigate(page,"Data updates"); }
+  try {
+    // Load the newly seeded connection before cleanup, even if the dashboard
+    // prefetched the unconnected page during sign-in.
+    await page.goto("/admin/updates");
+    await expect(page.getByRole("button",{name:"Update latest stats",exact:true})).toBeEnabled();
+  }
   finally { db.prepare("DELETE FROM settings WHERE key='provider'").run();db.close(); }
   await page.route("**/api/admin/sync-latest",async route=>{
     expect(route.request().postDataJSON()).toEqual({revision:state.revision});

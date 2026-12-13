@@ -72,6 +72,36 @@ test("quota failures stop requests, report unchecked dates and release the lock"
   assert.equal(store().prepare("SELECT * FROM locks").all().length, 0);
 });
 
+test("an account suspension is reported immediately instead of being grouped with date limits", async () => {
+  let calls = 0;
+  const fetcher = apiClient(connection.key, async () => {
+    calls++;
+    return Response.json({ errors: { access: "Your account is suspended, check on https://dashboard.api-football.com." }, response: [] });
+  });
+  const result = await syncLatest(0, { now, fetcher });
+  assert.equal(calls, 1);
+  assert.equal(result.status, "failed");
+  assert.match(result.warnings[0], /account is suspended/);
+  assert.match(history()[0].message, /^Account suspended/);
+  assert.equal(revision(), 0);
+});
+
+test("recent batch only calls the API until it knows which older dates are excluded", async () => {
+  const calls: string[] = [];
+  const fetcher = apiClient(connection.key, async input => {
+    const date = new URL(String(input)).searchParams.get("date")!;
+    calls.push(date);
+    return Response.json({ errors: date >= "2026-09-27" ? [] : { plan: "Free plans do not have access to this date, try from 2026-09-27 to 2026-09-29." }, response: [] });
+  });
+  const result = await syncLatest(0, { now, fetcher });
+  assert.deepEqual(calls, ["2026-09-28", "2026-09-27", "2026-09-26"]);
+  assert.equal(result.status, "partial");
+  assert.match(result.message, /2 of 7 UTC dates verified. 5 restricted/);
+  assert.match(result.warnings[0], /2026-09-26.*2026-09-22/);
+  assert.equal(history().filter(row => row.status === "restricted").length, 1);
+  assert.equal(revision(), 0);
+});
+
 test("stale revisions and concurrent updates cannot start another provider batch", async () => {
   let calls = 0;
   await assert.rejects(() => syncLatest(99, { now, fetcher: async () => { calls++; return []; } }), /Refresh the dashboard/);

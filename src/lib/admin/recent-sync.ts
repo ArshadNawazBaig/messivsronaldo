@@ -1,7 +1,7 @@
 import { snapshotDate } from "@/lib/data";
 import { acquireSync, getConnection, logRun, revision } from "./database";
 import { AdminError } from "./model";
-import { batchApiClient, type ProviderFetch } from "./provider-client";
+import { batchApiClient, FixtureDateRestriction, SuspendedAccountError, type ProviderFetch } from "./provider-client";
 import { syncDateUnderLock } from "./service";
 
 export function recentSyncDates(today: string) {
@@ -26,13 +26,19 @@ export async function syncLatest(expected: number, options: { now?: Date; fetche
     const deadline = Date.now() + 240_000;
     const fetcher = options.fetcher ?? batchApiClient(connection.key, deadline);
     const warnings: string[] = [];
-    const restrictedDates: string[] = [];
-    let restriction = "";
+    const restrictions = new Map<string, string[]>();
+    let availability: FixtureDateRestriction | undefined;
+    let suspended = false;
     let checked = 0;
     let changed = 0;
-    let attempted = 0;
+    let processed = 0;
     let currentRevision = expected;
     for (const date of dates) {
+      if (availability?.excludes(date)) {
+        restrictions.get(availability.message)!.push(date);
+        processed++;
+        continue;
+      }
       if (Date.now() >= deadline) {
         warnings.push("The update time limit was reached. Run Update latest stats again to finish checking.");
         break;
@@ -43,25 +49,39 @@ export async function syncLatest(expected: number, options: { now?: Date; fetche
         warnings.push("Another administrator published a change. Refresh the dashboard before continuing.");
         break;
       }
-      attempted++;
+      processed++;
       try {
         const result = await syncDateUnderLock(date, currentRevision, connection, fetcher);
         checked++;
         if (result.changed) { changed++; currentRevision++; }
         if (result.pending) warnings.push(`${date}: a fixture is awaiting completion. Check again after the match finishes.`);
       } catch (error) {
-        if (error instanceof AdminError && error.status === 403) {
-          restrictedDates.push(date);
-          restriction = error.message;
+        if (error instanceof SuspendedAccountError) {
+          suspended = true;
+          warnings.unshift(error.message);
+          break;
+        } else if (error instanceof AdminError && error.status === 403) {
+          if (error instanceof FixtureDateRestriction && error.excludes(date)) availability = error;
+          restrictions.set(error.message, [...(restrictions.get(error.message) ?? []), date]);
         } else {
           warnings.push(`${date}: ${error instanceof AdminError ? error.message : "The provider response could not be verified. Review the activity log."}`);
         }
         if (!(error instanceof AdminError) || error.status === 429 || error.status >= 500) break;
       }
     }
-    if (restrictedDates.length) warnings.push(`${restrictedDates.join(", ")}: ${restriction}`);
+    let restricted = 0;
+    for (const [reason, blocked] of restrictions) {
+      restricted += blocked.length;
+      warnings.push(`${blocked.join(", ")}: ${reason}`);
+    }
     const status = warnings.length ? checked ? "partial" : "failed" : "success";
-    const message = `Recent match check: ${checked} of ${dates.length} UTC dates verified; ${changed} date(s) updated.${dates.length > attempted ? ` ${dates.length - attempted} date(s) not checked.` : ""} ${changed ? "Verified changes are live across the website." : "No new changes were published."}${warnings.length ? " Some results still need attention; see the details below." : ""}`;
+    const message = [
+      suspended && "Account suspended.",
+      `${checked} of ${dates.length} UTC dates verified.`,
+      restricted > 0 && `${restricted} restricted by the provider.`,
+      dates.length > processed && `${dates.length - processed} date(s) not checked.`,
+      changed ? `Verified changes for ${changed} date(s) are live across the website.` : "No new changes were published.",
+    ].filter(Boolean).join(" ");
     await logRun(today, "latest", status, `${message}${warnings.length ? ` ${warnings.join(" ")}` : ""}`);
     return { message, status, warnings };
   } finally {

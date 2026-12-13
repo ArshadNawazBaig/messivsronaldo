@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AdminError } from "./model";
+import { AdminError, dateSchema } from "./model";
 
 const base = "https://v3.football.api-sports.io";
 const maxPages = 10;
@@ -9,6 +9,21 @@ const envelopeSchema = z.object({
   paging: z.object({ current: z.number().int().positive(), total: z.number().int().positive() }).optional(),
 });
 export type ProviderFetch = (path: string, params: Record<string, string | number>) => Promise<unknown[]>;
+
+export class SuspendedAccountError extends AdminError {
+  constructor() {
+    super("API-Football reports that your account is suspended. Check account access in the API-Football dashboard before retrying.", 403);
+  }
+}
+
+// The provider's allowed fixture dates move with the clock and can change
+// when a subscription changes. Only use a validated range for this batch.
+export class FixtureDateRestriction extends AdminError {
+  constructor(readonly first: string, readonly last: string) {
+    super(`API-Football allows fixture checks from ${first} to ${last} UTC on this plan. Other dates need manual verification.`, 403);
+  }
+  excludes(date: string) { return date < this.first || date > this.last; }
+}
 
 function safeDetail(errors: unknown, key: string) {
   if (!errors || typeof errors !== "object") return "";
@@ -30,6 +45,7 @@ function remaining(response: Response, header: string) {
 
 function providerError(path: string, response: Response, detail: string) {
   const prefix = `API-Football /${path}`;
+  if (/\baccount (?:is |has been )?(?:temporarily )?suspended\b/i.test(detail)) return new SuspendedAccountError();
   let reason: string;
   let status = 502;
   if (remaining(response, "x-ratelimit-requests-remaining") === 0 || /daily|per day|for (?:the |this )?day|daily quota/i.test(detail)) {
@@ -42,6 +58,10 @@ function providerError(path: string, response: Response, detail: string) {
   } else if (response.status === 401 || /api.?key|token|authentication/i.test(detail)) {
     reason = "Key rejected. Use the API-Sports key from Account → My Access in the API-Football dashboard.";
   } else if (response.status === 403 || /subscription|access|free plan|season|not subscribed/i.test(detail)) {
+    const range = path === "fixtures" && detail.match(/\btry from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})\b/i);
+    if (range && dateSchema.safeParse(range[1]).success && dateSchema.safeParse(range[2]).success && range[1] <= range[2]) {
+      return new FixtureDateRestriction(range[1], range[2]);
+    }
     reason = "Access restricted by your subscription. Use a plan that covers this date/season, or add a verified match manually.";
     status = 403;
   } else {

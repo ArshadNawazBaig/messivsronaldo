@@ -4,7 +4,7 @@ import { runDailySync, dailySyncDates } from "../src/lib/admin/daily-sync";
 import { readDailySyncState, saveDailySyncState } from "../src/lib/admin/daily-sync-state";
 import { AdminError } from "../src/lib/admin/model";
 import { getAdminState } from "../src/lib/admin/service";
-import { store, saveConnection, history, readRecords, revision, commitRecords, undoLast } from "../src/lib/admin/store";
+import { store, saveConnection, history, logRun, readRecords, revision, commitRecords, undoLast } from "../src/lib/admin/store";
 import type { ProviderFetch } from "../src/lib/admin/provider-client";
 import { apiClient } from "../src/lib/admin/provider-client";
 import { buildPublishedData } from "../src/lib/published-data";
@@ -45,6 +45,49 @@ test("subscription-restricted dates do not stop other dates and explain the requ
   assert.equal(readRecords().length,1);
   assert.deepEqual(result.pendingDates,["2026-09-25"]);
   assert.match(result.message,/subscription.*retrying alone cannot resolve/);
+});
+
+test("suspension stops at one request and only a verified reconnection allows another delivery", async () => {
+  let calls = 0;
+  const blocked = apiClient("synthetic-key", async () => {
+    calls++;
+    return Response.json({ errors: { access: "Your account is suspended, check on https://dashboard.api-football.com." } });
+  });
+  const first = await runDailySync({ now, fetcher: blocked });
+  assert.equal(first.status, "failed");
+  assert.match(first.message, /account is suspended/);
+  assert.deepEqual(first.pendingDates, ["2026-09-25"]);
+  logRun("2026-09-26", "connection", "failed", "Key rejected");
+  assert.equal((await runDailySync({ now, fetcher: blocked })).skipped, true);
+  assert.equal(calls, 1);
+  logRun("2026-09-26", "connection", "connected", "Identities verified");
+  assert.equal((await runDailySync({ now, fetcher: blocked })).skipped, false);
+  assert.equal((await runDailySync({ now, fetcher: blocked })).skipped, true);
+  assert.equal(calls, 2);
+  logRun("2026-09-26", "connection", "connected", "Identities verified");
+  assert.equal((await runDailySync({ now, fetcher: provider() })).status, "success");
+  logRun("2026-09-26", "connection", "connected", "Identities verified");
+  assert.equal((await runDailySync({ now, fetcher: provider() })).skipped, true);
+  assert.equal(revision(), 1);
+});
+
+test("a fixture date limit preserves unverified history and expires before the next daily run", async () => {
+  const calls: string[] = [];
+  const fetcher = apiClient("synthetic-key", async input => {
+    const date = new URL(String(input)).searchParams.get("date")!;
+    calls.push(date);
+    return Response.json({ errors: date === "2026-09-25" ? [] : { plan: "Free plans do not have access to this date, try from 2026-09-25 to 2026-09-27." }, response: [] });
+  });
+  const limited = await runDailySync({ now, fetcher });
+  assert.deepEqual(calls, ["2026-09-25", "2026-09-24"]);
+  assert.equal(limited.status, "partial");
+  assert.match(limited.message, /2026-09-25 to 2026-09-27/);
+  assert.deepEqual(limited.pendingDates, ["2026-09-24"]);
+  assert.equal(limited.scannedThrough, "2026-09-21");
+  const next = await runDailySync({ now: new Date("2026-09-27T08:00:00Z"), fetcher: provider() });
+  assert.equal(next.status, "success");
+  assert.equal(next.scannedThrough, "2026-09-26");
+  assert.equal(revision(), 1);
 });
 
 test("daily run catches up completed UTC dates and publishes consistent totals only once", async () => {
