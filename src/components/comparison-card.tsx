@@ -258,7 +258,7 @@ export function ComparisonCard({
           </div>
           <p className={styles.scopeNote}>{subtitle}</p>
         </div>
-        <div className={styles.tools} role="group" aria-label={`${title} units`}>
+        <div className={`segment-control ${styles.tools}`} role="group" aria-label={`${title} units`}>
           {(["total", mode === "per-game" ? "per-game" : "per-90"] as const).map((unit) => (
             <button key={unit} aria-pressed={mode === unit} onClick={() => onModeChange(unit)}>
               {displayModes[unit]}
@@ -303,7 +303,7 @@ export function ComparisonCard({
               table?.scrollIntoView({ block: "start" });
             }}
           >
-            All stats <ChevronDown size={16} />
+            All stats <ChevronDown size={16} aria-hidden="true" />
           </a>
         </div>
       ) : (

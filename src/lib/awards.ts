@@ -16,16 +16,19 @@ type AwardComparison = {
 
 // Award editions are separate from the match ledger. New match imports must
 // never increment awards. Counts derive from the recorded winning editions.
-export const awardsReviewed = "2026-09-22";
+export const awardsReviewed = "2026-12-13";
 export const awardComparisons: Record<AwardSlug, AwardComparison> = {
   "ballon-dor": {
     label: "Ballon d’Or",
     description: "Compare Ballon d’Or wins, winning years and the award timeline for Messi and Ronaldo.",
-    context: "Completed editions through 2025",
+    context: "Completed editions through 2026",
     cardLabel: "Ballon d’Or awards",
     wins: { messi: players.messi.awards.map(String), ronaldo: players.ronaldo.awards.map(String) },
-    note: "Includes the joint FIFA Ballon d’Or editions from 2010 to 2015. No award was presented in 2020. The 2026 edition is not included.",
-    sources: [{ name: "UEFA · Ballon d’Or", url: sources.ballon.url }],
+    note: "Includes the joint FIFA Ballon d’Or editions from 2010 to 2015. No award was presented in 2020. Harry Kane won the 2026 edition.",
+    sources: [
+      { name: "UEFA · Ballon d’Or", url: sources.ballon.url },
+      { name: "UEFA · 2026 winner", url: "https://www.uefa.com/uefachampionsleague/news/02aa-21ec47378e70-b29defb43769-1000--harry-kane-wins-2026-mens-ballon-d-or/" },
+    ],
   },
   "golden-boots": {
     label: "Golden Boots",

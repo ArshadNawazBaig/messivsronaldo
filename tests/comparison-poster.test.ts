@@ -25,7 +25,7 @@ test("career comparison combines the same published match, award and trophy regi
   assert.deepEqual(row("ballon-dor").values, { messi: 8, ronaldo: 5 });
   assert.deepEqual(row("golden-shoes").values, { messi: 6, ronaldo: 4 });
   assert.match(poster.notes.join(" "), /youth\/Olympic/);
-  assert.match(poster.notes.join(" "), /completed editions through 2025/);
+  assert.match(poster.notes.join(" "), /completed editions through 2026/);
   assert.ok(!poster.rows.some(item => /dribbl/i.test(item.label)));
   assert.equal(comparisonPosterFilename(request, poster), "messi-vs-ronaldo-career-comparison-2026-09-21-dark-portrait.png");
 });

@@ -65,7 +65,7 @@ test("admin selects a player's tournament, previews its stats and downloads a po
   await dialog.getByRole("button", { name: "Player poster", exact: true }).click();
   const downloadLink = dialog.getByRole("link", { name: "Download PNG", exact: true });
   await expect(downloadLink).toBeVisible({ timeout: 30000 });
-  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Lionel Messi.*Argentina flag.*931 goals/);
+  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Lionel Messi.*Argentina flag.*938 goals/);
   await dialog.getByRole("combobox", { name: "Tournament / competition" }).click();
   await expect(page.getByRole("option", { name: "World Cup finals", exact: true })).toHaveCount(0);
   await page.getByRole("option", { name: "World Cup stats", exact: true }).click();

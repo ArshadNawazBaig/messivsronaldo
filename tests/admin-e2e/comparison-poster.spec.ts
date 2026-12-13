@@ -47,7 +47,7 @@ test("comparison posters require admin access, reject supplied figures and rende
   }
   const inline = await page.request.get(`${url}&inline=1`);
   expect(inline.status()).toBe(200);
-  expect(inline.headers()["content-disposition"]).toBe('inline; filename="messi-vs-ronaldo-career-comparison-2026-09-22-dark-portrait.png"');
+  expect(inline.headers()["content-disposition"]).toBe('inline; filename="messi-vs-ronaldo-career-comparison-2026-12-12-dark-portrait.png"');
 });
 
 test("comparison artwork supports stat exploration, custom order and a matching download", async ({ page }, info) => {
@@ -116,7 +116,7 @@ test("admin previews both players, changes competition and downloads a compariso
   await dialog.locator("summary").filter({ hasText: "View statistics" }).click();
   const table = dialog.getByRole("table", { name: "Comparison poster statistics" });
   await expect(table.getByRole("row")).toHaveCount(10);
-  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Goals: Messi 931, Ronaldo 979/);
+  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Goals: Messi 938, Ronaldo 989/);
   await expect(table.getByRole("row", { name: /Ballon d’Or/ })).toContainText("8");
   expect((await new AxeBuilder({ page }).include("dialog").analyze()).violations.map(item => item.id)).toEqual([]);
   expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);

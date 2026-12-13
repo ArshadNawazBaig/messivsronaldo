@@ -67,7 +67,7 @@ export function getComparisonPoster(data: PublishedData, { scope: id }: Pick<Com
   const notes = id === "career" ? [
     "Senior club + internationals. Club friendlies and shootouts excluded.",
     "Team trophies include youth/Olympic and MLS conference honours; counting rules: /honours.",
-    "Ballon d’Or: completed editions through 2025. Golden Shoes: European award only.",
+    "Ballon d’Or: completed editions through 2026. Golden Shoes: European award only.",
     `Hat-tricks: ${hatTricksDate}. ${freeKickNote} Team trophies: ${teamHonoursDate}.`,
   ] : [
     id === "copa-euros" || id === "current-clubs" ? scope.description : coverage,

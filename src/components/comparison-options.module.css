@@ -37,12 +37,10 @@
 .options-tied-toggle input:checked+.options-switch-track>span {transform:translateX(14px)}
 .options-tied-toggle input:focus-visible+.options-switch-track {outline:2px solid var(--accent);outline-offset:3px}
 .comparison-options-footer {display:flex;justify-content:space-between;align-items:center;gap:20px;padding:13px 20px;border-top:1px solid var(--border-subtle);background:color-mix(in srgb,var(--accent) 3%,var(--panel));flex-shrink:0}
-.options-reset,.options-done {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 0;font-size:11px;font-weight:600;border-radius:4px}
+.options-reset {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 0;font-size:12px;font-weight:600;border-radius:8px}
 .options-reset {color:var(--muted)}
 .options-reset:hover:enabled {color:var(--accent)}
 .options-reset:disabled {opacity:.5;cursor:default}
-.options-done {padding:8px 15px;background:var(--accent);color:var(--panel)}
-.options-done:hover {filter:brightness(.94)}
 @keyframes options-reveal {from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:540px){
   .comparison-options-trigger {flex-shrink:0}
@@ -54,7 +52,7 @@
   .comparison-options-body {padding:16px 17px}
   .comparison-options-footer {padding:11px 17px}
   .options-close {width:36px;height:36px}
-  .options-done,.options-reset {min-height:42px}
+  .options-reset {min-height:42px}
   .options-display-choice {min-height:66px;padding:10px;gap:9px}
   .options-choice-copy>span {font-size:11px}
 }

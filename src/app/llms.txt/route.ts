@@ -34,7 +34,7 @@ Career assists follow the secondary reference Messi vs Ronaldo App. Champions Le
 - [Club records](${siteUrl}/clubs): Eight clubs, including Inter Miami and Al Nassr.
 - [World Cup](${siteUrl}/world-cup): Tournament goals, assists and appearances.
 - [Champions League](${siteUrl}/champions-league): Main competition, excluding qualifiers.
-- [Honours](${siteUrl}/honours): Team titles and completed Ballon d'Or editions through 2025. No 2026 winner is assumed.
+- [Honours](${siteUrl}/honours): Team titles and completed Ballon d'Or editions through 2026.
 - [Methodology](${siteUrl}/methodology): Source register, counting rules, review date and limitations.
 
 ## Articles

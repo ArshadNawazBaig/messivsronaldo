@@ -7,9 +7,8 @@
 .select { width: 220px; max-width: 100%; }
 .select label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
 .select :global(.select-trigger) { width: 100%; min-height: 44px; }
-.switch { display: flex; border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
-.switch button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; min-height: 38px; font-size: 11px; border-radius: 5px; color: var(--muted); }
-.switch button[aria-pressed='true'] { background: var(--accent); color: var(--bg); }
+.switch { display: flex; }
+.switch button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; min-height: 38px; font-size: 12px; color: var(--muted); }
 .body { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,.4fr); }
 .visual { display: flex; flex-direction: column; min-width: 0; padding: var(--panel-space,24px) 0; }
 .plotHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; font-size: 12px; font-weight: 600; }

@@ -36,7 +36,7 @@ for (const slug of ["milestone-planner", "scoring-calculator"]) {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, { slug, finalValue });
     await expect(slider).toHaveValue(finalValue);
-    if (slug === "milestone-planner") await expect(page.getByTestId("messi-games")).toHaveText("50");
+    if (slug === "milestone-planner") await expect(page.getByTestId("messi-games")).toHaveText("45");
     const key = slug === "milestone-planner" ? "messi" : "amount";
     await expect.poll(() => page.evaluate(key => new URLSearchParams(location.hash.slice(1)).get(key), key)).toBe(finalValue);
     expect(await page.evaluate(() => window.sliderHistoryWrites)).toBeLessThan(10);
@@ -86,7 +86,7 @@ test("an exhausted history budget recovers and pending values survive sharing", 
   });
   await slider.fill("1.4");
   await page.clock.fastForward(350);
-  await expect(page.getByTestId("messi-games")).toHaveText("50");
+  await expect(page.getByTestId("messi-games")).toHaveText("45");
   expect(new URL(page.url()).hash).toBe("");
   await page.getByRole("button", { name: "Share comparison", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Comparison link", exact: true })).toHaveValue(/messi=1.4&/);

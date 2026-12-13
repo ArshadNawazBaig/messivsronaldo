@@ -8,6 +8,7 @@ import '@/app/editorial.css';
 import '@/app/public-layout.css';
 import '@/app/public-components.css';
 import '@/app/rivalry.css';
+import '@/app/controls.css';
 import { SiteShell } from '@/components/site-shell';
 import { indexable, jsonLd, publisherOrganization, siteName, siteUrl } from '@/lib/site';
 import { AdminExportProvider } from '@/components/admin-stat-export';

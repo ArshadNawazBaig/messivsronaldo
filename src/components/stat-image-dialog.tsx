@@ -459,7 +459,7 @@ export default function StatImageDialog({
           <div className={styles.actions}>
               {ready && !error ? (
                 <a
-                  className={styles.primary}
+                  className={`action-button ${styles.primary}`}
                   href={downloadUrl}
                   download={ready.file.name}
                   target="_blank"
@@ -470,7 +470,7 @@ export default function StatImageDialog({
                   Download PNG
                 </a>
               ) : (
-                <button type="button" className={styles.primary} disabled>
+                <button type="button" className={`action-button ${styles.primary}`} disabled>
                   <LoaderCircle
                     size={18}
                     className={!error ? styles.spin : undefined}

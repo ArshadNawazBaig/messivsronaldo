@@ -110,14 +110,15 @@ test("routes, metadata endpoints and invalid scopes have correct behavior", asyn
   expect((await request.get("/players/not-a-player")).status()).toBe(404);
   expect((await request.get("/api/comparison/invalid")).status()).toBe(404);
   const json = await (await request.get("/api/comparison/career")).json();
-  expect(json.live).toBe(false); expect(json.coverageEnds).toBe("2026-09-21");
+  expect(json.live).toBe(false); expect(json.coverageEnds).toBe("2026-12-12");
+  expect(json.sourcesReviewed).toBe("2026-12-13");
 });
 test("pages fit the viewport and chart switches to annual data", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#page-introduction img").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("button", { name: "By year", exact: true }).click();
-  await expect(page.getByRole("img", { name: "Annual Ballon d’Or awards, 2008 to 2025" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Annual Ballon d’Or awards, 2008 to 2026" })).toBeVisible();
   const award = page.locator(".award-chart");
   await expect(award.getByRole("slider")).toHaveCount(0);
   await expect(award.locator("details")).toHaveCount(0);
@@ -126,7 +127,7 @@ test("pages fit the viewport and chart switches to annual data", async ({ page }
   await plot.press("Home");
   await expect(plot).toHaveAccessibleDescription(/2008: Messi 0, Ronaldo 1/);
   await plot.press("End");
-  await expect(plot).toHaveAccessibleDescription(/2025: Messi 0, Ronaldo 0/);
+  await expect(plot).toHaveAccessibleDescription(/2026: Messi 0, Ronaldo 0/);
   for (const path of ["/methodology", "/honours", "/players/messi", "/players/ronaldo", "/insights", "/vote"]) {
     await page.goto(path);
     const portraits = page.locator("#page-introduction img");
@@ -213,14 +214,14 @@ test("2026 comparison, per-90 display and detailed scoring filters persist", asy
   await page.goto("/");
   const goals = primaryCard(page).locator('[data-stat="goals"] b');
   await showStats(page);
-  await expect(goals.first()).toHaveText("930");
-  await expect(goals.last()).toHaveText("979");
+  await expect(goals.first()).toHaveText("937");
+  await expect(goals.last()).toHaveText("989");
   await page.getByRole("button", { name: "2026", exact: true }).click();
-  await expect(goals.first()).toHaveText("34");
+  await expect(goals.first()).toHaveText("41");
   await page.getByRole("button", { name: "Options", exact: true }).click();
   await page.getByRole("radio", { name: "Goals per 90 minutes", exact: true }).check();
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(goals.first()).toHaveText("0.93");
+  await expect(goals.first()).toHaveText("0.87");
   await page.getByRole("button", { name: "Goal types & set pieces", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("rowheader", { name: "Penalty goals", exact: true })).toBeVisible();
@@ -237,17 +238,17 @@ test("2026 comparison, per-90 display and detailed scoring filters persist", asy
 });
 test("calendar explorer includes current years, restores filters and handles no appearances", async ({ page }) => {
   await page.goto("/seasons");
-  await expect(page.locator("[data-focus-score]").first()).toHaveText("930");
-  await expect(page.locator("[data-focus-score]").last()).toHaveText("979");
+  await expect(page.locator("[data-focus-score]").first()).toHaveText("937");
+  await expect(page.locator("[data-focus-score]").last()).toHaveText("989");
   await expect(page.locator(".year-table tbody tr")).toHaveCount(25);
   await expect(page.locator(".year-table thead th")).toHaveText(["YEAR", "MESSI", "RONALDO", "DIFFERENCE"]);
   await expect(page.locator("#page-introduction img")).toHaveCount(2);
   await expect(page.locator(".calendar-matchup h2")).toContainText("All years · 2002–2026 · Club + country");
-  await expect(page.locator('.calendar-matchup [data-player="messi"]')).toContainText("1,176 appearances · 96,747 minutes");
+  await expect(page.locator('.calendar-matchup [data-player="messi"]')).toContainText("1,187 appearances · 97,681 minutes");
   await chooseOption(page, "Calendar statistic", "Goals + assists");
-  await expect(page.locator("[data-focus-score]")).toHaveText(["1,354", "1,240"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["1,365", "1,251"]);
   await chooseOption(page, "Calendar statistic", "Appearances");
-  await expect(page.locator("[data-focus-score]")).toHaveText(["1,176", "1,337"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["1,187", "1,349"]);
   await expect(page.getByRole("checkbox", { name: "Per 90 minutes" })).toBeDisabled();
   await chooseOption(page, "Calendar statistic", "Assists");
   await page.getByRole("button", { name: "Club", exact: true }).click();
@@ -262,11 +263,11 @@ test("calendar explorer includes current years, restores filters and handles no 
   await chooseOption(page, "Calendar year", "All years · 2002–2026");
   await chooseOption(page, "Calendar statistic", "Goals");
   await page.getByRole("button", { name: "Club + country", exact: true }).click();
-  await expect(page.locator("[data-focus-score]")).toHaveText(["0.87", "0.81"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["0.86", "0.81"]);
   await page.reload();
-  await expect(page.locator("[data-focus-score]")).toHaveText(["0.87", "0.81"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["0.86", "0.81"]);
   await page.getByRole("checkbox", { name: "Per 90 minutes" }).uncheck();
-  await expect(page.locator("[data-focus-score]")).toHaveText(["930", "979"]);
+  await expect(page.locator("[data-focus-score]")).toHaveText(["937", "989"]);
 });
 
 
@@ -320,7 +321,7 @@ test("custom dropdown supports keyboard selection, dismissal, long lists and acc
   await expect(page.getByRole("option", { name: "International", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(scope).toHaveText("International");
-  await expect(goals.first()).toHaveText("125");
+  await expect(goals.first()).toHaveText("126");
   await scope.click();
   await page.keyboard.press("Escape");
   await expect(scope).toBeFocused();

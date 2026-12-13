@@ -46,7 +46,7 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
   }
   return <section className={styles.calculator} aria-label="Scoring calculator" data-testid="scoring-calculator">
     <div className={styles.heading}><div><span className="section-kicker">TRY THE NUMBERS</span><h2>Scoring calculator</h2></div><button type="button" className="text-link" onClick={() => update(initial)}><RotateCcw size={14}/>Reset options</button></div>
-    <div className={styles.presets} aria-label="Suggested comparisons">{Object.entries(calculatorPresets).map(([key, value]) => <button type="button" key={key} onClick={() => update(value.state)} aria-pressed={JSON.stringify(state) === JSON.stringify(value.state)}>{value.label}</button>)}</div>
+    <div className={`action-row ${styles.presets}`} aria-label="Suggested comparisons">{Object.entries(calculatorPresets).map(([key, value]) => <button type="button" key={key} onClick={() => update(value.state)} aria-pressed={JSON.stringify(state) === JSON.stringify(value.state)}>{value.label}</button>)}</div>
     <div className={styles.records}>{(["messi", "ronaldo"] as const).map(player => <section key={player} className={styles.record} data-player={player}>
       <div className={styles.identity}><Image src={players[player].image} width={players[player].imageWidth} height={players[player].imageHeight} sizes="52px" loading="lazy" alt=""/><h3>{players[player].name}</h3></div>
       <label htmlFor={`${uid}-${player}`}>Choose a record</label><Select id={`${uid}-${player}`} label={player === "messi" ? "Messi record" : "Ronaldo record"} value={state[player]} onValueChange={value => update({ ...state, [player]: value })} options={records.map(record => ({ value: record.id, label: record.label }))}/>
@@ -54,7 +54,7 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
       {selected[player].coverage && <p className={styles.note}>{selected[player].coverage}</p>}<Link className="text-link" href={selected[player].href}>View original record<ArrowUpRight size={13}/></Link>
     </section>)}</div>
     <div className={styles.controls}>
-      <div className={styles.basis} role="group" aria-label="Equal opportunity basis"><button type="button" aria-pressed={state.basis === "minutes"} disabled={!minutesAvailable} onClick={() => update({ ...state, basis: "minutes", amount: 900 })}>Equal minutes</button><button type="button" aria-pressed={state.basis === "appearances"} onClick={() => update({ ...state, basis: "appearances", amount: 10 })}>Equal appearances</button></div>
+      <div className={`action-row ${styles.basis}`} role="group" aria-label="Equal opportunity basis"><button type="button" aria-pressed={state.basis === "minutes"} disabled={!minutesAvailable} onClick={() => update({ ...state, basis: "minutes", amount: 900 })}>Equal minutes</button><button type="button" aria-pressed={state.basis === "appearances"} onClick={() => update({ ...state, basis: "appearances", amount: 10 })}>Equal appearances</button></div>
       {!minutesAvailable && <p className={styles.note}>Minutes are unavailable for this season archive. Compare appearances instead.</p>}
       <RangeSlider id={`${uid}-amount`} label={state.basis === "minutes" ? "Minutes for each player" : "Appearances for each player"} min={state.basis === "minutes" ? 90 : 1} max={state.basis === "minutes" ? 9000 : 100} value={state.amount} formatValue={value => fmt(value)} onValueChange={amount => update({ ...state, amount })}/>
     </div>

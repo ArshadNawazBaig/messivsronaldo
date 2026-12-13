@@ -1,5 +1,5 @@
 // Shared team-honour register for public pages and exported comparisons.
-export const teamHonoursDate = "2026-09-21";
+export const teamHonoursDate = "2026-12-13";
 
 export const trophyRows = [
     { label: "Champions League", messi: 4, ronaldo: 5, note: "Messi: 2006, 2009, 2011, 2015. Ronaldo: 2008, 2014, 2016, 2017, 2018." },

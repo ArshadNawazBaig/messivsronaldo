@@ -30,7 +30,7 @@ test("quiz locks answers, explains the records, scores a tie and allows replay",
 test("timeline filters, cumulative totals, keyboard exploration, table and shared state work", async ({ page }) => {
   await page.goto("/career-timeline");
   const tool = page.getByTestId("career-timeline");
-  await expect(tool.getByTestId("timeline-messi-total")).toHaveText("930");
+  await expect(tool.getByTestId("timeline-messi-total")).toHaveText("937");
   for (const [label, year] of [["Start year", "2012"], ["End year", "2013"]]) {
     await tool.getByRole("combobox", { name: label, exact: true }).click();
     await page.getByRole("option", { name: year, exact: true }).click();
@@ -61,10 +61,10 @@ test("timeline filters, cumulative totals, keyboard exploration, table and share
 test("milestone inputs calculate whole appearances, validate targets and persist share settings", async ({ page }) => {
   await page.goto("/milestone-planner");
   const tool = page.getByTestId("milestone-planner");
-  await expect(tool.getByTestId("messi-games")).toHaveText("88");
-  await expect(tool.getByTestId("ronaldo-games")).toHaveText("27");
+  await expect(tool.getByTestId("messi-games")).toHaveText("79");
+  await expect(tool.getByTestId("ronaldo-games")).toHaveText("14");
   await tool.getByRole("slider", { name: "Ronaldo scoring pace", exact: true }).fill("0.7");
-  await expect(tool.getByTestId("ronaldo-games")).toHaveText("30");
+  await expect(tool.getByTestId("ronaldo-games")).toHaveText("16");
   await tool.getByRole("button", { name: "Increase Ronaldo scoring pace", exact: true }).click();
   await expect(tool.getByRole("slider", { name: "Ronaldo scoring pace", exact: true })).toHaveValue("0.71");
   await expect(tool.locator('[data-tone="ronaldo"] output')).toHaveText("0.71");
@@ -76,7 +76,7 @@ test("milestone inputs calculate whole appearances, validate targets and persist
   const target = tool.getByRole("spinbutton", { name: "Target career goals", exact: true });
   await target.fill("2100"); await tool.getByRole("button", { name: "Apply target" }).click();
   expect(await target.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false);
-  await expect(tool.getByTestId("ronaldo-games")).toHaveText("30");
+  await expect(tool.getByTestId("ronaldo-games")).toHaveText("16");
   await target.fill("900"); await tool.getByRole("button", { name: "Apply target" }).click();
   await expect(tool.getByTestId("messi-games")).toHaveText("0");
   await expect(tool.getByTestId("ronaldo-games")).toHaveText("0");
@@ -88,9 +88,9 @@ test("milestone inputs calculate whole appearances, validate targets and persist
   const url = await tool.getByRole("textbox", { name: "Comparison link", exact: true }).inputValue();
   await page.goto(url);
   await expect(target).toHaveValue("1100");
-  await expect(tool.getByTestId("messi-games")).toHaveText("216");
+  await expect(tool.getByTestId("messi-games")).toHaveText("207");
   await tool.getByRole("button", { name: "Use latest year rates", exact: true }).click();
-  await expect(tool.getByRole("slider", { name: "Messi scoring pace", exact: true })).toHaveValue("0.87");
+  await expect(tool.getByRole("slider", { name: "Messi scoring pace", exact: true })).toHaveValue("0.82");
 
 });
 

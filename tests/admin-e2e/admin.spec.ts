@@ -113,11 +113,11 @@ test("latest update sends the revision and displays partial coverage without cla
 test("remove and undo publish consistent server HTML, public API, calendar and source coverage",async({page})=>{
   await signIn(page);
   await navigate(page,"Match records");await page.getByRole("button",{name:"Remove",exact:true}).click();await page.getByRole("button",{name:"Confirm removal"}).click();await expect(page.getByRole("status")).toContainText("removed");
-  let data=await(await page.request.get("/api/comparison/career")).json();expect(data.comparison.goals.messi).toBe(930);
+  let data=await(await page.request.get("/api/comparison/career")).json();expect(data.comparison.goals.messi).toBe(937);
   await navigate(page,"Activity log");await page.getByRole("button",{name:"Undo last publication"}).click();await expect(page.getByRole("status")).toContainText("restored");
-  data=await(await page.request.get("/api/comparison/career")).json();expect(data.comparison.goals.messi).toBe(931);expect(data.coverageNote).toContain("unlisted dates");expect(data.comparison.metrics.find((m:{id:string})=>m.id==="penalties").coverage).toContain("21 September 2026");
-  const html=await(await page.request.get("/")).text();expect(html).toContain("931");expect(html).toContain("Updated 22 September 2026");
-  await page.goto("/seasons/2026");await expect(page.getByRole("row").filter({has:page.getByRole("rowheader",{name:/2026/})})).toContainText("35");
+  data=await(await page.request.get("/api/comparison/career")).json();expect(data.comparison.goals.messi).toBe(938);expect(data.coverageNote).toContain("unlisted dates");expect(data.comparison.metrics.find((m:{id:string})=>m.id==="penalties").coverage).toContain("partial coverage");
+  const html=await(await page.request.get("/")).text();expect(html).toContain("938");expect(html).toContain("Updated 12 December 2026");
+  await page.goto("/seasons/2026");await expect(page.getByRole("row").filter({has:page.getByRole("rowheader",{name:/2026/})})).toContainText("42");
   await page.goto("/updates");await expect(page.getByRole("table")).toContainText("Synthetic test opponent");
 });
 test("date validation, missing-provider errors, stale writes and manual form are enforced",async({page})=>{
@@ -142,7 +142,7 @@ test("verified free-kick corrections publish through the editor and undo restore
   // advancing the JS clock need not wait for the browser's real-time 30s TTL.
   await visitor.route("**/api/data-version", route => route.continue());
   await visitor.goto("/free-kicks");
-  await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("75");
+  await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("76");
   await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveText("Earlier records only");
   await navigate(page,"Match records");
   await page.getByRole("button",{name:"Edit messi match on 2026-09-22"}).click();
@@ -157,7 +157,7 @@ test("verified free-kick corrections publish through the editor and undo restore
     expect(state.records[0].freeKicks).toBe(1);
     await visitor.clock.fastForward(61_000);
     await visitor.evaluate(()=>window.dispatchEvent(new Event("focus")));
-    await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("76");
+    await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("77");
     await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveCount(0);
     await expect(visitor.locator(".stats-table")).not.toContainText(/Updated|Verified records to|Through \d/i);
     await expect(visitor.locator(".footer-update time")).toBeVisible();
@@ -165,18 +165,18 @@ test("verified free-kick corrections publish through the editor and undo restore
     expect(version.headers()["cache-control"]).toBe("public, max-age=30, s-maxage=30");
     expect((await version.json()).version).toContain(`+r${state.revision}`);
     const data=await(await page.request.get("/api/comparison/career")).json();
-    expect(data.comparison.goals.messi).toBe(931);
+    expect(data.comparison.goals.messi).toBe(938);
     for(const metric of data.comparison.metrics.filter((m:{group:string})=>m.group === "scoring")) {
-      expect(metric.updatedThrough,metric.id).toBe("2026-09-22");
-      expect(metric.coverage,metric.id).toBe("Updated 22 September 2026");
+      expect(metric.updatedThrough,metric.id).toBe("2026-12-12");
+      expect(metric.coverage,metric.id).toBe("Updated 12 December 2026");
     }
-    expect(data.comparison.metrics.find((m:{id:string})=>m.id==="freeKicks").values.messi).toBe(76);
+    expect(data.comparison.metrics.find((m:{id:string})=>m.id==="freeKicks").values.messi).toBe(77);
     await page.goto("/free-kicks");
-    await expect(page.locator(".stats-table tbody tr").first()).toContainText("76");
+    await expect(page.locator(".stats-table tbody tr").first()).toContainText("77");
     const datasets=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(n=>JSON.parse(n.textContent||"{}")).filter(d=>d["@type"]==="Dataset"));
-    expect(datasets[0].variableMeasured.find((v:{name:string})=>v.name==="Lionel Messi · Direct free-kick goals").value).toBe(76);
+    expect(datasets[0].variableMeasured.find((v:{name:string})=>v.name==="Lionel Messi · Direct free-kick goals").value).toBe(77);
     await page.goto("/answers");
-    await expect(page.locator("#free-kicks")).toContainText("76");
+    await expect(page.locator("#free-kicks")).toContainText("77");
   } finally {
     const state=await(await page.request.get("/api/admin/state")).json();
     expect((await page.request.post("/api/admin/undo",{headers:{origin},data:{revision:state.revision}})).status()).toBe(200);

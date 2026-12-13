@@ -84,7 +84,7 @@ export function FanVote() {
     <div className={styles.feedback} role="status" aria-live="polite" aria-atomic="true">
       {saving ? "Saving your vote…" : state?.choice ? `Your vote for ${players[state.choice].name} is saved. This browser has already voted.` : loading ? "Loading voting results…" : "Choose one player. Your vote is final for this browser."}
     </div>
-    {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => { setLoading(true); setReload(value => value + 1); }} disabled={saving || loading}>Try again</button></div>}
+    {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" className="action-button" onClick={() => { setLoading(true); setReload(value => value + 1); }} disabled={saving || loading}>Try again</button></div>}
     {state && <section className={styles.results} aria-labelledby="vote-results-title">
       <div className={styles.resultHeading}><h2 id="vote-results-title">Poll results</h2><span>{`${number(state.visitors.messi + state.visitors.ronaldo)} visitor votes added`}</span></div>
       <div className={styles.shares}><span>Messi <strong>{share("messi")}</strong></span><span>Ronaldo <strong>{share("ronaldo")}</strong></span></div>

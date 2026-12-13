@@ -31,8 +31,7 @@
 .page .hero .name {margin:12px 0 0;font:italic 800 clamp(48px,9.6cqw,94px)/.94 var(--font-headline),sans-serif;text-transform:uppercase; letter-spacing:-.02em; color:var(--text)}
 .name > span {display:block;font-size:55%;color:var(--profile-accent)}
 .biography {text-wrap:balance; margin:12px 0 0; color:var(--muted);font-size:13px;line-height:1.55}
-.page .compareButton {width:fit-content;justify-content:center;min-height:40px;border-radius:8px;background:var(--brand-accent);color:#0d1508;padding:10px 16px;margin-top:18px;font-size:13px;font-weight:700}
-.page .compareButton:hover {background:#e1ff58}
+.page .compareButton {width:fit-content;margin-top:18px}
 .careerSummary {padding:20px 26px 24px; border-radius:16px; background:var(--panel);border:1px solid var(--border)}
 .summaryLabel {display:flex; justify-content:space-between;align-items:center; gap:10px;margin-bottom:14px}
 .summaryLabel h2 {font-size:var(--section-heading-size);line-height:1.15}

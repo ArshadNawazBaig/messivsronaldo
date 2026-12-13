@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { awardHistory } from "../../src/lib/football";
 
 async function expectTooltipInViewport(page: Page) {
   const tooltip = page.getByRole("tooltip");
@@ -18,7 +19,7 @@ test("award tooltips follow hover or touch, preserve cancelled editions and dism
   const plot = chart.locator("svg[data-chart-trigger]");
   await plot.scrollIntoViewIfNeeded();
   const bounds = (await plot.boundingBox())!;
-  const point = { x: bounds.width * (36 + 12 * 600 / 17) / 690, y: bounds.height * .65 };
+  const point = { x: bounds.width * (36 + 12 * 600 / (awardHistory.length - 1)) / 690, y: bounds.height * .65 };
   if (isMobile) await plot.tap({ position: point });
   else await plot.hover({ position: point });
   const tooltip = page.getByRole("tooltip");
@@ -41,7 +42,7 @@ test("award tooltips follow hover or touch, preserve cancelled editions and dism
   await expect(tooltip.locator('[data-player="messi"] dd')).toHaveText("0");
   await expect(tooltip.locator('[data-player="ronaldo"] dd')).toHaveText("1");
   await plot.press("End");
-  await expect(tooltip).toContainText("2025");
+  await expect(tooltip).toContainText("2026");
   await expectTooltipInViewport(page);
   if (isMobile) await page.touchscreen.tap(5, page.viewportSize()!.height - 5);
   else await page.mouse.click(5, page.viewportSize()!.height - 5);

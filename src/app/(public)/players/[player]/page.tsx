@@ -4,7 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { StatImageButton } from "@/components/admin-stat-export";
-import { ClubBreakdown, teamTrophyTotals } from "@/components/expanded-details";
+import { ClubBreakdown } from "@/components/expanded-details";
+import { teamHonoursDate, teamTrophyTotals } from "@/lib/team-honours";
 import Link from "@/components/public-link";
 import { players, type PlayerId, type ScopeId } from "@/lib/data";
 import { awardComparisons, awardsReviewed } from "@/lib/awards";
@@ -66,7 +67,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
           <div className={styles.nationality}><span className={`country-flag ${player}`} aria-hidden="true" />{`${p.countryCode} · PLAYER PROFILE`}</div>
           <h1 className={styles.name}><span>{player === "messi" ? "Lionel" : "Cristiano"} </span>{p.short}</h1>
           <p className={styles.biography}>{p.tagline}</p>
-          <Link className={styles.compareButton} href="/compare">{`Compare with ${other.short}`}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className={`action-button ${styles.compareButton}`} href="/compare">{`Compare with ${other.short}`}<ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
       <div className={styles.careerSummary}>
@@ -123,13 +124,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
           <div className={styles.awardTitle}><Trophy size={24} aria-hidden="true" /><h3>Ballon d’Or</h3></div>
           <strong className={styles.awardCount}>{format(p.awards.length)}</strong>
           <ul className={styles.awardYears} aria-label="Ballon d’Or wins">{p.awards.map(year => <li key={year}>{year}</li>)}</ul>
-          <p>Men’s Ballon d’Or and FIFA Ballon d’Or wins through the latest completed edition, 2025. These are individual awards, not team trophies. No Ballon d’Or was awarded in 2020.</p>
+          <p>Men’s Ballon d’Or and FIFA Ballon d’Or wins through 2026. These are individual awards. No Ballon d’Or was awarded in 2020.</p>
           <div className={styles.awardActions}><Link href="/ballon-dor">Explore the honours<ArrowUpRight size={15} aria-hidden="true" /></Link><StatImageButton player={player} stat={{ title: "Ballon d’Or", context: awardComparisons["ballon-dor"].context, values: { messi: players.messi.awards.length, ronaldo: players.ronaldo.awards.length }, date: awardsReviewed, note: awardComparisons["ballon-dor"].note }} /></div>
         </div>
         <div className={styles.trophySummary}>
           <Link href="/honours"><span>Overall trophies<ArrowUpRight size={14} aria-hidden="true" /></span><strong>{format(teamTrophyTotals[player])}</strong></Link>
           <p>Overall totals include every team honour listed, including youth/Olympic titles and the MLS conference championship. Individual awards are separate.</p>
-          <StatImageButton player={player} stat={{ title: "Overall trophies", context: "Club & country · Team honours", values: teamTrophyTotals, date: "2026-09-21", note: "Includes youth/Olympic titles and MLS conference championship. Individual awards excluded." }} />
+          <StatImageButton player={player} stat={{ title: "Overall trophies", context: "Club & country · Team honours", values: teamTrophyTotals, date: teamHonoursDate, note: "Includes youth/Olympic titles and MLS conference championship. Individual awards excluded." }} />
         </div>
       </section>
     </div>

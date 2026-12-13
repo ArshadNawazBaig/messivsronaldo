@@ -295,11 +295,9 @@
 .exportInfo strong { font-size: 12px; font-weight: 600; }
 .exportInfo span { color: var(--muted); font-size: 10px; }
 .actions { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; }
-.primary { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; min-width: 160px; border: 0; border-radius: 8px; background: var(--brand-accent); color: #0a0d12; font-size: 12px; font-weight: 600; text-decoration: none; padding: 12px 18px; transition: background 160ms, transform 160ms; }
-.primary:hover { background: #deff54; transform: translateY(-1px); }
-.primary:disabled { opacity: .6; transform: none; }
+.dialog .primary { min-height: 44px; min-width: 160px; }
 .secondaryActions { display: flex; gap: 8px; }
-.secondaryActions :is(a, button), .error button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); font-size: 11px; text-decoration: none; }
+.secondaryActions :is(a, button), .error button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--control-edge); border-radius: 10px; color: var(--text); font-size: 12px; font-weight: 600; transition: var(--control-transition); }
 .secondaryActions :is(a, button):hover, .error button:hover { background: var(--panel-raised); }
 .spin { animation: stat-image-spin 1s linear infinite; }
 @keyframes stat-image-spin { to { transform: rotate(360deg); } }
@@ -346,7 +344,7 @@
   .exportInfo strong { font-size: 10px; }
   .exportInfo span { font-size: 9px; white-space: nowrap; }
   .actions { width: 100%; gap: 8px; }
-  .primary { flex: 1; min-width: 0; padding-inline: 12px; }
+  .dialog .primary { flex: 1; min-width: 0; padding-inline: 12px; }
   .secondaryActions :is(a, button) { width: 44px; padding: 10px; }
   .secondaryLabel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .rowAction .launch { padding: 7px; min-width: 34px; }

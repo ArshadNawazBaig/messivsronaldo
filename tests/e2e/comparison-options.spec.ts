@@ -76,7 +76,7 @@ test("options support keyboard selection, persist settings and reset without cha
   await page.keyboard.press("ArrowDown");
   await expect(options.getByRole("radio", { name: "Goals per 90 minutes", exact: true })).toBeChecked();
   await options.getByRole("switch", { name: "Hide tied metrics" }).check();
-  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("0.93");
+  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("0.87");
   await expect(page).toHaveURL(/scope=2026&mode=per-90&view=scoring&different=1/);
   await page.keyboard.press("Escape");
   await expect(options).not.toBeVisible();
@@ -91,7 +91,7 @@ test("options support keyboard selection, persist settings and reset without cha
   await expect(options.getByRole("radio", { name: "Total goals", exact: true })).toBeChecked();
   await expect(options.getByRole("switch", { name: "Hide tied metrics" })).not.toBeChecked();
   await expect(page).toHaveURL(/scope=2026&mode=total&view=scoring$/);
-  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("34");
+  await expect(primaryCard(page).locator('[data-stat="goals"] b').first()).toHaveText("41");
   await options.getByRole("button", { name: "Done", exact: true }).click();
   await expect(trigger.locator("[data-option-count]")).toHaveCount(0);
   await expect(page.getByRole("rowheader", { name: "Penalty goals", exact: true })).toBeVisible();

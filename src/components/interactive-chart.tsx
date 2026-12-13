@@ -65,7 +65,7 @@ export function InteractiveChart({ title = "Explore the numbers", records, metri
       <div><span className="section-kicker">Interactive comparison</span><h2 id={`${id}-title`}>{title}</h2><p id={`${id}-instructions`}>{hasSeries ? "Hover or tap a point to explore. Use arrow keys when the chart is focused." : "Choose a statistic to see the comparison and its definition."}</p></div>
       <div className={styles.controls}>
         {metrics.length > 1 && <div className={styles.select}><label htmlFor={`${id}-metric`}>Chart statistic</label><Select id={`${id}-metric`} label="Chart statistic" value={metric.id} options={metrics.map(item => ({ value: item.id, label: item.label }))} onValueChange={setMetricId}/></div>}
-        {hasSeries && <div className={styles.switch} role="group" aria-label="Chart display">
+        {hasSeries && <div className={`segment-control ${styles.switch}`} role="group" aria-label="Chart display">
           <button type="button" aria-pressed={view === "line"} onClick={() => setView("line")}><ChartNoAxesCombined size={16} aria-hidden="true"/>Trend line</button>
           <button type="button" aria-pressed={view === "bars"} onClick={() => setView("bars")}><BarChart3 size={16} aria-hidden="true"/>Bars</button>
         </div>}

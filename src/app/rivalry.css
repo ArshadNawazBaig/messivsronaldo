@@ -60,7 +60,7 @@
   background: var(--accent);
 }
 .rivalry-tools {
-  gap: 18px;
+  gap: 10px;
   height: 100%;
 }
 .rivalry-tools button {
@@ -72,19 +72,27 @@
   color: var(--text);
 }
 .rivalry-tools .rivalry-menu {
-  background: var(--panel-raised);
+  background: var(--control-face);
   gap: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-edge);
+  box-shadow: var(--control-shadow);
   padding: 0 14px;
-  height: 36px;
+  height: 38px;
   font-size: 13px;
-  border-radius: 8px;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: var(--control-transition);
 }
 .rivalry-tools .rivalry-menu svg {
   width: 18px;
 }
-.rivalry-tools .rivalry-menu:hover {
-  border-color: var(--muted);
+@media (min-width: 761px) {
+  .rivalry-tools .rivalry-menu:hover { border-color: #516077; background-color: #252f3e; }
+  .rivalry-tools .rivalry-menu[aria-expanded=true] {
+    background: var(--control-active);
+    color: var(--accent);
+    border-color: var(--control-active-edge);
+  }
 }
 .rivalry-header .mobile-label,
 .rivalry-tools .mobile-years,
@@ -232,7 +240,7 @@
     padding: 4px;
   }
   .rivalry-tools {
-    gap: 13px;
+    gap: 7px;
   }
   .rivalry-shortcuts {
     position: fixed;
@@ -276,6 +284,8 @@
     right: 0;
     padding: 0;
     height: 59px;
+    border-radius: 0;
+    box-shadow: none;
     border: 0;
     background: none;
   }

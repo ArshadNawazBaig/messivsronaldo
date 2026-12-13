@@ -609,26 +609,26 @@
       "alignedPeriod": true,
       "stats": {
         "goals": {
-          "messi": 16,
-          "ronaldo": 9
+          "messi": 17,
+          "ronaldo": 13
         },
         "assists": {
-          "messi": 7,
-          "ronaldo": 0
+          "messi": 8,
+          "ronaldo": 1
         },
         "appearances": {
-          "messi": 18,
-          "ronaldo": 12
+          "messi": 22,
+          "ronaldo": 18
         },
         "minutes": {
-          "messi": 1466,
-          "ronaldo": 963
+          "messi": 1826,
+          "ronaldo": 1490
         }
       },
       "updates": {
         "baselineThrough": "2026-09-29",
-        "through": "2026-10-29",
-        "reviewedAt": "2026-10-30",
+        "through": "2026-12-12",
+        "reviewedAt": "2026-12-13",
         "recordIds": [
           "api:1490513:messi",
           "api:1490526:messi",
@@ -639,7 +639,17 @@
           "api:1603063:ronaldo",
           "api:1629931:ronaldo",
           "manual:mls:2026-10-28:messi",
-          "manual:spl:2026-10-29:ronaldo"
+          "manual:spl:2026-10-29:ronaldo",
+          "manual:mls:2026-11-01:messi",
+          "manual:mls:2026-11-07:messi",
+          "manual:spl:2026-11-20:ronaldo",
+          "manual:playoffs:2026-11-21:messi",
+          "manual:afc:2026-11-24:ronaldo",
+          "manual:playoffs:2026-11-27:messi",
+          "manual:spl:2026-11-28:ronaldo",
+          "manual:spl:2026-12-04:ronaldo",
+          "manual:afc:2026-12-08:ronaldo",
+          "manual:spl:2026-12-12:ronaldo"
         ]
       }
     }

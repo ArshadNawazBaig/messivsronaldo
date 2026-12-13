@@ -29,7 +29,7 @@ test("all published metrics have resolvable source references and finite numbers
   }
 });
 test("award chronology handles the cancelled 2020 award and reconciles winners", () => {
-  assert.deepEqual(awardHistory.at(-1), { year: 2025, messi: 8, ronaldo: 5 });
+  assert.deepEqual(awardHistory.at(-1), { year: 2026, messi: 8, ronaldo: 5 });
   assert.equal(awardHistory.find(d => d.year === 2020)?.messi, awardHistory.find(d => d.year === 2019)?.messi);
   assert.equal(awardHistory.find(d => d.year === 2020)?.ronaldo, awardHistory.find(d => d.year === 2019)?.ronaldo);
   const ronaldoYears: readonly number[] = players.ronaldo.awards;

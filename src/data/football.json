@@ -1,7 +1,7 @@
 {
   "asOf": "2026-09-21",
-  "reviewedAt": "2026-09-21",
-  "version": "2026.09.21.1",
+  "reviewedAt": "2026-12-13",
+  "version": "2026.12.13.1",
   "source": "https://www.messivsronaldo.app/",
   "scopes": {
     "career": {
@@ -39,11 +39,11 @@
       },
       "leftFoot": {
         "messi": 781,
-        "ronaldo": 186
+        "ronaldo": 187
       },
       "rightFoot": {
         "messi": 113,
-        "ronaldo": 632
+        "ronaldo": 631
       },
       "headers": {
         "messi": 32,
@@ -97,11 +97,11 @@
       },
       "leftFoot": {
         "messi": 696,
-        "ronaldo": 159
+        "ronaldo": 160
       },
       "rightFoot": {
         "messi": 104,
-        "ronaldo": 545
+        "ronaldo": 544
       },
       "headers": {
         "messi": 26,
@@ -155,11 +155,11 @@
       },
       "leftFoot": {
         "messi": 670,
-        "ronaldo": 153
+        "ronaldo": 154
       },
       "rightFoot": {
         "messi": 101,
-        "ronaldo": 547
+        "ronaldo": 546
       },
       "headers": {
         "messi": 30,
@@ -213,11 +213,11 @@
       },
       "leftFoot": {
         "messi": 585,
-        "ronaldo": 126
+        "ronaldo": 127
       },
       "rightFoot": {
         "messi": 92,
-        "ronaldo": 460
+        "ronaldo": 459
       },
       "headers": {
         "messi": 24,
@@ -271,11 +271,11 @@
       },
       "leftFoot": {
         "messi": 475,
-        "ronaldo": 106
+        "ronaldo": 107
       },
       "rightFoot": {
         "messi": 71,
-        "ronaldo": 403
+        "ronaldo": 402
       },
       "headers": {
         "messi": 18,
@@ -619,11 +619,11 @@
       },
       "leftFoot": {
         "messi": 394,
-        "ronaldo": 54
+        "ronaldo": 55
       },
       "rightFoot": {
         "messi": 63,
-        "ronaldo": 204
+        "ronaldo": 203
       },
       "headers": {
         "messi": 16,

@@ -21,8 +21,8 @@
   flex-shrink: 0;
   padding: 2px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel);
+  border-radius: 11px;
+  background: var(--rivalry-control);
 }
 .readout {
   display: inline-flex;
@@ -45,9 +45,11 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
-  color: var(--muted);
-  background: transparent;
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--control-face);
+  box-shadow: var(--control-shadow);
+  transition: var(--control-transition);
   cursor: pointer;
   touch-action: manipulation;
 }
