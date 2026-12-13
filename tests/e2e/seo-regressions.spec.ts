@@ -25,15 +25,19 @@ test("article answers precede covers and image loading cannot collapse the reser
   const coverBox = await frame.boundingBox();
   expect(answerBox!.y + answerBox!.height).toBeLessThanOrEqual(coverBox!.y);
   expect(coverBox!.height).toBeGreaterThan(150);
+  const cover = frame.locator("img");
+  await expect(cover).toHaveAttribute("loading", "lazy");
+  await expect(cover).toHaveAttribute("data-image-fallback", "pitch");
+  await expect(cover).toHaveAttribute("src", /^data:image\/svg\+xml/);
+  await expect(cover).toHaveAttribute("alt", /contenders/);
+  await expect(cover).not.toHaveAttribute("srcset", /.+/);
+  await cover.evaluate((image: HTMLImageElement) => image.decode());
   const before = await page.locator('nav[aria-label="In this article"]').boundingBox();
   await page.unrouteAll();
-  await frame.locator("img").evaluate((image: HTMLImageElement) => {
-    image.loading = "eager";
-    const source = image.src;
-    image.src = "";
-    image.src = source;
-  });
-  await expect.poll(() => frame.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.reload();
+  await expect(cover).toHaveAttribute("srcset", /\/_next\/image\?/);
+  await cover.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(cover).not.toHaveAttribute("data-image-fallback", "pitch");
   const after = await page.locator('nav[aria-label="In this article"]').boundingBox();
   expect(Math.abs(before!.y - after!.y)).toBeLessThan(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

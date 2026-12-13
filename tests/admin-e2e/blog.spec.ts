@@ -162,6 +162,35 @@ test("admin writes, formats, links a cover, previews, publishes, edits and delet
   await visitor.close(); expect(errors).toEqual([]);
 });
 
+test("a broken image shows the fallback and editing the original URL restores the preview", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "New article", exact: true }).first().click();
+  await page.getByRole("button", { name: "Insert image", exact: true }).click();
+  const failed = "https://images.example.test/unavailable";
+  await page.route(failed, route => route.abort());
+  const url = page.getByLabel("Image URL", { exact: true });
+  await url.fill(failed);
+  await expect(page.getByRole("alert").filter({ hasText: "Image preview unavailable" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Image preview" })).toHaveAttribute("data-image-fallback", "pitch");
+  await page.getByLabel("Image description (alt text)", { exact: true }).fill("Stadium at kick-off");
+  await page.getByRole("button", { name: "Add image", exact: true }).click();
+  const image = page.locator(".tiptap img");
+  await expect(image).toHaveAttribute("data-image-fallback", "pitch");
+  await image.click();
+  await page.getByRole("button", { name: /Edit image link/ }).click();
+  await expect(url).toHaveValue(failed);
+  const original = "https://res.cloudinary.com/example/image/upload/v1/the-rivalry/stadium.webp";
+  const bytes = await sharp({ create: { width: 80, height: 40, channels: 3, background: "#15e0dc" } }).webp().toBuffer();
+  await page.route("https://res.cloudinary.com/**", route => route.fulfill({ contentType: "image/webp", body: bytes }));
+  await url.fill(original);
+  await page.getByRole("button", { name: "Update image" }).click();
+  await expect(image).toHaveAttribute("loading", "lazy");
+  await expect(image).toHaveAttribute("srcset", /c_limit,w_\d+,q_auto,f_auto/);
+  await expect(image).toHaveAttribute("alt", "Stadium at kick-off");
+  await image.evaluate((el: HTMLImageElement) => el.decode());
+  await expect(image).not.toHaveAttribute("data-image-fallback", "pitch");
+});
+
 test("inline images, tables, drafts and unsaved changes survive preview", async ({ page, request }, info) => {
   test.setTimeout(90_000);
   await signIn(page);

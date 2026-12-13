@@ -284,7 +284,7 @@ test("image exports stay dark with a saved light preference", async ({
   await expect(link).toBeVisible({ timeout: 30000 });
   // Inspect actual preview pixels, so changing only dialog CSS cannot pass this check.
   const pixels = await dialog
-    .locator("img")
+    .getByRole("img")
     .evaluate(async (image: HTMLImageElement) => {
       await image.decode();
       const canvas = document.createElement("canvas");

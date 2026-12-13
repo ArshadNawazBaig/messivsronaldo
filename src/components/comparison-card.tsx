@@ -13,6 +13,7 @@ import {
 import { players, type GoalMode, type Metric, type Pair, type PlayerId, type ScopeId } from "@/lib/football";
 import type { StatImage } from "@/lib/stat-image";
 import { StatImageButton } from "./admin-stat-export";
+import { AppImage } from "./app-image";
 import { useFootballData } from "./data-provider";
 import Link from "./public-link";
 import styles from "./comparison-card.module.css";
@@ -109,6 +110,7 @@ function PlayerNames() {
     <div className={styles.nameRow}>
       {sides.map((player) => (
         <Link key={player} href={`/players/${player}`} data-heading>
+          <AppImage src={player === "messi" ? "/images/flags/ar.svg" : "/images/flags/pt.svg"} width={20} height={14} alt="" />
           {players[player].name}
         </Link>
       ))}

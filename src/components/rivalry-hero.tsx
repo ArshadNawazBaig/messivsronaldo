@@ -17,7 +17,6 @@ function Portrait({ player }: { player: PlayerId }) {
         width={1536}
         height={1024}
         sizes="(max-width: 580px) 49vw, (max-width: 760px) 250px, 336px"
-        loading="eager"
         fetchPriority="high"
       />
     </Link>

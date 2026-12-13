@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Select } from "./ui/select";
+import { AppImage } from "./app-image";
+import { PlayerImage } from "./player-image";
 import { useFootballData } from "./data-provider";
 import { getPlayerPoster, posterScopeIds, posterScopeLabel, type PlayerPosterRequest } from "@/lib/player-poster";
 import { comparisonRows, comparisonRowValue, comparisonScopeLabel, getComparisonPoster } from "@/lib/comparison-poster";
@@ -215,7 +217,7 @@ export default function StatImageDialog({
       <div className={styles.shell}>
         <header className={styles.header}>
           <div>
-            <span className={styles.badge}><span className={styles.brandMark} aria-hidden="true" />The Rivalry<span aria-hidden="true">/</span>Export studio</span>
+            <span className={styles.badge}><AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={20} height={20} alt="" />The Rivalry<span aria-hidden="true">/</span>Export studio</span>
             <h2 id={`${uid}-title`}>A stat worth sharing.</h2>
             <p id={`${uid}-description`}>
               Choose your look. Make it yours. Share the rivalry.
@@ -254,7 +256,11 @@ export default function StatImageDialog({
                   }}
                 >
                   <span className={styles.designArt} data-design={choice} aria-hidden="true">
-                    {choice === "stat" ? <><b>10</b><span className={styles.miniLines} /></> : <><span className={styles.miniMessi} />{choice === "comparison" && <span className={styles.miniRonaldo} />}<span className={styles.miniLines} /></>}
+                    {choice === "stat" ? <b>10</b> : <>
+                      <PlayerImage className={styles.miniMessi} artwork="messi" width={30} height={40} sizes="30px" alt="" />
+                      {choice === "comparison" && <PlayerImage className={styles.miniRonaldo} artwork="ronaldo" width={30} height={40} sizes="30px" alt="" />}
+                    </>}
+                    <span className={styles.miniLines} />
                   </span>
                   <span className={styles.designCopy}><strong>{label}</strong><small>{description}</small></span>
                   <span className={styles.selectionMark} aria-hidden="true">{design === choice && <Check size={12} strokeWidth={3} />}</span>
@@ -425,8 +431,7 @@ export default function StatImageDialog({
               {image && !error && (
                 <div className={styles.canvas} style={{ width: dimensions.width * scale + canvasPadding * 2, height: dimensions.height * scale + canvasPadding * 2, padding: canvasPadding, minWidth: "100%", minHeight: "100%" }}>
                   <div className={styles.artworkFrame} style={{ width: dimensions.width * scale, height: dimensions.height * scale }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Preview the actual generated PNG. */}
-                    <img key={image.url} src={image.url} width={dimensions.width} height={dimensions.height} alt={image.description} className={styles.artwork} style={{ width: dimensions.width * scale, height: dimensions.height * scale }} />
+                    <AppImage src={image.url} width={dimensions.width} height={dimensions.height} alt={image.description} fallback="pitch" className={styles.artwork} style={{ width: dimensions.width * scale, height: dimensions.height * scale }} />
                     {ready && design === "comparison" && <ComparisonPosterHotspots rows={comparison.rows} format={format} scale={scale} selected={inspectedStat} onSelect={setInspectedStat} />}
                   </div>
                 </div>

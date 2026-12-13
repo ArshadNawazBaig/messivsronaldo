@@ -95,19 +95,12 @@
   gap: 9px;
   font-size: 18px;
 }
-.nameRow > a:before {
-  content: "";
+.nameRow > a img {
   width: 20px;
   height: 13.5px;
   flex: none;
   border-radius: 2px;
-  background: center/cover no-repeat;
-}
-.nameRow > a:first-child:before {
-  background-image: url("/images/flags/ar.svg");
-}
-.nameRow > a:last-child:before {
-  background-image: url("/images/flags/pt.svg");
+  object-fit: cover;
 }
 .nameRow > a:last-child {
   flex-direction: row-reverse;
@@ -410,7 +403,7 @@
   .nameRow > a {
     font-size: 17px;
   }
-  .nameRow > a:before {
+  .nameRow > a img {
     width: 18px;
     height: 12px;
   }
@@ -537,7 +530,7 @@
     font-size: 15px;
     gap: 6px;
   }
-  .nameRow > a:before {
+  .nameRow > a img {
     width: 15.5px;
     height: 10.5px;
   }

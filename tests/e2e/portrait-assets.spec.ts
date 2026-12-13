@@ -10,6 +10,7 @@ test("the hero and profiles select prebuilt artwork without a runtime resize", a
     await page.goto(path);
     const images = page.locator("#page-introduction picture img");
     await expect(images).toHaveCount(artwork === "duo" ? 2 : 1);
+    await expect(page.locator('img:not([data-nimg][loading="lazy"])')).toHaveCount(0);
     const urls = await images.evaluateAll(async images => Promise.all(images.map(async element => {
       const image = element as HTMLImageElement;
       await image.decode();
@@ -21,6 +22,25 @@ test("the hero and profiles select prebuilt artwork without a runtime resize", a
     expect(requested).not.toContain("/images/brand/rivalry-duo.png");
     expect(requested).not.toContain(`/images/illustrations/${artwork}.png`);
   }
+});
+
+test("failed portraits and badges use the embedded mascot without another network request", async ({ page }) => {
+  await page.route("**/images/**", route => route.abort());
+  await page.goto("/");
+  const portraits = page.locator("#page-introduction img");
+  await expect(page.locator('#page-introduction img[data-image-fallback="portrait"]')).toHaveCount(2);
+  await expect(page.locator(".rivalry-brand img").first()).toHaveAttribute("data-image-fallback", "badge");
+  await expect(page.locator("#page-introduction source")).toHaveCount(0);
+  await portraits.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  for (const image of await portraits.all()) {
+    await expect(image).toHaveAttribute("src", /^data:image\/svg\+xml/);
+    const box = (await image.boundingBox())!;
+    const link = (await image.locator("..").boundingBox())!;
+    expect(box.width).toBeCloseTo(link.width, 0);
+  }
+  await page.goto("/players/messi");
+  await expect(portraits).toHaveAttribute("data-image-fallback", "portrait");
+  await expect(portraits).toHaveAttribute("alt", /Lionel Messi/);
 });
 
 test("the server only serves known image sizes with public asset caching", async ({ request }) => {

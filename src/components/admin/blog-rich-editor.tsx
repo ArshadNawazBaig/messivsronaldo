@@ -1,18 +1,31 @@
 "use client";
 import { useState } from "react";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type NodeViewProps } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Link2, ImagePlus, Undo2, Redo2, Table2, Minus, Code, X } from "lucide-react";
-import { safeLink, type RichNode } from "@/lib/blog/model";
+import { safeImage, safeLink, type RichNode } from "@/lib/blog/model";
+import { ArticleImage } from "../blog/article-image";
 import { ImageLinkForm } from "./blog-image-form";
 import styles from "./blog.module.css";
+
+function EditorImageView({ node }: NodeViewProps) {
+  const { src, alt, title } = node.attrs;
+  return <NodeViewWrapper data-drag-handle="">
+    <ArticleImage src={typeof src === "string" && safeImage(src) ? src : ""} alt={alt ?? ""} title={title ?? undefined} />
+  </NodeViewWrapper>;
+}
+
+// Keep original links in the document even when a preview shows the fallback.
+const EditorImage = Image.extend({
+  addNodeView: () => ReactNodeViewRenderer(EditorImageView),
+});
 
 export function BlogRichEditor({ initial, onChange, disabled }: { initial: RichNode; onChange: (body: RichNode) => void; disabled: boolean }) {
   const [panel, setPanel] = useState<"link" | "image" | "edit-image" | null>(null); const [href, setHref] = useState(""); const [error, setError] = useState("");
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3, 4] }, link: { openOnClick: false, defaultProtocol: "https" } }), Image.configure({ allowBase64: false, HTMLAttributes: { referrerpolicy: "no-referrer" } }), TableKit.configure({ table: { resizable: false } })],
+    extensions: [StarterKit.configure({ heading: { levels: [2, 3, 4] }, link: { openOnClick: false, defaultProtocol: "https" } }), EditorImage.configure({ allowBase64: false, HTMLAttributes: { referrerpolicy: "no-referrer" } }), TableKit.configure({ table: { resizable: false } })],
     content: initial, immediatelyRender: false,
     editorProps: { attributes: { role: "textbox", "aria-label": "Article body", "aria-multiline": "true", spellcheck: "true" } },
     onUpdate: ({ editor }) => onChange(editor.getJSON() as RichNode),

@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Cloudinary serves the resized thumbnails directly. */
+import { AppImage } from "../app-image";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, ImagePlus, Images, RefreshCw, Search, Trash2, Upload, X } from "lucide-react";
 import { mediaLimit, mediaTypes, type LibraryImage, type MediaPage } from "@/lib/blog/media";
@@ -136,7 +136,7 @@ export function MediaLibrary({ onPick }: { onPick?: PickImage }) {
     </div>}
     <div className={styles.grid} aria-busy={!!busy}>
       {shown.map(image => {
-        const preview = <><div className={styles.thumb}><img src={image.thumbnail} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async" /></div>
+        const preview = <><div className={styles.thumb}><AppImage src={image.thumbnail} width={image.width} height={image.height} alt="" referrerPolicy="no-referrer" fallback="pitch" /></div>
           <div className={styles.meta}><strong title={image.name}>{image.name}</strong><span>{image.width} × {image.height} · {Math.ceil(image.bytes / 1024)} KB</span></div></>;
         return <div key={image.id} className={styles.card}>
           {onPick ? <button className={styles.pick} type="button" aria-label={`Use ${image.name}`} onClick={() => onPick(image)}>{preview}</button>

@@ -68,7 +68,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
         </div>
         <div className={styles.portrait}>
           <span aria-hidden="true">{p.number}</span>
-          <PlayerImage artwork={player} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" sizes="(max-width: 720px) 38vw, 206px" />
+          <PlayerImage artwork={player} alt={portrait.alt} width={portrait.width} height={portrait.height} fetchPriority="high" sizes="(max-width: 720px) 38vw, 206px" />
         </div>
       </div>
       <div className={styles.careerSummary}>

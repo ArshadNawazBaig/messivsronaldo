@@ -3,11 +3,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { Images } from "lucide-react";
+import { ArticleImage } from "../blog/article-image";
 import { imageUrlError, imageUrlLimit, safeImage, type BlogDraft } from "@/lib/blog/model";
 import styles from "./blog.module.css";
 
 const MediaPicker = dynamic(() => import("./media-library").then(module => module.MediaPicker), { ssr: false });
-type ArticleImage = NonNullable<BlogDraft["image"]>;
+type DraftImage = NonNullable<BlogDraft["image"]>;
 
 function ImagePreview({ src }: { src: string }) {
   const [state, setState] = useState<"waiting" | "loading" | "ready" | "failed">("waiting");
@@ -17,20 +18,18 @@ function ImagePreview({ src }: { src: string }) {
   }, []);
 
   if (state === "waiting") return null;
-  if (state === "failed") return <p role="alert" className="admin-message error">Image preview unavailable. Check that the link opens a public image and allows embedding.</p>;
   return <div className={styles.linkPreview}>
     {state === "loading" && <span role="status">Loading preview…</span>}
-    {/* eslint-disable-next-line @next/next/no-img-element -- Preview the direct URL without a server fetch. */}
-    <img src={src} alt="Image preview" referrerPolicy="no-referrer" hidden={state !== "ready"}
-      onLoad={() => setState("ready")} onError={() => setState("failed")} />
+    <ArticleImage src={src} alt="Image preview" preview onLoad={() => setState("ready")} onError={() => setState("failed")} />
+    {state === "failed" && <p role="alert" className="admin-message error">Image preview unavailable. Check that the link opens a public image and allows embedding.</p>}
   </div>;
 }
 
 export function ImageLinkForm({ initial, cover, disabled, onInsert, onCancel }: {
-  initial?: ArticleImage | null;
+  initial?: DraftImage | null;
   cover?: boolean;
   disabled: boolean;
-  onInsert: (image: ArticleImage) => void;
+  onInsert: (image: DraftImage) => void;
   onCancel: () => void;
 }) {
   const [url, setUrl] = useState(initial?.path ?? "");

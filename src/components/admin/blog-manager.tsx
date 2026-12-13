@@ -1,6 +1,6 @@
 "use client";
 import { AdminPageHeader } from "./page-header";
-/* eslint-disable @next/next/no-img-element -- Linked covers load directly and existing draft media require session cookies. */
+import { ArticleImage } from "../blog/article-image";
 import { Select } from "@/components/ui/select";
 import { AdminPagination, useTablePagination } from "./pagination";
 import { useEffect, useId, useState } from "react";
@@ -109,7 +109,7 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
     {error && <div className="admin-message error" role="alert">{error}<button type="button" className="admin-text-button" onClick={onReload}>Reload articles</button></div>}
     {post.deleted ? <div className={styles.empty}><Trash2 size={32}/><h3>{draft.title}</h3><p>This article is no longer published. Restore it to continue editing.</p><button className="admin-button" disabled={busy} onClick={() => save("restore")}><Undo2 size={16}/> Restore as draft</button></div> : <>
       <p className={styles.publishHelp}>{post.published ? "Saving a draft keeps the current article live. Publish changes when your edit is ready." : "Drafts are private. Publishing adds this article to the website and sitemap."}</p>
-      {preview ? <div className={styles.preview}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><img referrerPolicy="no-referrer" src={draft.image.path} alt={draft.image.alt} loading="lazy" decoding="async"/>{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/><ArticleTags tags={allTags} />{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div className={styles.composition}>
+      {preview ? <div className={styles.preview}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><ArticleImage src={draft.image.path} alt={draft.image.alt} />{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/><ArticleTags tags={allTags} />{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div className={styles.composition}>
         <div className={styles.document}>
           <fieldset disabled={busy} className={styles.fields}>
           <label className={`admin-field ${styles.titleField}`}>Article title<textarea aria-label="Article title" rows={2} className={styles.titleInput} dir="auto" maxLength={180} value={draft.title} placeholder="Give your story a headline" onChange={event => { change("title", event.target.value); if (!locked && !customSlug) setSlug(event.target.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120)); }}/></label>
@@ -157,7 +157,7 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
               <div className={styles.cover}>
                 <strong>Cover image</strong>
                 {draft.image ? <>
-                  <div className={styles.coverPreview}><img referrerPolicy="no-referrer" src={draft.image.path} alt={draft.image.alt} loading="lazy" decoding="async" /></div>
+                  <div className={styles.coverPreview}><ArticleImage preview src={draft.image.path} alt={draft.image.alt} /></div>
                   <label className="admin-field">Cover image alt text<input required maxLength={500} value={draft.image.alt} onChange={event => change("image", { ...draft.image!, alt: event.target.value })} /></label>
                   <label className="admin-field">Cover image caption / credit<input maxLength={500} value={draft.image.caption ?? ""} onChange={event => change("image", { ...draft.image!, caption: event.target.value })} /></label>
                   <button className="admin-text-button" onClick={() => change("image", null)}>Remove cover</button>

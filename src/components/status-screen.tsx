@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Recovery links must work when the router or root layout has failed. */
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { statusStyles } from "@/lib/status-styles";
+import { PlayerImage } from "./player-image";
 export function StatusScreen({ notFound = false, onRetry }: {
     notFound?: boolean;
     onRetry?: () => void;
@@ -18,7 +19,11 @@ export function StatusScreen({ notFound = false, onRetry }: {
           <a className={onRetry ? "rivalry-status-secondary" : "action-button"} href="/">Back to the overview<ArrowRight size={16} aria-hidden="true"/></a>
         </div>
       </div>
-      <div className="rivalry-status-pitch" aria-hidden="true"><span>{notFound ? "404" : "500"}</span></div>
+      <div className="rivalry-status-pitch" aria-hidden="true">
+        <PlayerImage artwork="messi" alt="" width={768} height={1024} sizes="(max-width: 650px) 28vw, (max-width: 1280px) 12vw, 150px" />
+        <span>{notFound ? "404" : "500"}</span>
+        <PlayerImage className="rivalry-status-right" artwork="ronaldo" alt="" width={768} height={1024} sizes="(max-width: 650px) 28vw, (max-width: 1280px) 12vw, 150px" />
+      </div>
     </div>
     <nav className="rivalry-status-links" aria-label="Explore the website"><span>Continue exploring</span><a href="/compare">Compare the careers</a><a href="/seasons">Years &amp; seasons</a><a href="/sitemap">Site map</a></nav>
   </section>;

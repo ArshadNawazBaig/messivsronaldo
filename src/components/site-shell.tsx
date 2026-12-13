@@ -5,7 +5,7 @@ import { useFootballData } from "@/components/data-provider";
 import { honoursNavigation } from "@/lib/awards";
 import { toolLinks } from "@/lib/tools";
 import Link from "@/components/public-link";
-import Image from "next/image";
+import { AppImage } from "@/components/app-image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
@@ -123,7 +123,7 @@ function SiteHeader({ pathname, onSearch }: {
         }}>
     <div className="rivalry-bar">
       <Link href="/" className="rivalry-brand" aria-label="The Rivalry home" onClick={closeNavigation}>
-        <Image src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt="" unoptimized/>The Rivalry
+        <AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt=""/>The Rivalry
       </Link>
       <nav className="rivalry-shortcuts" aria-label="Comparisons">
         {shortcuts.map(({ href, label, mobile, icon: Icon }) =>
@@ -224,7 +224,7 @@ export function SiteShell({ children, articleLinks }: {
     <div className="site-body">
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
-        <div className="footer-intro"><Link href="/" className="rivalry-brand"><Image src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt="" unoptimized/>The Rivalry</Link><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
+        <div className="footer-intro"><Link href="/" className="rivalry-brand"><AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={32} alt=""/>The Rivalry</Link><p>An independent archive of Messi and Ronaldo’s careers.</p><SocialLinks /></div>
         <nav className="footer-navigation" aria-label="Footer navigation">
           <div><span className="section-kicker">THE PROJECT</span><div className="footer-links"><Link href="/about">About</Link><Link href="/methodology">Our data</Link><Link href="/glossary">Football statistics glossary</Link><Link href="/updates">Update log</Link><Link href="/credits">Artwork credits</Link></div></div>
           <div><span className="section-kicker">INFORMATION</span><div className="footer-links"><Link href="/terms">Terms of use</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookies</Link><Link href="/disclaimer">Disclaimer</Link></div></div>

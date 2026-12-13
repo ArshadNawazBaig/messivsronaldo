@@ -3,7 +3,7 @@ import "@/app/controls.css";
 import { StatusScreen } from "@/components/status-screen";
 import { missingPageMetadata } from "@/lib/site";
 import Link from "next/link";
-import Image from "next/image";
+import { AppImage } from "@/components/app-image";
 
 export const metadata = missingPageMetadata;
 
@@ -12,7 +12,7 @@ export default function GlobalNotFound() {
     <body className={`rivalry-status-standalone ${fontVariables}`}>
       <header className="rivalry-status-header">
         <Link href="/" prefetch={false} aria-label="The Rivalry home">
-          <Image src="/images/brand/the-rivalry-mark-lime.svg" width={38} height={38} alt="" unoptimized />
+          <AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={38} height={38} alt="" />
           THE RIVALRY
         </Link>
       </header>

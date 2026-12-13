@@ -72,7 +72,7 @@ export function FanVote() {
     <p className={styles.disclosure}>{`Starting totals set by the publisher: Messi ${number(startingVotes.messi)}, Ronaldo ${number(startingVotes.ronaldo)}. These are not visitor votes; new votes are added separately.`}</p>
     <div className={styles.cards}>
       {(["messi", "ronaldo"] as const).map(player => <article className={`${styles.card} ${styles[player]}`} key={player} data-vote-player={player}>
-        <div className={styles.identity}><PlayerImage artwork={player} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="100px" loading="lazy"/><div><span className="section-kicker">{player === "messi" ? "ARGENTINA" : "PORTUGAL"}</span><h2>{players[player].name}</h2></div></div>
+        <div className={styles.identity}><PlayerImage artwork={player} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="100px"/><div><span className="section-kicker">{player === "messi" ? "ARGENTINA" : "PORTUGAL"}</span><h2>{players[player].name}</h2></div></div>
         <strong className={styles.count} data-vote-total={player}>{state ? number(state.totals[player]) : "—"}</strong>
         <span className={styles.totalLabel}>Total including starting votes</span>
         <p className={styles.breakdown}>{`Starting: ${number(startingVotes[player])} · Visitor votes: ${state ? number(state.visitors[player]) : "—"}`}</p>

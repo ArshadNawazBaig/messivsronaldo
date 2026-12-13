@@ -3,7 +3,7 @@ import { articleReadingMinutes } from "@/lib/article-reading-time";
 import { PageContext } from "@/components/page-context";
 import { playerEntity } from "@/lib/page-semantics";
 import Link from "@/components/public-link";
-import Image from "next/image";
+import { AppImage } from "@/components/app-image";
 import { ScoringCalculator } from "@/components/scoring-calculator";
 import { PeakYearStudy } from "@/components/peak-year-study";
 import { notFound } from "next/navigation";
@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title} <ArrowUpRight size={14} aria-hidden="true"/></Link></p>}
     {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}
     {openingTable && article.body && <div id="article-opening-table"><RichBody internalLinksOnly body={article.body} endIndex={1}/></div>}
-    {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><Image src={article.image.path} alt={article.image.alt} fill sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px" referrerPolicy="no-referrer" unoptimized={!article.image.path.startsWith("/images/")} /></div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
+    {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><AppImage src={article.image.path} fallback="pitch" alt={article.image.alt} fill sizes="(max-width: 760px) calc(100vw - 22px), (max-width: 1008px) calc(100vw - 48px), 960px" referrerPolicy="no-referrer" /></div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
     {contents.length > 0 && <nav className={styles.contents} aria-label="In this article"><strong>In this article</strong><ul>{contents.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
     <div className={`prose panel ${article.summary ? styles.body : ""}`}>{article.body && <RichBody internalLinksOnly body={article.body} startIndex={openingTable ? 1 : 0}/>} {article.sections.map((section, index) => <section key={section.heading}><h2 id={`section-${index}`}>{section.heading}</h2>{section.text.split(/\n\s*\n/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</section>)}
     </div>

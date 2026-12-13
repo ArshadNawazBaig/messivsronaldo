@@ -113,6 +113,11 @@
   left: auto;
   right: 0;
 }
+/* The normal artwork is a split image. The fallback is a single portrait. */
+.portrait img[data-image-fallback] {
+  width: 100%;
+  object-fit: contain;
+}
 .portrait:focus-visible {
   outline-offset: -3px;
 }

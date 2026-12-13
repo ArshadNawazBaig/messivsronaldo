@@ -19,8 +19,8 @@ export const statusStyles = `
 .rivalry-status-actions .rivalry-status-secondary{background:transparent;color:var(--status-text);border-color:var(--status-line)}
 .rivalry-status a:focus-visible,.rivalry-status button:focus-visible,.rivalry-status-header a:focus-visible{outline:2px solid #d1fe17;outline-offset:4px}
 .rivalry-status-pitch{aspect-ratio:2;position:relative;border-radius:14px;display:grid;place-items:center;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse 38% 80% at 10% 50%,#00dcd429,transparent),radial-gradient(ellipse 38% 80% at 90% 50%,#ff256729,transparent),#0d131e}
-.rivalry-status-pitch:before,.rivalry-status-pitch:after{content:'';position:absolute;inset:0 auto 0 2%;width:28%;background:url('/_next/image?url=%2Fimages%2Fbrand%2Frivalry-duo.png&w=640&q=85') left center/200% auto no-repeat}
-.rivalry-status-pitch:after{left:auto;right:2%;background-position:right center}
+.rivalry-status-pitch img{position:absolute;inset:0 auto 0 2%;margin:auto 0;width:28%;height:auto}
+.rivalry-status-pitch .rivalry-status-right{left:auto;right:2%}
 .rivalry-status-pitch span{font:italic 800 19cqw/1 "Exo 2",var(--font-headline,RivalryHeading),sans-serif;letter-spacing:-.04em;color:#f6f8fc;z-index:1}
 .rivalry-status-links{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:48px;border-top:1px solid var(--status-line);padding-top:22px;font-size:12px;color:var(--status-muted)}
 .rivalry-status-links a{color:var(--status-text);text-underline-offset:4px}

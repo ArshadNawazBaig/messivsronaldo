@@ -115,13 +115,14 @@
 .cover > button { justify-self: start; }
 .cover > strong { font-size: 12px; font-weight: 600; }
 .cover > p { margin: 0; }
-.coverPreview img { max-width: 100%; max-height: 200px; display: block; border-radius: 6px; }
+.coverPreview img { max-width: 100%; width: auto; height: auto; max-height: 200px; display: block; border-radius: 6px; }
 .insertPanel { border: 1px solid var(--border); border-radius: 8px; padding: var(--admin-card-padding); background: var(--panel); margin: 18px 0; }
 .editor > .insertPanel { margin: 0; border-radius: 0; }
 .settingsGrid > .insertPanel { min-width: 0; margin: 0; padding: 14px; }
 .insertPanel > fieldset > :global(.admin-help) { margin: 0 0 16px; line-height: 1.6; }
 .linkPreview { display: grid; place-items: center; padding: 10px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--studio-tint); color: var(--muted); font-size: 12px; }
-.linkPreview img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 5px; }
+.linkPreview img { max-width: 100%; width: auto; height: auto; max-height: 180px; object-fit: contain; border-radius: 5px; }
+.linkPreview [role="status"] + img { opacity: 0; }
 .insertPanel > fieldset > button { margin-bottom: 14px; }
 .insertPanel legend { font-size: 15px; font-weight: 650; margin-bottom: 8px; }
 .insertPanel :global(.admin-field) { margin-bottom: 14px; }
