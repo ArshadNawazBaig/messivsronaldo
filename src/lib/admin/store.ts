@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { matchChanges, type MatchChanges } from "./match-changes";
 import { requiresPostgres } from "../hosting";
 import { supportSchema } from "../support/schema";
 import { votingSchema } from "../voting/schema";
@@ -11,9 +12,19 @@ export function openStore(path = process.env.ADMIN_DATABASE_PATH || resolve(".da
   // Hosted deployments must not fall back to an ephemeral SQLite database.
   if (requiresPostgres()) throw new AdminError("Local SQLite storage is unavailable on this host. Configure DATABASE_URL.", 503);
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const db = new Database(path);
-  db.pragma("journal_mode = WAL"); db.pragma("busy_timeout = 5000");
-  db.exec(`CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL DEFAULT 0);
+  const db = new Database(path, { timeout: 5000 });
+  // Local build workers can open an empty file simultaneously. A journal
+  // upgrade can fail immediately while another worker holds the same lock.
+  try {
+    db.pragma("journal_mode = WAL");
+  } catch (error) {
+    if (!(error instanceof Database.SqliteError) || error.code !== "SQLITE_BUSY") throw error;
+    // BEGIN IMMEDIATE waits for the first writer using SQLite's busy timeout.
+    const mode = db.transaction(() => db.pragma("journal_mode", { simple: true })).immediate();
+    if (mode !== "wal") db.pragma("journal_mode = WAL");
+  }
+  db.transaction(() => {
+    db.exec(`CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL DEFAULT 0);
     INSERT OR IGNORE INTO state (id) VALUES (1);
     CREATE TABLE IF NOT EXISTS matches (id TEXT PRIMARY KEY, data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, date TEXT NOT NULL, action TEXT NOT NULL, status TEXT NOT NULL, message TEXT NOT NULL, before_data TEXT NOT NULL);
@@ -23,8 +34,9 @@ export function openStore(path = process.env.ADMIN_DATABASE_PATH || resolve(".da
     CREATE TABLE IF NOT EXISTS locks (id INTEGER PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS blog_posts (id TEXT PRIMARY KEY, locale TEXT NOT NULL, slug TEXT NOT NULL, revision INTEGER NOT NULL, data TEXT NOT NULL, UNIQUE(locale,slug));
     CREATE TABLE IF NOT EXISTS blog_media (id TEXT PRIMARY KEY, data BLOB NOT NULL, created_at TEXT NOT NULL);`);
-  db.exec(supportSchema);
-  db.exec(votingSchema);
+    db.exec(supportSchema);
+    db.exec(votingSchema);
+  }).immediate();
   return db;
 }
 let singleton: Database.Database | undefined;
@@ -39,13 +51,17 @@ export function history(db = store()): RunRecord[] { return db.prepare("SELECT i
 export function logRun(date: string, action: string, status: string, message: string, before: MatchRecord[] = [], db = store()) {
   db.prepare("INSERT INTO runs (at,date,action,status,message,before_data) VALUES (?,?,?,?,?,?)").run(new Date().toISOString(), date, action, status, message, JSON.stringify(before));
 }
-export function commitRecords(expected: number, next: MatchRecord[], date: string, action: string, message: string, db = store()) {
+export function commitRecords(expected: number, next: MatchRecord[] | MatchChanges, date: string, action: string, message: string, db = store()) {
   db.transaction(() => {
     if (revision(db) !== expected) throw new AdminError("Data changed while you were working. Refresh the dashboard and try again.", 409);
     const before = readRecords(db);
-    db.prepare("DELETE FROM matches").run();
+    const changes = Array.isArray(next) ? matchChanges(before, next) : next;
+    const remove = db.prepare("DELETE FROM matches WHERE id=?");
+    const update = db.prepare("UPDATE matches SET data=? WHERE id=?");
     const insert = db.prepare("INSERT INTO matches (id,data) VALUES (?,?)");
-    for (const row of next) insert.run(row.id, JSON.stringify(row));
+    for (const id of changes.remove) remove.run(id);
+    for (const row of changes.update) update.run(JSON.stringify(row), row.id);
+    for (const row of changes.insert) insert.run(row.id, JSON.stringify(row));
     db.prepare("UPDATE state SET revision = revision + 1 WHERE id = 1").run();
     logRun(date, action, "success", message, before, db);
   }).immediate();

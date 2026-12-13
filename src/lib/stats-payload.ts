@@ -70,12 +70,20 @@ export function unpackStats({ common, scopes, years, definitions, notes, columns
   function metric([definition, note, messi, ronaldo, ratioInputs]: MetricRow): Metric {
     return { ...definitions[definition], ...notes[note], values: { messi, ronaldo }, ...(ratioInputs && { ratioInputs }) };
   }
+  // The footer needs only publication metadata. Decode each collection on
+  // its first use and share it across all filters and cards in this layout.
+  let decodedScopes: PublishedData["scopes"] | undefined;
+  let decodedYears: PublishedData["calendarYears"] | undefined;
   return {
     ...common,
-    scopes: Object.fromEntries(scopes.map(({ key, metrics, ...scope }) =>
-      [key, { ...scope, metrics: metrics.map(metric) }])) as PublishedData["scopes"],
-    calendarYears: years.map(({ year, career, club, international, league }) => ({
-      year, career: stats(career), club: stats(club), international: stats(international), league: stats(league),
-    })),
+    get scopes() {
+      return decodedScopes ??= Object.fromEntries(scopes.map(({ key, metrics, ...scope }) =>
+        [key, { ...scope, metrics: metrics.map(metric) }])) as PublishedData["scopes"];
+    },
+    get calendarYears() {
+      return decodedYears ??= years.map(({ year, career, club, international, league }) => ({
+        year, career: stats(career), club: stats(club), international: stats(international), league: stats(league),
+      }));
+    },
   };
 }

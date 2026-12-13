@@ -2,10 +2,32 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildPublishedData } from "../src/lib/published-data";
 import { matchSchema, checkDate, type MatchRecord } from "../src/lib/admin/model";
+import { readMatchSelection } from "../src/lib/admin/database";
 import { mergeDate, saveMatch } from "../src/lib/admin/service";
 import { openStore, commitRecords, readRecords, revision, undoLast, history, acquireSync, saveConnection, getConnection } from "../src/lib/admin/store";
 import { connectProvider, fetchDate, type ProviderFetch } from "../src/lib/admin/provider";
 const sample: MatchRecord = {id:"api:100:messi",player:"messi",date:"2026-09-22",team:"Inter Miami",opponent:"Test opponent",competition:"Major League Soccer",category:"league",goals:2,assists:1,minutes:90,appearances:1,headToHead:false,source:"https://www.api-football.com/",provider:"api-football",note:"Test fixture only; not a real match record.",locked:false};
+test("corrections write only changed match rows and retain complete undo history", async () => {
+  const db = openStore(":memory:");
+  try {
+    const other = { ...sample, id: "api:101:messi", date: "2026-09-23" };
+    commitRecords(0, [sample, other], sample.date, "sync", "two match days", db);
+    db.exec(`CREATE TABLE writes (id TEXT);
+      CREATE TRIGGER changed AFTER UPDATE ON matches BEGIN INSERT INTO writes VALUES (NEW.id); END;
+      CREATE TRIGGER deleted AFTER DELETE ON matches BEGIN INSERT INTO writes VALUES (OLD.id); END;
+      CREATE TRIGGER created AFTER INSERT ON matches BEGIN INSERT INTO writes VALUES (NEW.id); END;`);
+    const moved = { ...sample, date: "2026-09-24", goals: 3 };
+    await saveMatch(moved, 1, db, "2026-09-25");
+    assert.deepEqual(db.prepare("SELECT id FROM writes").all(), [{ id: sample.id }]);
+    assert.deepEqual((await readMatchSelection({ date: sample.date }, db)).records, []);
+    assert.equal((await readMatchSelection({ date: moved.date }, db)).records[0].goals, 3);
+    await assert.rejects(() => saveMatch({ ...sample, date: other.date }, 2, db, "2026-09-25"), /already exists/);
+    undoLast(2, db);
+    assert.deepEqual(readRecords(db), [sample, other]);
+    assert.deepEqual(db.prepare("SELECT id FROM writes").all(), [{ id: sample.id }, { id: sample.id }]);
+  } finally { db.close(); }
+});
+
 const connection = {key:"test-only-key",messi:{player:154,club:9568,country:26},ronaldo:{player:874,club:2939,country:27}};
 const fixture = {fixture:{id:100,date:"2026-09-22T20:00:00+00:00",status:{short:"FT"}},goals:{home:3,away:0},league:{id:253,name:"Major League Soccer",type:"League",round:"Regular Season - 30"},teams:{home:{id:9568,name:"Inter Miami"},away:{id:1000,name:"Test opponent"}}};
 const playerStats = [{team:{id:9568},players:[{player:{id:154},statistics:[{games:{minutes:90},goals:{total:2,assists:1}}]}]}];

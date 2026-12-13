@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const supportCategories = { correction: "Data correction", general: "General question", privacy: "Privacy request", rights: "Image rights", accessibility: "Accessibility problem" } as const;
+export { supportCategories } from "./categories";
 export const supportStatuses = { new: "New", reviewing: "In review", resolved: "Resolved", spam: "Spam" } as const;
 const optionalUrl = z.union([z.literal(""), z.url().max(1000).refine(value => /^https?:\/\//i.test(value), "Use an HTTP or HTTPS link.")]).default("");
 export const supportSubmission = z.object({

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomBytes } from "node:crypto";
+import { matchChanges } from "../src/lib/admin/match-changes";
 import * as db from "../src/lib/admin/database";
 import type { MatchRecord } from "../src/lib/admin/model";
 import { randomUUID } from "node:crypto";
@@ -42,6 +43,28 @@ test("Postgres persists publications, serializes competing writers, and protects
     assert.deepEqual(await db.readSnapshot(), { revision: 3, records: [sample], publishedAt: (await db.history())[0].at });
     assert.equal((await db.history()).length, 3);
     assert.equal((await db.fullHistory()).length, 3);
+    const other = { ...sample, id: "test:other", date: "2026-09-23" };
+    await db.commitRecords(3, [sample, other], other.date, "manual", "add another day");
+    const active = (await db.postgresStore())!;
+    const untouched = async () => (await active`SELECT xmin::text AS version FROM matches WHERE id=${other.id}`)[0].version;
+    const originalVersion = await untouched();
+    const selection = await db.readMatchSelection({ date: sample.date });
+    assert.deepEqual(selection, { revision: 4, records: [sample] });
+    assert.deepEqual((await db.readMatchSelection({ date: sample.date, id: other.id })).records, [sample, other]);
+    const changes = matchChanges(selection.records, [{ ...sample, goals: 4 }]);
+    await db.commitRecords(4, changes, sample.date, "sync", "edit one day");
+    assert.equal(await untouched(), originalVersion);
+    const collision = matchChanges([sample], [{ ...sample, id: other.id }]);
+    await assert.rejects(() => db.commitRecords(5, collision, sample.date, "sync", "conflicting ID"), /duplicate key/);
+    assert.equal(await db.revision(), 5);
+    assert.equal((await db.history()).length, 5);
+    assert.deepEqual(await db.readRecords(), [{ ...sample, goals: 4 }, other]);
+    await db.undoLast(5);
+    assert.deepEqual(await db.readRecords(), [sample, other]);
+    await db.commitRecords(6, matchChanges([sample], []), sample.date, "remove", "remove one match");
+    assert.deepEqual(await db.readRecords(), [other]);
+    assert.equal(await untouched(), originalVersion);
+
     const release = await db.acquireSync();
     await assert.rejects(() => db.acquireSync(), /already running/);
     await release();

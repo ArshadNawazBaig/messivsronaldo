@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { contentPages } from "./src/lib/content-pages";
+import { players } from "./src/lib/football";
 import { canonicalHostRedirects } from "./src/lib/site-config";
 
 const nextConfig: NextConfig = {
@@ -30,6 +32,16 @@ const nextConfig: NextConfig = {
     // Include intermediate portrait widths for high-density mobile screens.
     imageSizes: [32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 480],
     qualities: [75, 85],
+  },
+  async rewrites() {
+    // Resolve real files and static routes first. Unknown fixed slugs should
+    // use the small global 404 without rendering the statistics layout.
+    const unknown = (pages: object) => `:slug((?!(?:${Object.keys(pages).join("|")})/?$)[^/]+)`;
+    return { afterFiles: [
+      { source: "/favicon.ico", destination: "/icon.svg" },
+      { source: `/${unknown(contentPages)}`, destination: "/_not-found" },
+      { source: `/players/${unknown(players)}`, destination: "/_not-found" },
+    ] };
   },
   async redirects() {
     return canonicalHostRedirects(process.env);

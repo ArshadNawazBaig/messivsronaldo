@@ -1,5 +1,6 @@
 import postgres, { type Sql } from "postgres";
 import { randomBytes } from "node:crypto";
+import { matchChanges, type MatchChanges } from "./match-changes";
 import { requiresPostgres } from "../hosting";
 import type Database from "better-sqlite3";
 import * as local from "./store";
@@ -32,6 +33,24 @@ export async function readSnapshot(db?: Database.Database): Promise<{ revision: 
   return { revision: row.revision, records: row.records, publishedAt: row.published_at };
 }
 export async function readRecords(db?: Database.Database) { return (await readSnapshot(db)).records; }
+// Read the relevant rows and revision together. Manual edits also need the
+// original ID in case a correction moves a match to a different date.
+export async function readMatchSelection({ date, id }: { date?: string; id?: string }, db?: Database.Database): Promise<{ revision: number; records: MatchRecord[] }> {
+  const pg = await remote(db);
+  if (!pg) {
+    const sqlite = db ?? local.store();
+    return sqlite.transaction(() => {
+      const rows = sqlite.prepare("SELECT data FROM matches WHERE id=? OR json_extract(data,'$.date')=? ORDER BY id")
+        .all(id ?? null, date ?? null) as { data: string }[];
+      return { revision: local.revision(sqlite), records: rows.map(row => JSON.parse(row.data)) };
+    })();
+  }
+  const where = date ? pg`id = ${id ?? null} OR data::json->>'date' = ${date}` : pg`id = ${id ?? null}`;
+  const [row] = await pg`SELECT revision,
+    (SELECT COALESCE(json_agg(data::json ORDER BY id), '[]'::json)
+      FROM matches WHERE ${where}) AS records FROM state WHERE id=1`;
+  return { revision: row.revision, records: row.records };
+}
 export async function revision(): Promise<number> {
   const pg = await remote();
   if (!pg) return local.revision();
@@ -51,17 +70,31 @@ export async function logRun(date: string, action: string, status: string, messa
   if (!pg) return local.logRun(date, action, status, message, before);
   await pg`INSERT INTO runs (at,date,action,status,message,before_data) VALUES (${new Date().toISOString()},${date},${action},${status},${message},${JSON.stringify(before)})`;
 }
-export async function commitRecords(expected: number, next: MatchRecord[], date: string, action: string, message: string, db?: Database.Database) {
+export async function commitRecords(expected: number, next: MatchRecord[] | MatchChanges, date: string, action: string, message: string, db?: Database.Database) {
   const pg = await remote(db);
   if (!pg) return local.commitRecords(expected, next, date, action, message, db);
   await pg.begin(async tx => {
     const [state] = await tx`SELECT revision FROM state WHERE id=1 FOR UPDATE`;
     if (state.revision !== expected) throw new AdminError("Data changed while you were working. Refresh the dashboard and try again.", 409);
-    const before = (await tx`SELECT data FROM matches ORDER BY id`).map(row => JSON.parse(row.data));
-    await tx`DELETE FROM matches`;
-    if (next.length) await tx`INSERT INTO matches ${tx(next.map(record => ({ id: record.id, data: JSON.stringify(record) })), "id", "data")}`;
+    const changes = Array.isArray(next)
+      ? matchChanges((await tx`SELECT data FROM matches`).map(row => JSON.parse(row.data)), next)
+      : next;
+    // Keep the full undo snapshot inside Postgres. A failed write also rolls
+    // back this log entry and the revision increment.
+    await tx`INSERT INTO runs (at,date,action,status,message,before_data)
+      SELECT ${new Date().toISOString()}, ${date}, ${action}, 'success', ${message},
+        COALESCE(json_agg(data::json ORDER BY id)::text, '[]') FROM matches`;
+    if (changes.remove.length) await tx`DELETE FROM matches WHERE id IN ${tx(changes.remove)}`;
+    if (changes.update.length) {
+      const rows = changes.update.map(record => [record.id, JSON.stringify(record)]);
+      await tx`UPDATE matches SET data=changed.data FROM (VALUES ${tx(rows)}) AS changed(id,data)
+        WHERE matches.id=changed.id`;
+    }
+    if (changes.insert.length) {
+      const rows = changes.insert.map(record => ({ id: record.id, data: JSON.stringify(record) }));
+      await tx`INSERT INTO matches ${tx(rows, "id", "data")}`;
+    }
     await tx`UPDATE state SET revision=revision+1 WHERE id=1`;
-    await tx`INSERT INTO runs (at,date,action,status,message,before_data) VALUES (${new Date().toISOString()},${date},${action},'success',${message},${JSON.stringify(before)})`;
   });
 }
 export async function undoLast(expected: number) {

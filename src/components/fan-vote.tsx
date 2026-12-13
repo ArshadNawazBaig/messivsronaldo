@@ -5,7 +5,8 @@ import { PlayerImage } from "@/components/player-image";
 import { Check, Vote } from "lucide-react";
 import Link from "./public-link";
 import { players } from "@/lib/football";
-import { startingVotes, type VotePlayer, type VoteState } from "@/lib/voting/model";
+import { startingVotes } from "@/lib/voting/totals";
+import type { VotePlayer, VoteState } from "@/lib/voting/model";
 import styles from "./fan-vote.module.css";
 
 async function requestVote(player?: VotePlayer): Promise<VoteState> {

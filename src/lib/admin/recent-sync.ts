@@ -43,12 +43,6 @@ export async function syncLatest(expected: number, options: { now?: Date; fetche
         warnings.push("The update time limit was reached. Run Update latest stats again to finish checking.");
         break;
       }
-      // Manual corrections may publish while provider requests are in flight. Do not
-      // adopt an unrelated revision silently; retain it and stop this batch on conflict.
-      if (await revision() !== currentRevision) {
-        warnings.push("Another administrator published a change. Refresh the dashboard before continuing.");
-        break;
-      }
       processed++;
       try {
         const result = await syncDateUnderLock(date, currentRevision, connection, fetcher);
@@ -56,6 +50,11 @@ export async function syncLatest(expected: number, options: { now?: Date; fetche
         if (result.changed) { changed++; currentRevision++; }
         if (result.pending) warnings.push(`${date}: a fixture is awaiting completion. Check again after the match finishes.`);
       } catch (error) {
+        // The per-date snapshot checks the revision before contacting the provider.
+        if (error instanceof AdminError && error.status === 409) {
+          warnings.push("Another administrator published a change. Refresh the dashboard before continuing.");
+          break;
+        }
         if (error instanceof SuspendedAccountError) {
           suspended = true;
           warnings.unshift(error.message);

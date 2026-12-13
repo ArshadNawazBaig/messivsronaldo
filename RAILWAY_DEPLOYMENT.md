@@ -10,6 +10,12 @@ https://messivsronaldo17.com. Both services deploy from `main`.
 | `messivsronaldo` | `7a0e1569-22a2-4307-ad4f-6e7bb7ade3a8` | One always-on web replica |
 | `daily-sync` | `f79ffd74-bcba-4953-bf63-a7d1a2598ad2` | Daily statistics sync at 08:00 UTC |
 
+The web service still deploys from `main`. Railway watches `/Dockerfile.cron`,
+`/.dockerignore` and `/scripts/run-daily-sync.mjs` for the scheduler. If its
+Dockerfile starts copying another file, add that path to the scheduler's
+watch list too. The scheduler calls the live app, so updating match logic
+only requires the website deployment.
+
 The site serves English. Former language URLs redirect to the equivalent
 English path. The October measurements below cover an older release.
 
@@ -24,6 +30,28 @@ that changes appear immediately and warmed requests avoid database queries.
 Use `railway metrics --service messivsronaldo --since 24h` to check runtime
 usage, `railway usage projects --project luminous-optimism` for the project
 cost and `railway usage` for the shared workspace bill.
+
+### Page loads and database work
+
+The shared public route renders each tool on the server and splits its
+interactive JavaScript by tool. The search dialog and menu icons load on
+demand. Keep public form labels and vote defaults separate from server
+validation schemas. Fixed unknown paths use the global 404 after static file
+resolution. Keep on-demand rendering enabled for valid slugs so published
+changes regenerate correctly.
+
+Each date check reads the revision and matching records in one query. The
+database writes only added, edited and removed matches under the revision
+lock. Postgres saves the full undo snapshot within the same transaction.
+Run `npm test` with a fresh `TEST_DATABASE_URL` to exercise Postgres as well
+as SQLite. The integration suite checks new publications and missing URLs.
+
+Compared with `5fe6130`, nine fresh local Chromium visits transferred
+3.61 MB across 273 requests, down from 4.77 MB across 307 requests. These
+runs measured first-party response bodies with advertising disabled, using
+one fresh context per page. They covered the homepage, About, Quick Answers,
+match history, season comparison, goals, Messi’s profile, Insights and records.
+Production traffic mix, CDN hits and repeat visits will change the result.
 
 ### Runtime and transfer costs
 

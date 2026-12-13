@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { PlayerImage } from "@/components/player-image";
 import { ArrowDown, ArrowUp, ArrowUpRight, CornerDownLeft, Search, SearchX, X } from "lucide-react";
 import Link from "./public-link";
@@ -35,10 +35,10 @@ export function SiteSearch({ items, onClose }: { items: SearchItem[]; onClose: (
   const term = normalize(query);
   const words = term.split(" ");
   const suggestions = !term && !browse;
-  const matches = suggestions ? shortcuts : items.filter(({ label, href }) => {
-    const text = normalize(label + " " + href);
-    return words.every(word => text.includes(word));
-  });
+  const index = useMemo(() => items.map(item => ({
+    ...item, text: normalize(item.label + " " + item.href),
+  })), [items]);
+  const matches = suggestions ? shortcuts : index.filter(({ text }) => words.every(word => text.includes(word)));
 
   useEffect(() => {
     dialog.current?.showModal();

@@ -2,7 +2,7 @@
 import Link from "@/components/public-link";
 import { useState } from "react";
 import { Check, Send } from "lucide-react";
-import { supportCategories } from "@/lib/support/model";
+import { supportCategories } from "@/lib/support/categories";
 import { Select } from "@/components/ui/select";
 
 const categoryOptions = Object.entries(supportCategories).map(([value, label]) => ({ value, label }));

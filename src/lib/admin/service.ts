@@ -1,8 +1,9 @@
 import type Database from "better-sqlite3";
+import { matchChanges } from "./match-changes";
 import { dailySyncConfigured } from "../hosting";
 import { snapshotDate } from "@/lib/data";
 import { AdminError, checkDate, matchSchema, type AdminState, type MatchRecord, type ProviderConnection } from "./model";
-import { acquireSync, commitRecords, getConnection, history, logRun, readRecords, revision, readSnapshot } from "./database";
+import { acquireSync, commitRecords, getConnection, history, logRun, readMatchSelection, readSnapshot } from "./database";
 import { fetchDate } from "./provider";
 import { FixtureDateRestriction, type ProviderFetch } from "./provider-client";
 import { dailySyncSchedule, readDailySyncState } from "./daily-sync-state";
@@ -28,23 +29,24 @@ export async function syncDate(date: string, expected: number) {
   finally { await release(); }
 }
 // Both the manual operation and the daily batch hold the shared sync lock.
-export async function syncDateUnderLock(date: string, expected: number, connection: ProviderConnection, fetcher?: ProviderFetch) {
+export async function syncDateUnderLock(date: string, expected: number | undefined, connection: ProviderConnection, fetcher?: ProviderFetch) {
   try {
-    if (await revision() !== expected) throw new AdminError("Refresh the dashboard before syncing; another update was published.", 409);
+    const { revision, records: existing } = await readMatchSelection({ date });
+    if (expected !== undefined && revision !== expected) throw new AdminError("Refresh the dashboard before syncing; another update was published.", 409);
     const result = await fetchDate(date,connection,fetcher);
     if (date <= snapshotDate) {
       const message = `Checked ${result.fixtures} tracked fixture(s); ${result.records.length} player record(s) available. This date is already in the reviewed baseline, so no totals were changed.`;
       await logRun(date,"check","checked",message); return {message, pending: result.pending > 0, changed: false};
     }
-    const existing = await readRecords(); const next = mergeDate(existing,result.records,date,result.withdrawnIds);
-    const unchanged = JSON.stringify([...existing].sort((a,b)=>a.id.localeCompare(b.id))) === JSON.stringify([...next].sort((a,b)=>a.id.localeCompare(b.id)));
-    const protectedCount = existing.filter(r => r.date === date && (r.locked || r.provider === "manual")).length;
+    const changes = matchChanges(existing, mergeDate(existing, result.records, date, result.withdrawnIds));
+    const unchanged = !changes.insert.length && !changes.update.length && !changes.remove.length;
+    const protectedCount = existing.filter(r => r.locked || r.provider === "manual").length;
     const details = !result.fixtures
       ? `No fixtures for either player's club or national team were returned for ${date} (UTC kickoff date). Try Update latest stats to check recent dates.`
       : `${result.records.length} player appearance(s) verified for ${date} (UTC); ${result.nonAppearances} unused substitute(s) excluded; ${result.skipped} unplayed/excluded fixture(s).`;
     const message = `${details} ${protectedCount ? `${protectedCount} manual correction(s) preserved. ` : ""}${result.pending ? `${result.pending} fixture(s) awaiting completion; check again later. ` : ""}${unchanged ? result.fixtures && !result.pending ? "Published records already match the verified data." : "Totals were not changed." : "Totals published across the website."}`;
     if (unchanged) await logRun(date,"check",result.pending ? "pending" : !result.fixtures ? "no-fixtures" : "unchanged",message);
-    else await commitRecords(expected,next,date,"sync",message);
+    else await commitRecords(revision,changes,date,"sync",message);
     return {message, pending: result.pending > 0, changed: !unchanged};
   } catch (error) {
     await logRun(date,"sync",error instanceof FixtureDateRestriction ? "restricted" : "failed",error instanceof AdminError ? error.message : "The provider response could not be verified. No data was published.");
@@ -55,12 +57,12 @@ export async function saveMatch(input: unknown, expected: number, db?: Database.
   const record = matchSchema.parse(input); checkDate(record.date,today,true);
   record.locked = true; record.provider = "manual";
   record.team = ["league","club-cup"].includes(record.category) ? record.player === "messi" ? "Inter Miami" : "Al Nassr" : record.player === "messi" ? "Argentina" : "Portugal";
-  const records = await readRecords(db);
+  const { records } = await readMatchSelection({ date: record.date, id: record.id }, db);
   if (records.some(r => r.date === record.date && r.player === record.player && r.id !== record.id)) throw new AdminError("A record for this player and date already exists. Edit that record to avoid counting the match twice.",409);
-  await commitRecords(expected,[...records.filter(r=>r.id !== record.id),record],record.date,"manual",`Saved verified ${record.player} record: ${record.goals} goals, ${record.assists} assists. Manual edits are protected from sync.`,db);
+  await commitRecords(expected,matchChanges(records.filter(r => r.id === record.id), [record]),record.date,"manual",`Saved verified ${record.player} record: ${record.goals} goals, ${record.assists} assists. Manual edits are protected from sync.`,db);
 }
 export async function removeMatch(id: string, expected: number) {
-  const records = await readRecords(); const record = records.find(r=>r.id === id);
+  const { records: [record] } = await readMatchSelection({ id });
   if (!record) throw new AdminError("Match record not found.",404);
-  await commitRecords(expected,records.filter(r=>r.id !== id),record.date,"remove",`Removed ${record.player} vs ${record.opponent}. Totals recalculated.`);
+  await commitRecords(expected,matchChanges([record], []),record.date,"remove",`Removed ${record.player} vs ${record.opponent}. Totals recalculated.`);
 }

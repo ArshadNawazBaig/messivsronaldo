@@ -1,5 +1,5 @@
 import { snapshotDate } from "@/lib/data";
-import { acquireSync, getConnection, history, logRun, revision } from "./database";
+import { acquireSync, getConnection, history, logRun } from "./database";
 import { readDailySyncState, saveDailySyncState, type DailySyncState } from "./daily-sync-state";
 import { AdminError } from "./model";
 import { batchApiClient, FixtureDateRestriction, SuspendedAccountError, type ProviderFetch } from "./provider-client";
@@ -63,7 +63,7 @@ export async function runDailySync(options: { now?: Date; fetcher?: ProviderFetc
         await saveDailySyncState(state);
         let stop = false;
         try {
-          const result = await syncDateUnderLock(date, await revision(), connection, fetcher);
+          const result = await syncDateUnderLock(date, undefined, connection, fetcher);
           if (!result.pending) state.pendingDates = state.pendingDates.filter(value => value !== date);
           completed++;
         } catch (error) {

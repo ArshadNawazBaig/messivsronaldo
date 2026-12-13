@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const startingVotes = { messi: 4021, ronaldo: 3810 } as const;
+export { startingVotes } from "./totals";
 export const voteSubmission = z.object({ player: z.enum(["messi", "ronaldo"]) }).strict();
 export type VotePlayer = z.infer<typeof voteSubmission>["player"];
 export type VoteState = {

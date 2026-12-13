@@ -75,6 +75,19 @@ async function main() {
     const originalVersion = JSON.parse((await request("/api/data-version")).body).version;
     const originalComparison = JSON.parse((await request("/api/comparison/career")).body);
     const originalSocial = await socialImage();
+    // The fallback must be a real 404 without loading the stats layout.
+    // A publication must also leave the generated comparison routes usable.
+    for (const path of ["/missing-comparison", "/players/unknown", "/missing-image.png"]) {
+      const missing = await fetch(origin + path);
+      assert.equal(missing.status, 404, path);
+      const html = await missing.text();
+      assert.match(html, /A little wide of the mark/);
+      assert.match(html, /rivalry-status-standalone/);
+      assert.doesNotMatch(html, /rivalry-header|calendarYears|datasetVersion/);
+    }
+    const icon = await request("/favicon.ico");
+    assert.match(icon.response.headers.get("content-type") || "", /^image\/svg\+xml/);
+
     let offset = position();
     for (let repeat = 0; repeat < 3; repeat++) await publicReads();
     noQueries(since(offset), "Warmed public pages, versions and image requests must not query Postgres");

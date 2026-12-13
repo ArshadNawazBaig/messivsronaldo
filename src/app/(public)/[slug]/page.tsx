@@ -1,3 +1,4 @@
+import { Comparison, ScoringCalculator, FootballQuiz, FanVote, SeasonComparison, MilestonePlanner, CorrectionForm } from "@/components/page-tools";
 import { EditorialResponsibility } from "@/components/editorial-responsibility";
 import { ArtworkCredits } from "@/components/artwork-credits";
 import { getArticleNavigation } from "@/lib/blog/server";
@@ -9,25 +10,18 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays, Check, ShieldCheck } from "lucide-react";
 import { ClubBreakdown, TeamHonours, CurrentHighlights } from "@/components/expanded-details";
 import { teamHonoursDate, teamTrophyTotals } from "@/lib/team-honours";
-import { Comparison } from "@/components/comparison";
 import { PageIntro } from "@/components/rivalry-hero";
 import { FeaturedStat } from "@/components/comparison-card";
 import { AwardChart } from "@/components/award-chart";
 import { AwardComparison, HonoursNavigation } from "@/components/award-comparison";
 import { isAwardSlug } from "@/lib/awards";
-import { CorrectionForm } from "@/components/correction-form";
 import { players, scopeIds } from "@/lib/data";
 import { jsonLd, missingPageMetadata, pageMetadata, siteUrl } from "@/lib/site";
 import { contentPages as pages } from "@/lib/content-pages";
 import { policies } from "@/lib/policies";
 import { PolicyContent } from "@/components/policy-content";
-import { ScoringCalculator } from "@/components/scoring-calculator";
 import { EditorialCards } from "@/components/editorial";
-import { FootballQuiz } from "@/components/football-quiz";
-import { FanVote } from "@/components/fan-vote";
-import { SeasonComparison } from "@/components/season-comparison";
 import { MatchArchive, MatchSources, RaceProgress, TimelineWithMatches } from "@/components/match-evidence";
-import { MilestonePlanner } from "@/components/milestone-planner";
 import { ToolCards, ToolNavigation } from "@/components/tool-cards";
 import { toolPages } from "@/lib/tools";
 import { viewForPath } from "@/lib/match-history";
@@ -50,7 +44,7 @@ async function getPage(slug: string) {
         description: comparisonIntro(slug, data, teamTrophyTotals, "metadata") ?? comparisonDescription(page, data),
     };
 }
-// Keep on-demand rendering enabled for pages invalidated by a publication.
+// Allow the route to regenerate after a publishing invalidation.
 export function generateStaticParams() {
     return Object.keys(pages).map(slug => ({ slug }));
 }

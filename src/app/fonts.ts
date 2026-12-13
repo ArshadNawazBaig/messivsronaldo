@@ -9,6 +9,8 @@ const inter = localFont({
 const display = localFont({
   src: '../../node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2',
   variable: '--font-condensed',
+  // Secondary display face. Most scores use the dedicated numeric font.
+  preload: false,
   display: 'swap',
   weight: '100 900',
 });

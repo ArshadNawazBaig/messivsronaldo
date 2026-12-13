@@ -1,7 +1,6 @@
 "use client";
-import { SiteSearch } from "./site-search";
+import dynamic from "next/dynamic";
 import { SocialLinks } from "./social-links";
-import { NavigationIcon } from "./ui/navigation-icon";
 import { useFootballData } from "@/components/data-provider";
 import { honoursNavigation } from "@/lib/awards";
 import { toolLinks } from "@/lib/tools";
@@ -10,6 +9,9 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
+const SiteSearch = dynamic(() => import("./site-search").then(mod => mod.SiteSearch), { ssr: false });
+const NavigationIcon = dynamic(() => import("./ui/navigation-icon").then(mod => mod.NavigationIcon), { ssr: false });
+
 const comparisonItems = [
     { href: "/", label: "Overview" },
     { href: "/compare", label: "Compare stats" },
