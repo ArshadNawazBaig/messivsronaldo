@@ -97,6 +97,9 @@ export function GoalRace() {
           <p className={styles.note}>
             Estimates use published career totals and round up to a whole match.
           </p>
+          <Link href="/records#goal-progress" onClick={() => dialog.current?.close()}>
+            Follow match-by-match progress <ChevronRight size={17} />
+          </Link>
           <Link href="/milestone-planner" onClick={() => dialog.current?.close()}>
             Set separate rates and targets <ChevronRight size={17} />
           </Link>

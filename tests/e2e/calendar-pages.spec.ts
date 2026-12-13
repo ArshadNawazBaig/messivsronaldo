@@ -16,7 +16,7 @@ test("every published year has its own crawlable page and consistent search meta
     for (const year of calendarYears) {
       const path = `/seasons/${year.year}`;
       expect((await page.goto(path))!.status()).toBe(200);
-      const heading = `Messi vs Ronaldo ${year.year}: Calendar Year Goals & Stats`;
+      const heading = `Messi vs Ronaldo ${year.year} – Club & Country Goals and Assists`;
       await expect(page.locator("h1")).toHaveText(heading);
       expect(await page.title()).toBe(heading);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", heading);
@@ -27,13 +27,13 @@ test("every published year has its own crawlable page and consistent search meta
       expect(sitemap).toContain(`<loc>${canonical}</loc>`);
       await expect(page.locator("link[hreflang]")).toHaveCount(0);
       const description = await page.locator('meta[name="description"]').getAttribute("content");
-      expect(description).toContain(`Messi vs Ronaldo in ${year.year}:`);
+      expect(description).toContain(`In ${year.year}, Messi scored`);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
       const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
       expect(schemas.find(node => node["@type"] === "WebPage")).toMatchObject({ name: heading, description });
       if (year.year < 2026) {
-        expect(description).toContain(`${year.career.goals.messi} vs ${year.career.goals.ronaldo} goals`);
-        expect(description).toContain(`${year.career.assists.messi} vs ${year.career.assists.ronaldo} assists`);
+        expect(description).toContain(`${year.career.goals.messi} goals and Ronaldo scored ${year.career.goals.ronaldo}`);
+        expect(description).toContain(`${year.career.assists.messi} and ${year.career.assists.ronaldo} assists`);
         await expect(page.locator("#page-introduction p")).toContainText("A full January-to-December comparison.");
       } else {
         expect(description).toContain("Year to date through");

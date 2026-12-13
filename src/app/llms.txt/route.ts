@@ -18,14 +18,14 @@ Career assists follow the secondary reference Messi vs Ronaldo App. Champions Le
 
 ## Pages
 
-- [Quick answers](${siteUrl}/answers): Searchable, dated answers derived from published comparisons, with each metric’s sources and cutoff.
+- [Quick answers](${siteUrl}/answers): Searchable answers with links to the full comparisons.
 - [Overview](${siteUrl}/): Dated career totals and comparison controls.
 - [Tools & games](${siteUrl}/tools): Original interactive tools using the shared published dataset.
 - [Football quiz](${siteUrl}/football-quiz): Eight knowledge questions with sourced answers and an on-page score. Scores are local to the page, not a public ranking.
 - [Career timeline](${siteUrl}/career-timeline): Annual or cumulative goals and assists within a selected year range with an on-page data table and publication cutoff.
 - [Milestone planner](${siteUrl}/milestone-planner): Appearances needed at user-selected scoring rates. Scenarios are not predictions or future match dates.
 - [Scoring calculator](${siteUrl}/scoring-calculator): Compare independent career, calendar-year and season records at equal minutes or appearances. Calculated outputs are scenarios, not recorded goals or predictions.
-- [Published updates](${siteUrl}/updates): Match records, sources and publication coverage.
+- [Published updates](${siteUrl}/updates): Match records and goal breakdowns.
 - [International](${siteUrl}/international): Argentina and Portugal records.
 - [Player profiles](${siteUrl}/players/messi): Messi; [Ronaldo](${siteUrl}/players/ronaldo).
 - [2026](${siteUrl}/2026): Year-to-date goals, assists and minutes.
@@ -35,7 +35,7 @@ Career assists follow the secondary reference Messi vs Ronaldo App. Champions Le
 - [World Cup](${siteUrl}/world-cup): Tournament goals, assists and appearances.
 - [Champions League](${siteUrl}/champions-league): Main competition, excluding qualifiers.
 - [Honours](${siteUrl}/honours): Team titles and completed Ballon d'Or editions through 2026.
-- [Methodology](${siteUrl}/methodology): Source register, counting rules, review date and limitations.
+- [Methodology](${siteUrl}/methodology): Counting rules, calculations and coverage.
 
 ## Articles
 

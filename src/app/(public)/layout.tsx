@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Messi vs Ronaldo: Goals, Stats & Perspective',
   description:
-    'Explore Messi vs Ronaldo with sourced statistics updated in 2026, interactive comparisons and clear definitions. Career goals, assists, World Cup, club records and trophies.',
+    'Compare Messi and Ronaldo’s goals, assists and trophies. Explore individual matches, compare seasons and download charts for club and international football.',
   robots: {
     index: indexable,
     follow: true,
@@ -70,7 +70,7 @@ export default async function PublicLayout({
               alternateName: 'Messi vs Ronaldo 17',
               publisher: publisherOrganization,
               url: siteUrl,
-              description: 'An independent, source-transparent Messi and Ronaldo comparison publication.',
+              description: 'An independent Messi and Ronaldo comparison site with a searchable match archive and interactive statistics.',
               inLanguage: "en",
             }),
           }}

@@ -6,6 +6,7 @@ import { ComparisonGuide } from "@/components/comparison-guide";
 import { Comparison, ExploreCards } from "@/components/comparison";
 import { AwardChart } from "@/components/award-chart";
 import { EditorialCards } from "@/components/editorial";
+import { ClassicComparisons } from "@/components/classic-comparisons";
 import { CurrentHighlights } from "@/components/expanded-details";
 import { getPublishedData } from "@/lib/server-data";
 import { pageMetadata } from "@/lib/site";
@@ -16,10 +17,10 @@ import { getPublishedArticles } from "@/lib/blog/server";
 import { homeTitle } from "@/lib/home-content";
 import styles from "./home.module.css";
 export async function generateMetadata() {
-  const { snapshotLabel } = await getPublishedData();
+  const { scopes } = await getPublishedData();
   return pageMetadata(
     homeTitle,
-    `Compare Messi vs Ronaldo career goals, assists, trophies and scoring rates. Explore club, World Cup and Champions League records. Data through ${snapshotLabel}.`,
+    `Messi has ${scopes.career.goals.messi} career goals and Ronaldo has ${scopes.career.goals.ronaldo}. Compare assists, trophies and scoring rates for club and country, or download a season comparison.`,
     "/"
   );
 }
@@ -60,6 +61,9 @@ export default async function Home() {
           </div>
           <CurrentHighlights />
         </div>
+        <div className={styles.section}>
+          <ClassicComparisons years={data.calendarYears} />
+        </div>
         <div className={styles.section} id="home-awards">
           <AwardChart />
         </div>
@@ -74,14 +78,14 @@ export default async function Home() {
         <section className={styles.trust}>
           <div>
             <span className="section-kicker">ABOUT THE DATA</span>
-            <h2>Sources &amp; methodology</h2>
+            <h2>How we count</h2>
             <p>
-              See which games count, how we credit assists and when each record was last checked.
+              See which games count, how we credit assists and how we check the match records.
             </p>
           </div>
           <div className={styles.trustLinks}>
             <Link href="/methodology">
-              Sources &amp; methodology <ArrowUpRight size={17} aria-hidden="true" />
+              Methodology <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
             <Link href="/updates">
               Public update log

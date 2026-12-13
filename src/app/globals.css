@@ -1576,39 +1576,6 @@ dialog::backdrop {
 .prose + .section-title-row {
   margin-top: 37px;
 }
-.sources-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-.source-register-card {
-  padding: 25px;
-}
-.source-register-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  font-size: 10px;
-}
-.source-register-card h3 {
-  font-size: 17px;
-  line-height: 1.5;
-  margin: 13px 0 10px;
-}
-.source-register-card p {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.9;
-}
-.source-register-card > a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  margin-top: 17px;
-  color: var(--accent);
-}
 .coverage-panel {
   margin-top: 24px;
   overflow: auto;
@@ -1660,18 +1627,6 @@ dialog::backdrop {
 .article-byline > span + span {
   border-left: 1px solid var(--border);
   padding-left: 20px;
-}
-.article-sources {
-  border-top: 1px solid var(--border);
-  margin-top: 28px;
-  padding-top: 20px;
-}
-.article-sources > a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  margin-top: 10px;
 }
 .primary-button {
   display: inline-flex;
@@ -2230,18 +2185,6 @@ dialog::backdrop {
   .methodology-status h2 {
     font-size: 15px;
   }
-  .source-register-card {
-    padding: 20px;
-  }
-  .sources-grid {
-    gap: 12px;
-  }
-  .source-register-card h3 {
-    font-size: 15px;
-  }
-  .source-register-card p {
-    font-size: 11px;
-  }
 }
 @media (max-width: 540px) {
   .page-container {
@@ -2724,18 +2667,6 @@ dialog::backdrop {
     margin-left: 34px;
     font-size: 7px;
   }
-  .sources-grid {
-    grid-template-columns: 1fr;
-  }
-  .source-register-card {
-    padding: 24px;
-  }
-  .source-register-card h3 {
-    font-size: 17px;
-  }
-  .source-register-card p {
-    font-size: 12px;
-  }
   .coverage-table {
     font-size: 10px;
     min-width: 405px;
@@ -2757,10 +2688,6 @@ dialog::backdrop {
   .article-back {
     font-size: 10px;
     margin-bottom: 26px;
-  }
-  .article-sources > a {
-    font-size: 11px;
-    line-height: 1.8;
   }
   .correction-form {
     padding: 22px;

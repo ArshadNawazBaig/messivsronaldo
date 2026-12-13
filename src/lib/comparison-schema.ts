@@ -1,4 +1,4 @@
-import { players, sources, type ScopeId } from "./football";
+import { players, type ScopeId } from "./football";
 import type { PublishedData } from "./published-data";
 import { playerEntity } from "./page-semantics";
 
@@ -18,7 +18,7 @@ export function comparisonDataset(data: PublishedData, scopeId: ScopeId, path: s
     mainEntityOfPage: { "@id": `${url}#webpage` },
     about: (["messi", "ronaldo"] as const).map(id => playerEntity(id, origin)),
     measurementTechnique: new URL("/methodology", origin).href,
-    citation: [...new Set(metrics.flatMap(metric => metric.source))].map(id => new URL(sources[id].url, origin).href),
+    citation: ["/match-history", "/updates"].map(path => new URL(path, origin).href),
     variableMeasured: metrics.flatMap(metric => (["messi", "ronaldo"] as const).map(player => ({
       "@type": "PropertyValue", name: `${players[player].name} · ${metric.label}`,
       propertyID: `${new URL("/glossary", origin).href}#${metric.id}`,

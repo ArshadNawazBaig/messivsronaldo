@@ -17,7 +17,8 @@ test("year details and period navigation are available without JavaScript", asyn
     await expect(summary.locator("table")).toHaveCount(4);
     await expect(summary.locator("tbody tr")).toHaveCount(32);
     await expect(summary.locator("table").first().locator("tbody tr").first()).toContainText("91");
-    await expect(summary.locator('a[href="https://www.messivsronaldo.app/calendar-year-stats/2012/"]')).toBeVisible();
+    await expect(summary.locator('a[href^="http"]')).toHaveCount(0);
+    await expect(summary.locator("summary")).toHaveText("Counting rules");
     await expect(summary.locator('a[rel="prev"]')).toHaveAttribute("href", "/seasons/2011");
     await expect(summary.locator('a[rel="next"]')).toHaveAttribute("href", "/seasons/2013");
     expect(await summary.innerText()).not.toMatch(/\{\d+\}|NaN|Infinity/);

@@ -4,10 +4,12 @@
 .muted, .note { font-size: 13px; color: var(--muted); line-height: 1.8; }
 .note { padding-top: 18px; border-top: 1px solid var(--border); margin-top: 22px; }
 .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.grid > .card:last-child:nth-child(odd) { grid-column: 1/-1; }
 .card { display: grid; grid-template-columns: minmax(0,1fr) 18px; padding: var(--panel-space); border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--panel); min-width: 0; gap: 10px 20px; }
 .card:hover { border-color: var(--accent); }
 .compactTools .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 40px; }
-.compactTools .card { display: grid; grid-template-columns: minmax(0,1fr) 16px; gap: 7px 20px; padding: 20px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+.compactTools .grid > .card:last-child:nth-child(odd) { grid-column: 1/-1; }
+.card { display: grid; grid-template-columns: minmax(0,1fr) 16px; gap: 7px 20px; padding: 20px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
 .compactTools .card h3 { grid-column: 1; font-size: 17px; line-height: 1.4; }
 .compactTools .card p { grid-column: 1; font-size: 14px; line-height: 1.75; }
 .compactTools .card > svg { grid-column: 2; grid-row: 1; margin: 3px 0 0; color: var(--muted); }

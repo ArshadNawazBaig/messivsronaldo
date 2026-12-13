@@ -7,6 +7,6 @@
 .table th:first-child, .table td:first-child { padding-inline-start: 0; white-space: nowrap; }
 .table th:last-child, .table td:last-child { padding-inline-end: 0; width: 32%; }
 .table tbody th { min-width: 170px; font-weight: 600; }
-.table small { display: block; margin-top: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.table a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.table small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.table th small { margin-top: 6px; }
 .empty { padding-block: 24px; font-size: 14px; color: var(--muted); }

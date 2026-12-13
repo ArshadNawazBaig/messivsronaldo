@@ -1,9 +1,9 @@
-import { sources, type PlayerId, type ScopeId } from "./football";
+import { type PlayerId, type ScopeId } from "./football";
 import type { PublishedData } from "./published-data";
 import { seasons } from "./seasons";
 
 export type ScoringSample = { goals: number; appearances: number; minutes: number | null };
-export type CalculatorRecord = { id: string; label: string; coverage?: string; href: string; sources: string[]; players: Record<PlayerId, ScoringSample> };
+export type CalculatorRecord = { id: string; label: string; coverage?: string; href: string; players: Record<PlayerId, ScoringSample> };
 export type CalculatorState = { messi: string; ronaldo: string; basis: "minutes" | "appearances"; amount: number };
 export const calculatorPresets = {
   career: { label: "Career scoring", state: { messi: "scope:career", ronaldo: "scope:career", basis: "minutes", amount: 900 } },
@@ -18,15 +18,15 @@ export function calculatorRecords(data: PublishedData): CalculatorRecord[] {
   return [
     ...ids.map(id => {
       const scope = data.scopes[id];
-      return { id: `scope:${id}`, label: scope.shortLabel, href: `/compare#scope=${id}`, sources: scope.source.map(key => sources[key].url), players: Object.fromEntries((["messi", "ronaldo"] as const).map(player => [player, { goals: scope.goals[player], appearances: scope.appearances[player], minutes: scope.minutes[player] }])) as Record<PlayerId, ScoringSample> };
+      return { id: `scope:${id}`, label: scope.shortLabel, href: `/compare#scope=${id}`, players: Object.fromEntries((["messi", "ronaldo"] as const).map(player => [player, { goals: scope.goals[player], appearances: scope.appearances[player], minutes: scope.minutes[player] }])) as Record<PlayerId, ScoringSample> };
     }),
     ...[...data.calendarYears].reverse().map(year => ({
-      id: `year:${year.year}`, label: `${year.year} · Club + country`, coverage: year.year === Number(data.snapshotDate.slice(0, 4)) ? "Year in progress" : `January–December ${year.year}`, href: `/seasons/${year.year}`, sources: [year.source],
+      id: `year:${year.year}`, label: `${year.year} · Club + country`, coverage: year.year === Number(data.snapshotDate.slice(0, 4)) ? "Year in progress" : `January–December ${year.year}`, href: `/seasons/${year.year}`,
       players: Object.fromEntries((["messi", "ronaldo"] as const).map(player => [player, { goals: year.career.goals[player], appearances: year.career.appearances[player], minutes: year.career.minutes[player] }])) as Record<PlayerId, ScoringSample>,
     })),
     ...[...seasons].reverse().flatMap(season => (["league", "ucl"] as const).map(competition => ({
       id: `${competition}:${season.slug}`, label: `${season.label} · ${competition === "league" ? "La Liga" : "Champions League"}`, coverage: season.label,
-      href: `/seasons/${season.slug}#competition=${competition}`, sources: [sources.liga.url],
+      href: `/seasons/${season.slug}#competition=${competition}`,
       // This archive has no minutes. Never infer them from appearances.
       players: { messi: { ...season[competition].messi, minutes: null }, ronaldo: { ...season[competition].ronaldo, minutes: null } },
     }))),

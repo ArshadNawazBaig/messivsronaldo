@@ -1,11 +1,19 @@
 /* eslint-disable @next/next/no-img-element -- The upload endpoint already resizes and encodes images. */
 import { Fragment, type ReactNode } from "react";
 import { safeImage, safeLink, type RichNode } from "@/lib/blog/model";
+import { productionOrigin, wwwProductionOrigin } from "@/lib/site-config";
 import { articleHeadingId } from "@/lib/blog/headings";
 import styles from "./rich-body.module.css";
 
-function render(node: RichNode, key: string): ReactNode {
-  const content = node.content?.map((child, index) => render(child, `${key}-${index}`));
+function publicLink(href: string) {
+  if (href.startsWith("/") || href.startsWith("#") || href.startsWith("mailto:")) return href;
+  if (!URL.canParse(href)) return null;
+  const url = new URL(href);
+  return url.origin === productionOrigin || url.origin === wwwProductionOrigin ? url.href : null;
+}
+
+function render(node: RichNode, key: string, internalLinksOnly: boolean): ReactNode {
+  const content = node.content?.map((child, index) => render(child, `${key}-${index}`, internalLinksOnly));
   if (node.type === "text") {
     let text: ReactNode = node.text;
     for (const mark of node.marks ?? []) {
@@ -14,7 +22,12 @@ function render(node: RichNode, key: string): ReactNode {
       if (mark.type === "underline") text = <u>{text}</u>;
       if (mark.type === "strike") text = <s>{text}</s>;
       if (mark.type === "code") text = <code>{text}</code>;
-      if (mark.type === "link" && safeLink(String(mark.attrs?.href ?? ""))) text = <a href={String(mark.attrs?.href)} rel="noopener noreferrer">{text}</a>;
+      if (mark.type === "link") {
+        const value = String(mark.attrs?.href ?? "");
+        if (!safeLink(value)) continue;
+        const href = internalLinksOnly ? publicLink(value) : value;
+        if (href) text = <a href={href} rel="noopener noreferrer">{text}</a>;
+      }
     }
     return <Fragment key={key}>{text}</Fragment>;
   }
@@ -39,8 +52,8 @@ function render(node: RichNode, key: string): ReactNode {
 }
 // Retain original document positions when an opening table moves above the cover,
 // so table-of-contents anchors still match the body headings.
-export function RichBody({ body, startIndex = 0, endIndex }: { body: RichNode; startIndex?: number; endIndex?: number }) {
+export function RichBody({ body, startIndex = 0, endIndex, internalLinksOnly = false }: { body: RichNode; internalLinksOnly?: boolean; startIndex?: number; endIndex?: number }) {
   return <div className={styles.body}>{body.type === "doc"
-    ? body.content?.slice(startIndex, endIndex).map((node, index) => render(node, `body-${index + startIndex}`))
-    : render(body, "body")}</div>;
+    ? body.content?.slice(startIndex, endIndex).map((node, index) => render(node, `body-${index + startIndex}`, internalLinksOnly))
+    : render(body, "body", internalLinksOnly)}</div>;
 }

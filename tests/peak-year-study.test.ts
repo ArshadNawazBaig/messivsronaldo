@@ -13,8 +13,7 @@ test("the published peak-year example keeps years separate and reproduces rates 
   assert.match(peakYearStudyCsv(data), /"2012".*"91","69"/);
   assert.match(peakYearStudyCsv(data), /"2013".*"69","59"/);
   assert.match(peakYearStudyCsv(data), /not a forecast/);
-  assert.ok(peakYearStudyCsv(data).includes(messi.source));
-  assert.ok(peakYearStudyCsv(data).includes(ronaldo.source));
+  assert.doesNotMatch(peakYearStudyCsv(data), /https?:\/\/|_reference/);
 });
 
 test("a missing or zero exposure is unavailable, while a genuine zero-goal sample stays zero", () => {

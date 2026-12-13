@@ -8,7 +8,7 @@ import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { getPublishedData } from "@/lib/server-data";
 import { seasons } from "@/lib/seasons";
 import { pageMetadata } from "@/lib/site";
-export async function generateMetadata() { return pageMetadata("Messi vs Ronaldo by Year: 2002–2026 Goals & Assists", "Compare every calendar year through 2026: goals, assists, minutes, appearances and per-90 rates for club, country and league football.", "/seasons"); }
+export async function generateMetadata() { return pageMetadata("Messi vs Ronaldo by Year: 2002–2026 Goals & Assists", "Compare Messi and Ronaldo by calendar year. Filter goals and assists by club, country or league, view per-90 rates and download a chart.", "/seasons"); }
 export default async function SeasonsPage() {
     const { calendarYears } = await getPublishedData();
     return <div className="page-container inner-page">
@@ -16,7 +16,7 @@ export default async function SeasonsPage() {
         <PageIntro heading="Messi vs Ronaldo by Year: 2002–2026 Goals &amp; Assists"><p>From the first appearances to 2026. Explore goals, assists and scoring rates across 25 calendar years.</p></PageIntro>
         <CalendarExplorer />
         <CalendarYearNavigation years={calendarYears} />
-        <div className="archive-link"><Link href="/club-stats">All club seasons</Link></div>
+        <div className="archive-link"><Link href="/compare-seasons#mode=year">Compare different calendar years</Link><Link href="/club-stats">All club seasons</Link></div>
         <ClubSeasonNavigation />
         <section className="prose panel"><h2>Explore their shared Spanish seasons</h2><p>The calendar-year explorer above includes every year through 2026. This separate archive compares the nine full club seasons in which both played in Spain.</p><div className="archive-link">{seasons.map(s => <Link href={`/seasons/${s.slug}`} key={s.slug}>{s.label}</Link>)}</div></section>
         <RelatedReading path="/seasons" />

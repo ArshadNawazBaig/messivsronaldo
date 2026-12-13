@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { clubSeasons } from "../../src/lib/club-seasons";
 import { clubSeasonNotes } from "../../src/lib/period-analysis";
 
-test("all club seasons return their own stats, sources and search metadata without JavaScript", async ({ browser, baseURL, request }) => {
+test("all club seasons return their own stats, counting rules and search metadata without JavaScript", async ({ browser, baseURL, request }) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, locale: "en-US" });
   try {
@@ -14,7 +14,11 @@ test("all club seasons return their own stats, sources and search metadata witho
     for (const season of clubSeasons) {
       const path = `/club-stats/${season.slug}`;
       expect((await page.goto(path))!.status()).toBe(200);
-      await expect(page.locator("h1")).toHaveText(`Messi vs Ronaldo ${season.label}: Season Goals & Stats`);
+      const heading = await page.title();
+      expect(heading).toContain(`Messi vs Ronaldo ${season.label} – `);
+      expect(heading).toContain("Club Goals");
+      await expect(page.locator("h1")).toHaveText(heading);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", heading);
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(canonical).toMatch(new RegExp(`${path}$`));
       expect(sitemap).toContain(`<loc>${canonical}</loc>`);
@@ -22,19 +26,21 @@ test("all club seasons return their own stats, sources and search metadata witho
       const description = await page.locator('meta[name="description"]').getAttribute("content");
       expect(description).toContain(`Messi ${season.stats.goals.messi} goals and ${season.stats.assists.messi} assists`);
       expect(description).toContain(`Ronaldo ${season.stats.goals.ronaldo} goals and ${season.stats.assists.ronaldo} assists`);
-      expect(description!.includes("In progress;")).toBe(season.inProgress);
+      expect(description!.includes("Season in progress.")).toBe(season.inProgress);
       await expect(page.locator("main")).not.toContainText(/source reviewed/i);
       if (season.inProgress) await expect(page.locator("#page-introduction")).toContainText("Season in progress.");
       const summary = page.locator("[data-club-season-summary]");
       const interpretation = page.locator("[data-period-reading]");
       await expect(interpretation).toContainText(clubSeasonNotes[season.slug]);
-      await expect(interpretation.locator(`a[href="${season.source}"]`)).toBeVisible();
+      await expect(interpretation.locator('a[href="/methodology"]')).toBeVisible();
+      await expect(interpretation.locator('a[href^="http"]')).toHaveCount(0);
       const previous = clubSeasons[clubSeasons.indexOf(season) - 1];
       await expect(interpretation.locator("table")).toHaveCount(!season.inProgress && previous?.alignedPeriod === season.alignedPeriod ? 1 : 0);
       if (season.inProgress) await expect(interpretation).toContainText("This period is incomplete.");
       await expect(summary.locator("tbody tr")).toHaveCount(9);
       await expect(summary.locator("tbody tr").first().locator("td")).toHaveText([String(season.stats.goals.messi), String(season.stats.goals.ronaldo)]);
-      await expect(summary.locator(`a[href="${season.source}"]`)).toBeVisible();
+      await expect(summary.locator('a[href^="http"]')).toHaveCount(0);
+      await expect(summary.locator("summary")).toHaveText("Counting rules");
       await expect(page.locator('[data-club-seasons] [aria-current="page"]')).toHaveText(season.inProgress ? `${season.label} · In progress` : season.label);
       const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
       expect(schemas.find(node => node["@type"] === "WebPage").description).toBe(description);
@@ -73,7 +79,7 @@ test("season pages preserve scoped links and layout", async ({ page }) => {
   await expect(page).toHaveURL(/\/club-stats\/2013-2014$/);
   await expect(page.locator("h1")).toContainText("2013/2014");
   await page.goto("/seasons/2012-13");
-  await page.getByRole("link", { name: "All club competitions", exact: true }).click();
+  await page.getByRole("link", { name: "2012/13 stats across all club competitions", exact: true }).click();
   await expect(page).toHaveURL(/\/club-stats\/2012-2013$/);
   await page.locator('.archive-link a[href="/seasons/2012"]').click();
   await expect(page.locator('[data-archive-summary] tbody tr').first().locator("td").first()).toHaveText("91");

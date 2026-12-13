@@ -48,7 +48,7 @@
 .site-body .page-container .text-link { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.7; }
 .site-body .page-container .text-link svg { flex-shrink: 0; }
 .site-body .page-container .panel { min-width: 0; }
-.site-body .inner-page :is(.panel,.notice-card,.source-register-card,.honour-player,.club-card,.correction-form,.methodology-status,.legacy-card) {
+.site-body .inner-page :is(.panel,.notice-card,.honour-player,.club-card,.correction-form,.methodology-status,.legacy-card) {
   padding-inline: var(--panel-space);
   border: 1px solid var(--border);
   border-radius: var(--panel-radius);
@@ -61,7 +61,7 @@
 .site-body .page-container .panel-heading > div { min-width: 0; }
 .site-body .page-container .panel-heading > h2 { margin: 0; }
 .site-body .page-container :is(.panel-heading h2,.section-title-row h2,.prose h2,.policy-section h2,.policy-contact h2,.contact-summary h2,.sitemap-group h2,.methodology-status h2,.club-column > h2,.honour-player h2) { font-size: var(--section-heading-size); line-height: 1.15; text-wrap: balance; }
-.site-body .page-container :is(.prose h3,.club-card h3,.source-register-card h3) { font-size: 18px; line-height: 1.45; }
+.site-body .page-container :is(.prose h3,.club-card h3) { font-size: 18px; line-height: 1.45; }
 .site-body .page-container .section-title-row { gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .site-body .prose { padding-block: var(--panel-space); }
 .site-body .prose :is(p,li) { max-width: 75ch; font-size: 14px; line-height: 1.85; }
@@ -101,8 +101,8 @@
 .site-body .award-chart .chart-subline { padding-inline: 0; flex-wrap: wrap; gap: 12px; }
 .site-body .award-chart .chart-container { padding: 16px 0 var(--panel-space); }
 .site-body .award-chart .chart-container svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.site-body .page-container :is(.honour-player,.source-register-card,.club-card,.correction-form,.methodology-status,.notice-card,.legacy-card) { padding-block: var(--panel-space); }
-.site-body :is(.club-columns,.honours-summary,.sources-grid,.story-grid) { gap: 18px; }
+.site-body .page-container :is(.honour-player,.club-card,.correction-form,.methodology-status,.notice-card,.legacy-card) { padding-block: var(--panel-space); }
+.site-body :is(.club-columns,.honours-summary,.story-grid) { gap: 18px; }
 /* Separate the stacked cards; profile pages retain their own multi-column grid. */
 .site-body :where(.club-column) { display: grid; align-content: start; gap: 24px; }
 .site-body :where(.club-column > h2) { margin: 0; }
@@ -123,10 +123,9 @@
 .site-body .policy-section :is(p,li), .site-body .contact-summary p { max-width: 75ch; font-size: 14px; line-height: 1.85; }
 .site-body .sitemap-group { border-top-width: 1px; }
 .site-body .correction-form { max-width: 760px; }
-.site-body .club-card p, .site-body .source-register-card p { font-size: 13px; line-height: 1.75; }
+.site-body .club-card p { font-size: 13px; line-height: 1.75; }
 .site-body .club-stat-grid strong { font-weight: 650; font-variant-numeric: tabular-nums; }
 .site-body .club-stat-grid span { font-size: 10px; }
-.site-body .source-register-card > a { min-height: 40px; }
 .site-body .year-table thead th { font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .025em; }
 .site-body .year-table tbody :is(th,td) { font-family: var(--font-reading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .site-body .page-container table tbody tr:hover { background: transparent; }

@@ -25,6 +25,10 @@ export const seasons: SeasonRecord[] = raw.map(([year, ma, mg, ra, rg, mca, mcg,
   league: { messi: { goals: mg, appearances: ma }, ronaldo: { goals: rg, appearances: ra } },
   ucl: { messi: { goals: mcg, appearances: mca }, ronaldo: { goals: rcg, appearances: rca } },
 }));
+export const competitionTitle = (season: SeasonRecord) => `Messi vs Ronaldo ${season.label} – La Liga & Champions League`;
+export const competitionDescription = ({ label, league, ucl }: SeasonRecord) =>
+  `In ${label}, Messi scored ${league.messi.goals} La Liga goals and Ronaldo scored ${league.ronaldo.goals}. In the Champions League they scored ${ucl.messi.goals} and ${ucl.ronaldo.goals} respectively. Compare goals per game.`;
+
 export function seasonTotals(rows: SeasonRecord[], competition: CompetitionId) {
   return rows.reduce((total, row) => ({
     messi: { goals: total.messi.goals + row[competition].messi.goals, appearances: total.messi.appearances + row[competition].messi.appearances },

@@ -1,6 +1,5 @@
 import Link from "./public-link";
 import { calendarSummaryRows, seasonSummaryRows, type SummaryRow } from "@/lib/archive-summary";
-import { sources } from "@/lib/football";
 import type { CalendarYear } from "@/lib/published-data";
 import { seasons, type SeasonRecord } from "@/lib/seasons";
 import styles from "./archive-summary.module.css";
@@ -69,12 +68,9 @@ export function CalendarSummary({ year, years, hasUpdates, inProgress }: { year:
     })}</div>
     <ScoringAnalysis goals={year.career.goals} appearances={year.career.appearances} minutes={year.career.minutes} context={`${year.year} · ${"Club + country"}`} />
     <div className={styles.seasonNotes}>
-      <div className={styles.sourceLine}>
-        <span>Source: <Link href={year.source}>{`${year.year} calendar-year source`}</Link></span>
-      </div>
       {hasUpdates && <p><Link href="/updates">Published match updates</Link></p>}
       <details>
-        <summary>Source &amp; definition</summary>
+        <summary>Counting rules</summary>
         <p>League figures are part of club totals. Add club and country to obtain the overall total; do not add league figures again.</p>
         <p>— = no playing minutes for a rate · <Link href="/glossary">Football statistics glossary</Link></p>
       </details>
@@ -108,7 +104,6 @@ export function SeasonSummary({ season }: { season: SeasonRecord }) {
       goals={{ messi: season[competition].messi.goals, ronaldo: season[competition].ronaldo.goals }}
       appearances={{ messi: season[competition].messi.appearances, ronaldo: season[competition].ronaldo.appearances }}
       context={`${season.label} · ${competition === "league" ? "La Liga" : "Champions League"}`} />)}
-    <p>Source: the Turkish Football Federation’s July 2020 TamSaha comparison table. <a href={sources.liga.url}>Read the publication</a></p>
     <ArchiveNavigation items={seasons.map(item => ({ slug: item.slug, label: item.label }))} current={season.slug} />
   </section>;
 }

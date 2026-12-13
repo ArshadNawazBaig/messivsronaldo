@@ -1,4 +1,4 @@
-import { snapshotLabel, sources, type Pair, type ScopeId } from "./data";
+import { snapshotLabel, type Pair, type ScopeId } from "./data";
 import { coverageLabel } from "./comparison-display";
 import type { PublishedData } from "./published-data";
 
@@ -6,7 +6,10 @@ export const comparisonContentUpdated = "2026-10-06";
 export const refreshedComparisons = new Set(["goals", "free-kicks", "la-liga", "honours", "assists", "penalties", "hat-tricks", "compare"]);
 export const internationalAnswerUpdated = "2026-10-15";
 export const comparisonContentRevisions: Record<string, string> = {
-  "2026": "2026-10-26", goals: "2026-10-26", compare: "2026-10-26",
+  "2026": "2026-10-26",
+  goals: "2026-12-13", compare: "2026-12-13", records: "2026-12-13", methodology: "2026-12-13",
+  "head-to-head": "2026-12-13", "world-cup": "2026-12-13", "champions-league": "2026-12-13",
+  "la-liga": "2026-12-13", league: "2026-12-13",
 };
 
 // Match imports must not replace distinct page topics with a shared generic
@@ -28,7 +31,7 @@ export function comparisonIntro(slug: string, data: PublishedData, trophies?: Pa
     const scope = data.scopes.international;
     const assists = scope.metrics.find(metric => metric.id === "assists");
     if (!assists) return undefined;
-    return `International records: Messi ${scope.goals.messi} goals and ${assists.values.messi} assists; Ronaldo ${scope.goals.ronaldo} goals and ${assists.values.ronaldo} assists.${cutoff(scope.period)} See the counting rules and sources.`;
+    return `International records: Messi ${scope.goals.messi} goals and ${assists.values.messi} assists; Ronaldo ${scope.goals.ronaldo} goals and ${assists.values.ronaldo} assists.${cutoff(scope.period)} Explore the match history and counting rules.`;
   }
   if (slug === "2026") {
     const year = data.scopes["2026"];
@@ -59,14 +62,14 @@ export function comparisonQuestions(slug: string, data: PublishedData) {
   if (slug === "2026") return [
     yearQuestion,
     { question: "Are 2026 goals the same as career totals?", answer: `No. The 2026 comparison counts matches from 1 January 2026. Career totals cover all included senior seasons: Messi ${career.goals.messi} goals and Ronaldo ${career.goals.ronaldo}. A goal scored in 2026 belongs to both views, so the two totals must not be added together.`, href: "/goals", link: "Messi vs Ronaldo career goals" },
-    { question: "Where the figures come from", answer: sources[year.source[0]].note, href: sources[year.source[0]].url, link: sources[year.source[0]].name },
+    { question: "Which matches count in 2026?", answer: "Choose 2026 in the archive to review each senior appearance, opponent, score and running goal total.", href: "/match-history#year=2026", link: "2026 match history" },
   ];
   if (slug === "international") {
     const assists = international.metrics.find(metric => metric.id === "assists");
     if (!assists) return [];
     return [
-      { question: "How many international assists does Ronaldo have?", answer: `Ronaldo has ${assists.values.ronaldo} international assists in this dataset. Assist totals follow the named provider’s definition.`, href: "/methodology", link: "Sources & counting rules" },
-      { question: "Why can international assist totals differ?", answer: "Assist totals depend on the matches covered and the provider’s definition of the final action before a goal. Compare definitions and cutoff dates. Our baseline source and later match additions are documented separately.", href: "/insights/why-assist-totals-differ", link: "Why assist totals differ" },
+      { question: "How many international assists does Ronaldo have?", answer: `Ronaldo has ${assists.values.ronaldo} international assists in this dataset. Assist totals depend on how the final pass is classified.`, href: "/methodology", link: "Counting rules" },
+      { question: "Why can international assist totals differ?", answer: "Assist totals depend on the matches covered and the provider’s definition of the final action before a goal. Compare definitions and cutoff dates. You can check recent additions in the update log.", href: "/insights/why-assist-totals-differ", link: "Why assist totals differ" },
       { question: "Do international friendlies and club friendlies count?", answer: "Career totals include senior competitive club games and recognized senior A internationals, including international friendlies." + " " + "Club friendlies, exhibitions, youth/reserve games and shootout kicks are excluded.", href: "/insights/what-counts-as-a-career-goal", link: "How we count" },
     ];
   }
@@ -97,12 +100,11 @@ export function comparisonQuestions(slug: string, data: PublishedData) {
   const scope = data.scopes[id];
   const metricId = slug === "assists" ? "assists" : slug === "penalties" ? "penalty-conversion" : slug === "hat-tricks" ? "hatTricks" : "goals-per-90";
   const metric = scope.metrics.find(item => item.id === metricId);
-  const source = sources[scope.source[0]];
   const coverage = coverageLabel(metric?.coverage);
   return [
     ...(slug === "assists" ? [{ question: "International goals and assists", answer: comparisonIntro("international", data)!, href: "/international", link: "International goals and assists" }] : []),
-    { question: "The comparison boundaries", answer: scope.description, href: "/methodology", link: "Sources & methodology" },
+    { question: "The comparison boundaries", answer: scope.description, href: "/methodology", link: "Methodology" },
     ...(metric ? [{ question: metric.label, answer: `${metric.explanation}${coverage ? ` ${coverage}.` : ""}`, href: `/glossary#${metric.id}`, link: "Football statistics glossary" }] : []),
-    { question: "Where the figures come from", answer: source.note, href: source.url, link: source.name },
+    { question: "Which matches are included?", answer: "Filter the match archive by player, year and competition to see individual appearances and goals.", href: "/match-history", link: "Explore match history" },
   ];
 }

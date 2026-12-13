@@ -28,7 +28,6 @@ import {
   isScope,
   players,
   scopeIds,
-  sources,
   type GoalMode,
   type MetricGroup,
   type Metric,
@@ -67,9 +66,6 @@ export function Comparison({
   const conversion = scope.metrics.find((metric) => metric.id === "penalty-conversion");
   const goals = getGoalValues(scope, mode);
   const focus = focusMetric ? comparisonFocus(scope, focusMetric, baselineDate, snapshotDate) : undefined;
-  const summarySources = (focus?.source ?? scope.source).filter(
-    (id) => !homepage || !sources[id].url.includes("messivsronaldo.app")
-  );
   // Keep breakdown-specific coverage; the general update date lives in the footer.
   const coveragePeriod = coverageLabel(focus?.period);
   const details = useRef<HTMLDetailsElement>(null);
@@ -232,7 +228,7 @@ export function Comparison({
       </div>
       <div className="stats-table-wrap">
         <table className="stats-table">
-          <caption className="sr-only">{`${scope.label}: Messi versus Ronaldo. Counting rules and sources are available on the methodology page.`}</caption>
+          <caption className="sr-only">{`${scope.label}: Messi versus Ronaldo. Our methodology explains the counting rules.`}</caption>
           <thead>
             <tr>
               <th className="messi-text" scope="col">
@@ -310,7 +306,7 @@ export function Comparison({
       <div className="stats-footnote">
         <span>
           <ShieldCheck size={14} />
-          Definitions and sources are in our methodology.
+          Our methodology explains how we count each stat.
         </span>
         <Link href={focusMetric ? `/glossary#${focusMetric}` : "/glossary"}>
           Football statistics glossary
@@ -323,16 +319,6 @@ export function Comparison({
     <div className="answer-card">
       <span className="section-kicker">READING THE DATA</span>
       <p>{focus ? focus.explanation ?? "Not available" : scope.answer}</p>
-      {summarySources.length > 0 && (
-        <div>
-          {summarySources.map((id) => (
-            <a key={id} href={sources[id].url} target="_blank" rel="noreferrer">
-              {sources[id].name}
-              <ArrowUpRight size={12} />
-            </a>
-          ))}
-        </div>
-      )}
     </div>
   );
   const overview = (
@@ -424,7 +410,7 @@ export function Comparison({
           <div className="snapshot-line">
             {coveragePeriod && <span>{coveragePeriod}</span>}
             <Link href="/methodology">
-              Sources &amp; definitions <Info size={12} />
+              Counting rules <Info size={12} />
             </Link>
           </div>
           {focusMetric === "penalties" && conversion && (

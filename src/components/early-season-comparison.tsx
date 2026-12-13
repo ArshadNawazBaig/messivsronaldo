@@ -37,6 +37,5 @@ export function EarlySeasonComparison() {
       <Link href="/seasons/2008">2008 calendar year</Link>
       <Link href="/seasons/2009">2009 calendar year</Link>
     </div>
-    <p>Sources: <a href="https://www.manutd.com/en/club/history/history-by-decade/2000-2009">Manchester United</a> · <a href="https://www.fcbarcelona.com/en/news/1125678/messi-scores-40-goals-for-the-fifth-consecutive-season">FC Barcelona</a> · <a href={ronaldoSeason.source}>2007/08</a> · <a href={messiSeason.source}>2008/09</a></p>
   </section>;
 }

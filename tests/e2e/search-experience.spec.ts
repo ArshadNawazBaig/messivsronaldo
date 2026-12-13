@@ -31,7 +31,7 @@ test("answers are present without JavaScript at their canonical URLs", async ({ 
   } finally { await context.close(); }
 });
 
-test("answer search, empty-state recovery and source links work under both system color schemes", async ({ page }) => {
+test("answer search, empty-state recovery and internal comparison links work under both system color schemes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/answers");
@@ -39,8 +39,8 @@ test("answer search, empty-state recovery and source links work under both syste
   await expect(page.locator("[data-quick-answers] article")).toHaveCount(1);
   const freeKicks = (await career(page.request)).metrics.find(metric => metric.id === "freeKicks")!;
   await expect(page.locator("#free-kicks")).toContainText(String(freeKicks.values.messi));
-  await page.getByText("Sources & counting rules", { exact: true }).click();
-  await expect(page.locator("#free-kicks details[open] a")).toHaveCount(freeKicks.source.length + 1);
+  await expect(page.locator("#free-kicks a")).toHaveAttribute("href", "/free-kicks");
+  await expect(page.locator('[data-quick-answers] a[href^="http"]')).toHaveCount(0);
   await page.getByLabel("Find an answer").fill("no such answer");
   await expect(page.getByRole("status")).toHaveText("0 answers");
   await page.getByRole("button", { name: "Clear search" }).click();

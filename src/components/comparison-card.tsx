@@ -98,7 +98,7 @@ function DetailTable({ metrics, mode }: { metrics: Metric[]; mode: GoalMode }) {
         </tbody>
       </table>
       <Link href="/methodology">
-        Sources and counting rules <ChevronRight size={14} />
+        Counting rules <ChevronRight size={14} />
       </Link>
     </div>
   );
@@ -270,7 +270,7 @@ export function ComparisonCard({
       </div>
       {info && (
         <div className={styles.info}>
-          {scope.description} <Link href="/methodology">Sources and methods</Link>
+          {scope.description} <Link href="/methodology">Methodology</Link>
         </div>
       )}
       <PlayerNames />

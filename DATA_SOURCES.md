@@ -13,6 +13,32 @@ Dataset `2026.12.13.1` combines the September baseline in `src/data/football.jso
 
 The [Inter Miami report](https://www.intermiamicf.com/news/match-recap-inter-miami-cf-secures-1-2-comeback-victory-on-the-road-over-new-england-revolution) and [Al Shabab match report](https://as.com/futbol/internacional/brillante-cristiano-y-989-goles-f202612-n/) confirm each player’s most recent goal and assist. The latter match adds a goal, an assist, a game and 90 minutes to the earlier club and league tables. The [Spanish league split](https://www.messivsronaldo.app/club-stats/messi-vs-ronaldo-in-spain/) now assigns one earlier Ronaldo goal to his left foot instead of his right. All enclosing scopes reflect that correction.
 
+## Match archive
+
+The archive contains **2,536 senior player appearances** through 12 December 2026. A shared fixture has one row per player. The two players have 1,187 and 1,349 appearances and 937 and 989 goals respectively. The goals and appearances agree with the published calendar totals in all 25 years. This check does not validate individual assists, minutes or shot locations.
+
+| File | Role |
+| --- | --- |
+| `src/data/match-history.json` | 2,513 appearances from the players’ debuts through the September baseline. These rows power match searches and running totals. |
+| `src/data/match-reports.json` | Scores, stages and corroborating sources for the next 23 published appearances. Each report must agree with the player, date, team, opponent, competition and goal count. |
+| `src/data/reviewed-matches.json` and published admin records | The existing publication flow remains responsible for changes to the career totals. A correction that no longer matches the attached report falls back to the published source, with no assumed final score. |
+
+Each row records the match date from its source, the player’s team first and the score including extra time. Dates can differ from UTC around midnight. Penalty shootouts are excluded. Use the report identifier or HTTPS address in `ref` to reproduce a lookup via `matchSource` in `src/lib/match-history.ts`.
+
+| Evidence | Verification |
+| --- | --- |
+| `cap:` | Roberto Mamrud and RSSSF’s numbered [Messi](https://www.rsssf.org/miscellaneous/messi-intlg.html) and [Ronaldo](https://www.rsssf.org/miscellaneous/cronaldo-intlg.html) caps, compared with [Mart Jürisoo’s international results](https://github.com/martj42/international_results). The [AFA report](https://www.afa.com.ar/e/posts/la-seleccion-gano-en-san-juan) covers the Honduras friendly. |
+| `uefa:` | UEFA match reports and [UEFA’s goal-by-goal record](https://www.uefa.com/uefachampionsleague/news/0252-0cda365e6b04-04063053215a-1000--lionel-messi-and-cristiano-ronaldo-goal-for-goal/). Main competition and qualifying matches are separate. |
+| `tm:` | The match, appearance and goal-event tables in [dcaribou’s Transfermarkt dataset](https://github.com/dcaribou/transfermarkt-datasets). Match URLs preserve the original game ID. |
+| `espn:` | ESPN match reports from the [Messi](https://www.espn.com/soccer/player/matches/_/id/45843/lionel-messi) and [Ronaldo](https://www.espn.com/soccer/player/matches/_/id/22774/cristiano-ronaldo) game logs. Checked bench and zero-event entries against starting and substitution records. |
+| Direct links | Club, federation and competition reports, [Wiki Sporting](https://www.wikisporting.com/index.php?title=2002/03), [RSSSF Spanish Super Cup results](https://www.rsssf.org/tabless/spansupcuphist.html) and match coverage. Additional checks used [Football-Data](https://www.football-data.co.uk/data.php) league scores and [Azmine Toushik Wasi’s club goal log](https://www.kaggle.com/datasets/azminetoushikwasi/lionel-messi-vs-cristiano-ronaldo-club-goals). |
+
+For example, the [Saudi Pro League’s match highlights](https://www.youtube.com/watch?v=iO9FLgEzV-w) credit Ronaldo against Al Faisaly despite a discrepancy in the ESPN log. [Inter Miami’s Campeones Cup report](https://www.intermiamicf.com/news/match-recap-inter-miami-cf-crowned-2026-michelob-ultra-campeones-cup-champions-with-2-0-victory-over-cruz-azul) records Messi’s 100th goal for the club.
+
+The points view subtracts only that player’s goals and compares the resulting points to the actual result under three points for a win, one for a draw. It excludes knockout games, friendlies, Leagues Cup bonus-point matches and missing scores. This calculation holds every other goal constant. It cannot establish what would have happened without the player. Both legs of knockout ties count separately. Conference finals count as semi-finals of the overall MLS Cup.
+
+When publishing future appearances, add a score and round only after checking the match report. The public archive and race automatically include published additions. To check a revision run `npx tsx --test tests/match-history.test.ts` and `npm test`. If the baseline moves, move the corresponding historical evidence with it and check the boundary for duplicates.
+
 ## Baseline — 21 September 2026
 
 Dataset `2026.09.21.1`, stored in `src/data/football.json`. This release replaces the previous end-of-2024 snapshot. It is a dated, reviewed dataset, not an automatic live feed.
@@ -38,7 +64,7 @@ The detailed 2026 dataset uses published numerical facts from a secondary statis
 
 The September 21 source revision includes Messi's September 20 San Diego goal. [AS reported the match](https://as.com/us/futbol/messi-se-luce-con-golazo-en-el-duelo-entre-inter-miami-y-san-diego-fc-f202609-n/), and [AS reported Ronaldo's 979th goal on September 9](https://as.com/futbol/internacional/cristiano-lanzado-hacia-los-1000-goles-f202609-n/). News corroboration does not independently verify every assist, minute or goal-type classification.
 
-Each calendar year and club row stores its own direct source URL. The source register in `src/lib/data.ts` supports every published comparison metric. The raw reviewed numerical snapshot retains the reference's Champions League assist count (41 Ronaldo); the UI explicitly uses UEFA's 42 in that competition. It does not change the career provider's 261 assists or pretend the definitions match.
+Each calendar year and club row stores its own direct source URL. The internal register in `src/lib/stat-references.ts` supports comparison metrics, awards, club seasons and the peak-year study. Public comparison pages use the internal match archive and methodology. The raw reviewed numerical snapshot retains the reference's Champions League assist count (41 Ronaldo); the UI explicitly uses UEFA's 42 in that competition. It does not change the career provider's 261 assists or pretend the definitions match.
 
 - Senior competitive club games and recognized A internationals count; club friendlies, exhibitions, youth/reserve matches and shootouts do not.
 - National-team friendlies count. The 36 direct meetings include two such internationals, but exclude the Riyadh exhibition.
@@ -53,7 +79,7 @@ Each calendar year and club row stores its own direct source URL. The source reg
 ## Club-season pages — reviewed 29 September 2026
 
 `src/data/club-seasons.json` records goals, assists, appearances and minutes for 25
-two-year club seasons, 2002/2003 through 2026/2027. Each row links directly to its
+two-year club seasons, 2002/2003 through 2026/2027. The internal `clubSeasonSource` helper resolves each record to its
 numerical source under `https://www.messivsronaldo.app/club-stats/`, for example
 [2012/2013](https://www.messivsronaldo.app/club-stats/2012-2013/): Messi 60 goals,
 15 assists, 50 appearances and 4,067 minutes; Ronaldo 55 goals, 12 assists,

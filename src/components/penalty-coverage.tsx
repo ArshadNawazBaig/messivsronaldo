@@ -22,6 +22,6 @@ export function PenaltyCoverage({ metric }: { metric: Metric }) {
     </table></div>
     <p>Successful in-match penalties ÷ attempts × 100. Shootout kicks excluded.</p>
     <p className="penalty-inputs">{(["messi", "ronaldo"] as const).map(player => <span key={player}>{player === "messi" ? "Messi" : "Ronaldo"}: {numerator[player].toLocaleString("en-US")} ÷ {denominator[player].toLocaleString("en-US")} × 100 = {metric.values[player].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>)}</p>
-    <p><Link href="/updates">Published match updates</Link>{" · "}<Link href="/methodology">Sources &amp; counting rules</Link></p>
+    <p><Link href="/updates">Published match updates</Link>{" · "}<Link href="/methodology">Counting rules</Link></p>
   </section>;
 }

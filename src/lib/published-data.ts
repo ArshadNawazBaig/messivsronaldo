@@ -2,13 +2,20 @@ import { calendarYears as baselineYears, clubs as baselineClubs, scopes as basel
 import type { MatchRecord } from "./admin/model";
 import { matchScoring, scoringFields, type ScoringField } from "./match-scoring";
 const dateLabel = (date: string) => new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${date}T00:00:00Z`));
-export type CalendarYear = { year: number; source: string; career: Stats; club: Stats; international: Stats; league: Stats };
+export type CalendarYear = { year: number; career: Stats; club: Stats; international: Stats; league: Stats };
 const fields = ["goals", "assists", "appearances", "minutes"] as const;
 const blank = (): Stats => ({goals:{messi:0,ronaldo:0},assists:{messi:0,ronaldo:0},appearances:{messi:0,ronaldo:0},minutes:{messi:0,ronaldo:0}});
+// Strip verification URLs before crossing the server/client boundary.
+function publicStats<T extends { source?: string }>(record: T): Omit<T, "source"> {
+  const copy = { ...record };
+  delete copy.source;
+  return copy;
+}
+
 export function buildPublishedData(records: MatchRecord[] = [], revision = 0, publishedAt: string | null = null) {
   const scopes = structuredClone(baselineScopes);
-  const calendarYears: CalendarYear[] = structuredClone(baselineYears);
-  const clubs = structuredClone(baselineClubs);
+  const calendarYears: CalendarYear[] = structuredClone(baselineYears.map(publicStats));
+  const clubs = baselineClubs.map(publicStats);
   const stats = Object.fromEntries(Object.entries(scopes).map(([id, scope]) => {
     const core = blank();
     for (const field of fields) core[field] = {...scope.metrics.find(m => m.id === field)!.values};
@@ -41,14 +48,13 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
     }
     const yearNumber = Number(record.date.slice(0,4));
     let year = calendarYears.find(y => y.year === yearNumber);
-    if (!year) { year = {year:yearNumber,source:"/updates",career:blank(),club:blank(),international:blank(),league:blank()}; calendarYears.push(year); }
+    if (!year) { year = {year:yearNumber,career:blank(),club:blank(),international:blank(),league:blank()}; calendarYears.push(year); }
     add(year.career,record); add(international ? year.international : year.club,record);
     if (record.category === "league") add(year.league,record);
-    year.source = "/updates";
     if (!international) {
       const club = clubs.find(c => c.id === (record.player === "messi" ? "messi-miami" : "ronaldo-nassr"))!;
       for (const field of fields) club[field] += record[field];
-      club.hatTricks += record.goals >= 3 ? 1 : 0; club.source = "/updates";
+      club.hatTricks += record.goals >= 3 ? 1 : 0;
     }
   }
   for (const [id,date] of changed) {
@@ -58,7 +64,7 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
       ? "Recorded meetings in which both players appeared: competitive club games and senior international friendlies. Exhibitions are excluded. See the update log for post-baseline records."
       : id === "2026"
         ? `${old.description} See the update log for coverage.`
-        : `${old.description} Post-baseline matches and provider definitions are listed in the public update log. Scoring breakdowns have individual coverage notes.`;
+        : `${old.description} The update log lists recent matches and scoring details. Scoring breakdowns have individual coverage notes.`;
     const updated: Scope = makeScope(id,old.label,old.shortLabel,stats[id],[...old.source,"updates"],description,period);
     updated.updatedThrough = date;
     const matches = scopeRecords.get(id)!.map(record => ({record, scoring:matchScoring(record)}));

@@ -2,14 +2,14 @@ import { ratio, type Pair, type Stats } from "./football";
 import type { SeasonRecord } from "./seasons";
 import type { CalendarYear } from "./published-data";
 
-export const archiveContentUpdated = "2026-10-01";
+export const archiveContentUpdated = "2026-12-13";
 export type SummaryRow = { label: string; values: { messi: number | null; ronaldo: number | null }; decimals?: number; lowerIsBetter?: boolean };
 
-export const calendarYearTitle = (year: number) => `Messi vs Ronaldo ${year}: Calendar Year Goals & Stats`;
+export const calendarYearTitle = (year: number) => `Messi vs Ronaldo ${year} – Club & Country Goals and Assists`;
 
 export function calendarYearDescription(year: CalendarYear, snapshotDate: string, snapshotLabel: string) {
-  const comparison = `Messi vs Ronaldo in ${year.year}: ${year.career.goals.messi} vs ${year.career.goals.ronaldo} goals, ${year.career.assists.messi} vs ${year.career.assists.ronaldo} assists.`;
-  const coverage = year.year === Number(snapshotDate.slice(0, 4)) ? `Year to date through ${snapshotLabel}.` : "Compare club and country appearances, minutes and scoring rates.";
+  const comparison = `In ${year.year}, Messi scored ${year.career.goals.messi} goals and Ronaldo scored ${year.career.goals.ronaldo} for club and country. They recorded ${year.career.assists.messi} and ${year.career.assists.ronaldo} assists respectively.`;
+  const coverage = year.year === Number(snapshotDate.slice(0, 4)) ? `Year to date through ${snapshotLabel}.` : "Compare minutes and goals per 90.";
   return { comparison, coverage };
 }
 

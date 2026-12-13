@@ -2,7 +2,7 @@ import type { Article } from "./article-types";
 import { articles } from "./articles";
 import { contentPages } from "./content-pages";
 import { calendarYears } from "./data";
-import { seasons } from "./seasons";
+import { competitionTitle, seasons } from "./seasons";
 import { calendarYearTitle } from "./archive-summary";
 import { clubSeasons, clubSeasonTitle } from "./club-seasons";
 
@@ -58,7 +58,7 @@ const destinations = (entries: readonly RelatedArticle[]): RelatedContent[] => [
   { path: "/club-stats", title: "All club seasons", kind: "comparison" },
   ...clubSeasons.map(season => ({ path: `/club-stats/${season.slug}`, title: clubSeasonTitle(season), kind: "comparison" as const })),
   ...calendarYears.map(({ year }) => ({ path: `/seasons/${year}`, title: calendarYearTitle(year), kind: "comparison" as const })),
-  ...seasons.map(season => ({ path: `/seasons/${season.slug}`, title: `Messi vs Ronaldo, ${season.label}`, kind: "comparison" as const })),
+  ...seasons.map(season => ({ path: `/seasons/${season.slug}`, title: competitionTitle(season), kind: "comparison" as const })),
   ...entries.map(article => ({ path: `/insights/${article.slug}`, title: article.title, kind: "article" as const })),
 ];
 // Keep the primary record link independent of CMS body revisions and avoid

@@ -21,7 +21,8 @@ test("international answers and the statistics table precede the timeline", asyn
   expect(await table.evaluate((node) => Boolean(node.compareDocumentPosition(document.querySelector("[data-record-answers]")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   expect(await answers.evaluate((node) => Boolean(node.compareDocumentPosition(document.querySelector(".record-explorer")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await expect(chart).toBeVisible();
-  await expect(answers.locator('a[href="https://www.messivsronaldo.app/international-stats/"]')).toBeVisible();
+  await expect(answers.locator('a[href^="http"]')).toHaveCount(0);
+  await expect(answers.locator('a[href="/updates"]').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
@@ -44,7 +45,7 @@ test("penalty conversion displays its own inputs and agrees with the dataset", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
-test("the peak-year article exposes one sourced study and its downloadable calculation", async ({ page }) => {
+test("the peak-year article exposes one comparison study and its downloadable calculation", async ({ page }) => {
   await page.goto("/insights/messi-2012-vs-ronaldo-2013-goals");
   const study = page.locator("[data-peak-year-study]");
   await expect(study).toHaveCount(1);
@@ -54,6 +55,7 @@ test("the peak-year article exposes one sourced study and its downloadable calcu
   const csv = await page.request.get("/api/research/peak-calendar-years");
   expect(csv.ok()).toBe(true);
   expect(await csv.text()).toContain("91");
+  expect(await csv.text()).not.toContain("https://");
   await expect(study.locator('a[href="/club-stats/2012-2013"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

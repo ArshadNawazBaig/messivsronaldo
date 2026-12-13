@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, BarChart3, ChartNoAxesCombined } from "lucide-react";
 import { coverageLabel } from "@/lib/comparison-display";
 import Link from "./public-link";
+import { ChartDownload } from "./chart-download";
 import { Select } from "./ui/select";
 import { ChartBarTooltip, ChartTooltip, useChartTooltip } from "./chart-tooltip";
 import { chartMaximum, chartPath, type ChartMetric, type ChartRecord } from "@/lib/chart-data";
@@ -11,8 +12,8 @@ import type { PlayerId } from "@/lib/football";
 import styles from "./interactive-chart.module.css";
 
 const bothPlayers: PlayerId[] = ["messi", "ronaldo"];
-export function InteractiveChart({ title = "Explore the numbers", records, metrics, initialMetric, initialRecord, players = bothPlayers, source = "/methodology", sourceLabel = "Sources & counting rules" }: {
-  title?: string; records: ChartRecord[]; metrics: ChartMetric[]; initialMetric?: string; initialRecord?: string; players?: PlayerId[]; source?: string; sourceLabel?: string;
+export function InteractiveChart({ title = "Explore the numbers", exportTitle, exportNote, records, metrics, initialMetric, initialRecord, players = bothPlayers, source = "/methodology", sourceLabel = "Counting rules" }: {
+  title?: string; exportTitle?: string; exportNote?: string; records: ChartRecord[]; metrics: ChartMetric[]; initialMetric?: string; initialRecord?: string; players?: PlayerId[]; source?: "/methodology" | "/updates"; sourceLabel?: string;
 }) {
   const id = useId();
   const [metricId, setMetricId] = useState(initialMetric ?? metrics[0]?.id);
@@ -114,6 +115,14 @@ export function InteractiveChart({ title = "Explore the numbers", records, metri
         {active.note && <p>{active.note}</p>}
         {players.some(player => values[player] === null) && <p>A rate comparison is unavailable because at least one player has no recorded appearances or playing time in this sample.</p>}
         <Link href={source}>{sourceLabel}<ArrowUpRight size={14} aria-hidden="true"/></Link>
+        <div className={styles.download}>
+          <ChartDownload chart={{
+            kind: "series", title: exportTitle ?? title, metric: metric.label,
+            decimals: metric.decimals, unit: metric.unit, players, view, selected: activeIndex,
+            points: records.map(record => ({ label: record.label, values: record.values[metric.id] ?? { messi: null, ronaldo: null } })),
+            note: [coverage, exportNote ?? active.note].filter(Boolean).join(" · "),
+          }} />
+        </div>
       </aside>
     </div>
   </section>;

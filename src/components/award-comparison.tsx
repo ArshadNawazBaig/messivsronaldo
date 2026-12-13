@@ -27,10 +27,9 @@ export async function AwardComparison({ slug }: { slug: AwardSlug }) {
     {slug === "ballon-dor" && articleAvailable && <Link className="text-link" href="/insights/ballon-dor-2026-contenders-stats">Ballon d’Or 2026: contenders, stats and voting guide<ArrowUpRight size={16} aria-hidden="true"/></Link>}
     <FeaturedStat stat={{ values:awardTotals(slug), title: award.cardLabel, context: award.context, date: awardsReviewed, note: award.note }} />
     <div className={styles.coverage}><span className="section-kicker">Comparison scope</span><p>{award.note}</p></div>
-    {slug !== "ballon-dor" && <InteractiveChart title={award.wins ? "Winning editions" : award.label}
+    {slug !== "ballon-dor" && <InteractiveChart exportTitle={award.label} exportNote={award.note} title={award.wins ? "Winning editions" : award.label}
       metrics={award.wins ? [{ id: "cumulative", label: "Cumulative" }, { id: "annual", label: "Annual totals" }] : rows.map((row, index) => ({ id: String(index), label: row.label, unit: row.percent ? "%" : undefined }))}
-      records={award.wins ? chartRecords : [{ id: slug, label: award.context, values: Object.fromEntries(rows.map((row, index) => [String(index), row.values])) }]}
-      source={award.sources[0].url} sourceLabel={award.sources[0].name} />}
+      records={award.wins ? chartRecords : [{ id: slug, label: award.context, values: Object.fromEntries(rows.map((row, index) => [String(index), row.values])) }]} />}
     <section className="panel">
       <div className="panel-heading"><div><span className="section-kicker">{award.context}</span><h2>{award.wins ? "Winning editions" : "Covered match awards"}</h2></div></div>
       <div className={`year-table-wrap ${styles.tableWrap}`} role="region" aria-label={award.label} tabIndex={0}>
@@ -51,7 +50,6 @@ export async function AwardComparison({ slug }: { slug: AwardSlug }) {
           {award.wins && <tfoot><tr><th scope="row">Total awards<StatImageButton stat={{ title: award.cardLabel, context: award.context, values: awardTotals(slug), note: award.note, date: awardsReviewed }}/></th><td className="messi-text">{awardTotals(slug).messi}</td><td className="ronaldo-text">{awardTotals(slug).ronaldo}</td></tr></tfoot>}
         </table>
       </div>
-      <div className={`stats-footnote ${styles.sources}`}><span>Sources &amp; counting rules</span><div>{award.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.name}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</div></div>
     </section>
     {slug === "ballon-dor" && <AwardChart full />}
   </section>;

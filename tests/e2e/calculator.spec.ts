@@ -29,7 +29,7 @@ test("calculator presets, slider, source selection, share and reset update real 
   expect(errors).toEqual([]);
 });
 
-test("historical guides serve their answers, sources and calculator presets without JavaScript", async ({ browser, baseURL }) => {
+test("historical guides serve their answers and calculator presets without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   for (const [slug, messi, ronaldo] of [
@@ -46,8 +46,10 @@ test("historical guides serve their answers, sources and calculator presets with
     const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
     const article = schemas.map(text => JSON.parse(text)).find(schema => schema["@type"] === "Article");
     expect(article.datePublished).toBe("2026-09-25");
-    expect(article.citation.length).toBeGreaterThanOrEqual(2);
-    await expect(page.locator(".article-sources a").first()).toBeVisible();
+    expect(article.citation).toBeUndefined();
+    const external = page.locator('article a[href^="http"]');
+    await expect(external).toHaveCount(4);
+    await expect(external.and(page.locator('[aria-label="Share comparison"] a'))).toHaveCount(4);
     await expect(page.locator('link[hreflang]')).toHaveCount(0);
   }
   await context.close();

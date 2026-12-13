@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { awardComparisons, awardRows, awardSlugs, awardTotals, honoursNavigation } from "../src/lib/awards";
 import { calendarYears, snapshotDate } from "../src/lib/data";
+import { awardSources } from "../src/lib/stat-references";
 import { getPublicPages } from "../src/lib/public-pages";
 
 test("award editions reconcile with card totals and remain separate from match awards", () => {
@@ -27,6 +28,6 @@ test("every award destination has metadata, a sitemap entry and primary sources"
       const page = pages.find(page => page.path === `/${slug}`)!;
       assert.equal(page.group, "Comparisons");
       for (const message of [page.title, award.label, award.description, award.cardLabel, award.context, award.note]) assert.ok(message);
-      for (const source of award.sources) assert.equal(new URL(source.url).protocol, "https:");
+      for (const source of awardSources[slug]) assert.equal(new URL(source.url).protocol, "https:");
     }
 });

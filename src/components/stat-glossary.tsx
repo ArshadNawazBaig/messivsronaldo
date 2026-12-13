@@ -18,6 +18,6 @@ export async function StatGlossary() {
         <dd><p>{term.definition}</p><Link href={term.href}>{`Compare ${term.label}`}<span aria-hidden="true"> →</span></Link></dd>
       </div>)}</dl>
     </section>)}
-    <aside className={styles.countingRules}><h2>Sources &amp; counting rules</h2><p>Statistics cover the stated period; overlapping categories should not be added together.</p><Link href="/methodology">Sources &amp; methodology</Link>{articleAvailable && <Link href="/insights/why-assist-totals-differ">Why totals can differ </Link>}</aside>
+    <aside className={styles.countingRules}><h2>Counting rules</h2><p>Statistics cover the stated period; overlapping categories should not be added together.</p><Link href="/methodology">Methodology</Link>{articleAvailable && <Link href="/insights/why-assist-totals-differ">Why totals can differ </Link>}</aside>
   </div>;
 }

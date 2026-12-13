@@ -65,9 +65,7 @@
 .seasonTable tr[data-rate-start="true"] > * { padding-top: 20px; }
 .seasonTable tbody tr:last-child > * { padding-bottom: 20px; }
 .seasonNotes { padding: 20px 0; border-top: 1px solid var(--border-subtle); color: var(--muted); font-size: 12px; line-height: 1.7; }
-.sourceLine { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; row-gap: 4px; }
 .clubSummary a { color: var(--accent); text-underline-offset: 3px; }
-.sourceLine a { text-decoration: underline; }
 .seasonNotes p { margin: 8px 0 0; }
 .analysis { margin: 24px 0; padding: 4px 20px; background: transparent; border-inline-start: 2px solid var(--accent); }
 .analysis h3 { margin: 0 0 10px; font-size: 17px; line-height: 1.35; }

@@ -9,8 +9,13 @@ export const clubSeasonsReviewed = snapshot.reviewedAt;
 export const clubSeasonEditorialRevisions: Record<string, string> = { "2008-2009": "2026-10-30" };
 export type ClubSeason = (typeof clubSeasons)[number];
 export const clubSeasonReviewDate = (season: ClubSeason) => season.updates?.reviewedAt ?? clubSeasonsReviewed;
-export const clubSeasonTitle = (season: ClubSeason) => `Messi vs Ronaldo ${season.label}: Season Goals & Stats`;
-export const clubSeasonDescription = (season: ClubSeason) => `${season.label} club season: Messi ${season.stats.goals.messi} goals and ${season.stats.assists.messi} assists; Ronaldo ${season.stats.goals.ronaldo} goals and ${season.stats.assists.ronaldo} assists. Compare appearances, minutes and scoring rates.`;
+export const shortSeason = (slug: string) => `${slug.slice(0, 4)}/${slug.slice(-2)}`;
+export function clubSeasonTitle({ label, stats }: ClubSeason) {
+  const { messi, ronaldo } = stats.goals;
+  const topic = messi === ronaldo && messi > 0 ? `${messi} Club Goals Each` : "Club Goals, Assists & Stats";
+  return `Messi vs Ronaldo ${label} – ${topic}`;
+}
+export const clubSeasonDescription = (season: ClubSeason) => `All club competitions in ${season.label} • Messi ${season.stats.goals.messi} goals and ${season.stats.assists.messi} assists • Ronaldo ${season.stats.goals.ronaldo} goals and ${season.stats.assists.ronaldo} assists. Compare minutes and goals per 90.`;
 
 export function clubSeasonRows(season: ClubSeason): SummaryRow[] {
   return [...calendarSummaryRows(season.stats), {

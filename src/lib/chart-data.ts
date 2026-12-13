@@ -6,7 +6,7 @@ export type ChartRecord = { id: string; label: string; values: Record<string, Ch
 
 export const chartMetrics: ChartMetric[] = [
   { id: "goals", label: "Goals", explanation: "Goals within the selected scope. Penalty-shootout kicks and club friendlies are excluded." },
-  { id: "assists", label: "Assists", explanation: "Conventional assists as published by the named source. Secondary, fantasy and penalty-won assists are not added. Providers may classify incidents differently." },
+  { id: "assists", label: "Assists", explanation: "We count conventional assists. Secondary, fantasy and penalty-won assists are not added. Providers may classify incidents differently." },
   { id: "contributions", label: "Goals + assists", explanation: "Goals plus assists from the same scope and assist definition." },
   { id: "appearances", label: "Appearances", explanation: "Matches in which the player appeared; a substitute appearance counts as one game." },
   { id: "minutes", label: "Minutes played", explanation: "Published playing time for the selected scope, including extra time where applicable." },

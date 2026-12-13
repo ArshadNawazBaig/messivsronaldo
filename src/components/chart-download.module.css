@@ -1,0 +1,18 @@
+.action { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; max-width: 100%; }
+.action button.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--pill-radius);
+  background: var(--panel-raised);
+  color: var(--text);
+  font: 650 13px/1.3 var(--font-body),sans-serif;
+}
+.action button.button:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--rivalry-selected); }
+.button svg { color: var(--accent); }
+.button span { border-left: 1px solid var(--border); padding-left: 9px; font-size: 10px; letter-spacing: .06em; color: var(--rivalry-link); }
+.action [role=alert] { color: var(--text); font-size: 13px; }

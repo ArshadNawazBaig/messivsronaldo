@@ -62,7 +62,8 @@ test("the 1,000 goal tracker uses career totals and rounds match estimates up", 
     await expect(race).toContainText(left > 0 ? `${left} to go` : "Reached");
     await expect(dialog).toContainText(left > 0 ? `${Math.ceil(left * 10 / 7)} more match` : "Target reached");
   }
-  await expect(dialog.getByRole("link")).toHaveAttribute("href", "/milestone-planner");
+  await expect(dialog.getByRole("link", { name: /separate rates/ })).toHaveAttribute("href", "/milestone-planner");
+  await expect(dialog.getByRole("link", { name: /match-by-match/ })).toHaveAttribute("href", "/records#goal-progress");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

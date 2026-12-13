@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
   if (player !== "messi" && player !== "ronaldo") return missingPageMetadata;
   const { snapshotLabel } = await getPublishedData();
   const p = players[player as PlayerId];
-  return pageMetadata(`${p.name}: Goals, Stats & Awards — 2026`, `${p.name}'s sourced career statistics through ${snapshotLabel}, with Champions League and La Liga records and individual awards.`, `/players/${player}`);
+  return pageMetadata(`${p.name}: Goals, Stats & Awards — 2026`, `${p.name}'s career statistics through ${snapshotLabel}, with Champions League and La Liga records and individual awards.`, `/players/${player}`);
 }
 
 const competitions: { scope: ScopeId; href: string }[] = [
@@ -140,7 +140,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
 
     <aside className={styles.methodology}>
       <div><h2>How we count career stats</h2><p>We review match records before adding them to career totals. Our methodology explains which games count, where the figures come from and which records are incomplete.</p></div>
-      <Link href="/methodology">Sources &amp; methodology<ArrowRight size={16} aria-hidden="true" /></Link>
+      <Link href="/methodology">Methodology<ArrowRight size={16} aria-hidden="true" /></Link>
     </aside>
   </div>;
 }

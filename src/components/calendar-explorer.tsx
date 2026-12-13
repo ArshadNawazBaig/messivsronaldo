@@ -70,7 +70,7 @@ export function CalendarExplorer({ selected = "all" }: {
         values: { messi: value(totals, "messi"), ronaldo: value(totals, "ronaldo") }, decimals: rate ? 2 : 0,
         title: metricNames[metric] + (rate ? " per 90 minutes" : ""), context: `${period} · ${scopeNames[scope]}`, date: snapshotDate, note: `Calendar years · ${currentYear} is year to date.`
     }} details={totals} /></div>
-    <InteractiveChart key={`${scope}-${metric}-${rate}-${selected}`} title="Calendar-year statistics" initialRecord={selected === "all" ? undefined : selected}
+    <InteractiveChart key={`${scope}-${metric}-${rate}-${selected}`} title="Calendar-year statistics" exportTitle={`Calendar years · ${scopeNames[scope]}`} exportNote={`${currentYear} is in progress.${rate ? " Missing rates indicate no recorded playing time." : ""}`} initialRecord={selected === "all" ? undefined : selected}
       metrics={[{ id: metric, label: `${metricNames[metric]}${rate ? ` / ${"90 MIN"}` : ""}`, decimals: rate ? 2 : 0 }]}
       records={calendarYears.map(year => ({ id: String(year.year), label: String(year.year), values: { [metric]: { messi: value(year[scope], "messi"), ronaldo: value(year[scope], "ronaldo") } }, href: `/seasons/${year.year}${hash()}`, note: year.year === currentYear ? "Year to date" : "Completed calendar year" }))}
       />

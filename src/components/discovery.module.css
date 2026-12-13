@@ -12,10 +12,6 @@
 .answer h2 { font-size: 20px; line-height: 1.45; margin: 12px 0; max-width: 800px; }
 .answer p { max-width: 75ch; font-size: 14px; line-height: 1.75; color: var(--muted); margin: 12px 0; }
 .answer p.direct { color: var(--text); font-size: 16px; font-weight: 500; }
-.answer details { margin-top: 16px; color: var(--muted); font-size: 14px; }
-.answer summary { cursor: pointer; width: fit-content; padding-block: 8px; }
-.answer ul { padding-inline-start: 22px; line-height: 2; }
-.answer li a { color: var(--accent); display: inline-flex; gap: 5px; align-items: center; }
 .search { padding: 24px 0; border-block: 1px solid var(--border); background: transparent; }
 .search label { display: block; font-weight: 600; margin-bottom: 12px; }
 .search > div { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); max-width: 720px; }

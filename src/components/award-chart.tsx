@@ -1,5 +1,6 @@
 "use client";
 import { StatImageButton } from "@/components/admin-stat-export";
+import { ChartDownload } from "./chart-download";
 import { awardsReviewed } from "@/lib/awards";
 import Link from "@/components/public-link";
 import { useId, useState } from "react";
@@ -39,6 +40,12 @@ export function AwardChart({ full = false }: {
         {awardHistory.map((item, i) => <g key={item.year}>{annual && <><rect x={x(i) - 7} y={players.messi.awards.some(year => year === item.year) ? 60 : 210} width="10" height={players.messi.awards.some(year => year === item.year) ? 150 : 0} rx="3" fill="var(--messi)"/><rect x={x(i) + 4} y={players.ronaldo.awards.some(year => year === item.year) ? 60 : 210} width="10" height={players.ronaldo.awards.some(year => year === item.year) ? 150 : 0} rx="3" fill="var(--ronaldo)"/></>}{(i % 4 === 0 || i === awardHistory.length - 1) && <text x={x(i)} y="239" textAnchor="middle" className="chart-axis">{item.year}</text>}</g>)}
         {hovered !== null && !annual && <g pointerEvents="none"><line x1={x(hovered)} x2={x(hovered)} y1="22" y2="210" className="chart-hoverline"/><circle cx={x(hovered)} cy={y(awardHistory[hovered].messi)} r="5" fill="var(--messi)"/><circle cx={x(hovered)} cy={y(awardHistory[hovered].ronaldo)} r="5" fill="var(--ronaldo)"/></g>}
       </svg><ChartTooltip {...tooltip.tooltipProps} x={x(hovered) / 690} y={(annual ? 210 - Math.max(displayed("messi"), displayed("ronaldo")) * 150 : y(Math.max(active.messi, active.ronaldo))) / 250} title={String(active.year)} metric={`${"Ballon d’Or wins"} · ${annual ? "Annual totals" : "Cumulative"}`} entries={(["messi", "ronaldo"] as const).map(player => ({ player, value: displayed(player).toLocaleString("en-US") }))} note={active.year === 2020 ? "The 2020 award was cancelled." : undefined}/></div>
+      <ChartDownload chart={{
+        kind: "series", title: "Ballon d’Or wins", metric: annual ? "Wins by year" : "Cumulative wins",
+        view: annual ? "bars" : "line", selected: hovered, players: ["messi", "ronaldo"],
+        points: awardHistory.map(item => ({ label: String(item.year), values: { messi: displayed("messi", item), ronaldo: displayed("ronaldo", item) } })),
+        note: "The 2020 award was cancelled.",
+      }} />
       <StatImageButton placement="toolbar" stats={awardHistory.toReversed().map(item => ({ title: "Ballon d’Or awards", context: `${annual ? "Annual" : "Cumulative"} · ${item.year}`, values: annual ? { messi: Number(players.messi.awards.some(year => year === item.year)), ronaldo: Number(players.ronaldo.awards.some(year => year === item.year)) } : { messi: item.messi, ronaldo: item.ronaldo }, date: awardsReviewed, note: item.year === 2020 ? "The 2020 award was cancelled." : "Men’s Ballon d’Or · Completed editions" }))}/>
     </section>
     {!full && <aside className="legacy-card"><span className="section-kicker">2008—2026</span><h2>13 of 18<span> Ballon d’Or awards</span></h2><p>Between them, Messi and Ronaldo won 13 of the 18 Ballon d’Or awards presented from 2008 to 2026.</p><div className="legacy-counts"><div><strong className="messi-text">8</strong><span>MESSI</span></div><span className="legacy-count-divider"/><div><strong className="ronaldo-text">5</strong><span>RONALDO</span></div></div><Link href="/honours">Explore the honours <ArrowRight size={16}/></Link></aside>}

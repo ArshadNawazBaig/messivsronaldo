@@ -90,11 +90,12 @@ test("calendar-year answers keep annual goals distinct from career totals after 
 test("sitemap records the content revision separately from the statistic cutoff", () => {
   const data = buildPublishedData();
   const pages = getPublicPages(data.calendarYears, data.snapshotDate);
-  for (const slug of ["2026", "goals", "compare"]) assert.equal(pages.find(page => page.path === `/${slug}`)!.updated, "2026-10-26");
-  for (const slug of ["free-kicks", "la-liga", "honours"]) assert.equal(pages.find(page => page.path === `/${slug}`)!.updated, discoveryUpdated);
+  assert.equal(pages.find(page => page.path === "/2026")!.updated, "2026-10-26");
+  for (const slug of ["goals", "compare", "records", "la-liga", "methodology"]) assert.equal(pages.find(page => page.path === `/${slug}`)!.updated, "2026-12-13");
+  for (const slug of ["free-kicks", "honours"]) assert.equal(pages.find(page => page.path === `/${slug}`)!.updated, discoveryUpdated);
   assert.equal(data.snapshotDate, "2026-09-21");
-  assert.equal(getPublicPages(data.calendarYears, "2026-10-07").find(page => page.path === "/goals")!.updated, "2026-10-26");
-  assert.equal(getPublicPages(data.calendarYears, "2026-10-27").find(page => page.path === "/goals")!.updated, "2026-10-27");
+  assert.equal(getPublicPages(data.calendarYears, "2026-10-07").find(page => page.path === "/goals")!.updated, "2026-12-13");
+  assert.equal(getPublicPages(data.calendarYears, "2026-12-14").find(page => page.path === "/goals")!.updated, "2026-12-14");
 });
 
 test("published matches preserve distinct page descriptions and goal-type cutoffs", () => {

@@ -29,7 +29,8 @@ test.describe("crawlable award articles", () => {
         expect(schema.headline).toBe(article.title);
         expect(schema.dateModified).toBe(article.updated);
         expect(schema.inLanguage).toBe("en");
-        expect(schema.citation.length).toBeGreaterThan(2);
+        expect(schema.citation).toBeUndefined();
+        await expect(page.locator('article a[href^="http"]')).toHaveCount(0);
         expect(schemas.map(s=>JSON.parse(s)).some(s=>s["@type"] === "BreadcrumbList")).toBe(true);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         expect(overflow, `en ${article.slug}`).toBe(false);

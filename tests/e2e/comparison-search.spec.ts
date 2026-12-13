@@ -66,7 +66,8 @@ test("targeted pages retain canonical sitemap entries", async ({ request }) => {
     const path = `/${slug}`;
     const entry = xml.split("<url>").find(item => item.includes(`${path}</loc>`));
     expect(entry, path).toBeDefined();
-    const editorialDate = ["2026", "goals", "compare"].includes(slug) ? "2026-10-26" : discoveryUpdated;
+    const editorialDate = ["goals", "compare", "la-liga"].includes(slug) ? "2026-12-13"
+      : slug === "2026" ? "2026-10-26" : discoveryUpdated;
     expect(entry).toContain(`<lastmod>${[coverageEnds, editorialDate].sort().at(-1)}</lastmod>`);
   }
 });

@@ -11,7 +11,6 @@ import Link from "@/components/public-link";
 import { PageContext } from "@/components/page-context";
 import { FeaturedStat } from "@/components/comparison-card";
 import { type ClubSeason, clubSeasons, clubSeasonReviewDate, clubSeasonTitle, clubSeasonDescription, clubSeasonRows } from "@/lib/club-seasons";
-import { formatDate } from "@/lib/calendar";
 import { missingPageMetadata, pageMetadata } from "@/lib/site";
 import styles from "@/components/archive-summary.module.css";
 
@@ -23,7 +22,7 @@ export function generateStaticParams() {
 function metadataDescription(season: ClubSeason) {
   const description = clubSeasonDescription(season);
   return season.inProgress
-    ? `${description} In progress; source reviewed ${formatDate(clubSeasonReviewDate(season))!}.`
+    ? `${description} Season in progress.`
     : description;
 }
 
@@ -52,7 +51,7 @@ export default async function ClubSeasonPage({ params }: Props) {
     <PageIntro heading={title}><p>{description}</p>
       {slug === "2008-2009" && <p><Link href="#ronaldo-2008-messi-2009">Ronaldo 2008 vs Messi 2009: comparing different seasons</Link></p>}
       {season.alignedPeriod && <p>Messi’s club figures cover the same period as Ronaldo’s season. This is not a complete MLS calendar season.</p>}</PageIntro>
-    <FeaturedStat stat={{ values: season.stats.goals, title: "Club season goals", context: `${season.label} · All club competitions`, note: `Source reviewed ${clubSeasonReviewDate(season)}${season.inProgress ? " · Incomplete season" : ""}${season.alignedPeriod ? " · Messi in the same period as Ronaldo's season" : ""}` }} details={season.stats} />
+    <FeaturedStat stat={{ values: season.stats.goals, title: "Club season goals", context: `${season.label} · All club competitions`, note: `Stats reviewed ${clubSeasonReviewDate(season)}${season.inProgress ? " · Incomplete season" : ""}${season.alignedPeriod ? " · Messi in the same period as Ronaldo's season" : ""}` }} details={season.stats} />
     <section className={styles.clubSummary} aria-labelledby="club-season-summary" data-club-season-summary>
       <header className={styles.seasonHeading}>
         <div>
@@ -68,15 +67,12 @@ export default async function ClubSeasonPage({ params }: Props) {
       <SummaryTable title={`${season.label} · ${"All club competitions"}`} rows={clubSeasonRows(season)} variant="panel" />
       <ScoringAnalysis goals={season.stats.goals} appearances={season.stats.appearances} minutes={season.stats.minutes} context={`${season.label} · ${"All club competitions"}`} />
       <div className={styles.seasonNotes}>
-        <div className={styles.sourceLine}>
-          <span>Source: <a href={season.source}>{`${season.label} club-season source`}</a></span>
-        </div>
         {season.inProgress && <p>This season is incomplete. Figures are a reviewed snapshot and do not update automatically.</p>}
         {season.updates && <p>Season totals include verified additions from the match log. <Link href="/updates">Published match updates</Link></p>}
         <details>
-          <summary>Source &amp; definition</summary>
+          <summary>Counting rules</summary>
           <p>Club competitions only. National-team matches and club friendlies are excluded.</p>
-          <p>These figures describe one club season, not the sum of two calendar years. Assists follow the linked source’s definitions. A dash means the rate has no valid denominator.</p>
+          <p>These figures describe one club season, not the sum of two calendar years. Assist definitions can differ by competition. A dash means the rate has no valid denominator.</p>
           <p>Lower minutes per goal is better</p>
         </details>
       </div>
@@ -87,16 +83,17 @@ export default async function ClubSeasonPage({ params }: Props) {
       </nav>
     </section>
     {slug === "2008-2009" && <EarlySeasonComparison />}
-    <PeriodReading sample={season.stats} previous={previous?.alignedPeriod === season.alignedPeriod ? previous?.stats : undefined} note={clubSeasonNotes[slug]} source={season.source} period={season.label} incomplete={season.inProgress} />
+    <PeriodReading sample={season.stats} previous={previous?.alignedPeriod === season.alignedPeriod ? previous?.stats : undefined} note={clubSeasonNotes[slug]} period={season.label} incomplete={season.inProgress} />
     <ClubSeasonChart selected={slug} />
     <ClubSeasonNavigation selected={slug} />
     <section className="prose panel"><h2>Calendar years &amp; competition breakdowns</h2>
       <p>Calendar years run from January to December. Explore either year separately for club and country totals.</p>
       <div className="archive-link">
-        <Link href={`/seasons/${startYear}`}>{startYear}</Link>
-        {startYear < 2026 && <Link href={`/seasons/${startYear + 1}`}>{startYear + 1}</Link>}
-        {startYear >= 2009 && startYear <= 2017 && <Link href={`/seasons/${historicalSlug}`}>La Liga &amp; Champions League</Link>}
-        <Link href="/methodology">Sources &amp; methodology</Link>
+        <Link href={`/compare-seasons#mode=club&messi=${slug}&ronaldo=${slug}`}>Compare {season.label} with another season</Link>
+        <Link href={`/seasons/${startYear}`}>{startYear} club and country stats</Link>
+        {startYear < 2026 && <Link href={`/seasons/${startYear + 1}`}>{startYear + 1} club and country stats</Link>}
+        {startYear >= 2009 && startYear <= 2017 && <Link href={`/seasons/${historicalSlug}`}>{season.label} La Liga &amp; Champions League</Link>}
+        <Link href="/methodology">Methodology</Link>
       </div>
     </section>
   </div>;

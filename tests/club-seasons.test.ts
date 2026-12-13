@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clubSeasons, clubSeasonRows, clubSeasonsReviewed } from "../src/lib/club-seasons";
 import { calendarYears, snapshotDate } from "../src/lib/data";
+import { clubSeasonSource } from "../src/lib/stat-references";
 import { getPublicPages } from "../src/lib/public-pages";
 
 test("club seasons have consecutive two-year periods, complete sourced counts and explicit coverage", () => {
@@ -11,7 +12,7 @@ test("club seasons have consecutive two-year periods, complete sourced counts an
     const year = 2002 + index;
     assert.equal(season.slug, `${year}-${year + 1}`);
     assert.equal(season.label, `${year}/${year + 1}`);
-    assert.equal(season.source, `https://www.messivsronaldo.app/club-stats/${season.slug}/`);
+    assert.equal(clubSeasonSource(season), `https://www.messivsronaldo.app/club-stats/${season.slug}/`);
     assert.equal(season.inProgress, year === 2026);
     assert.equal(season.alignedPeriod, year >= 2023);
     for (const player of ["messi", "ronaldo"] as const) {

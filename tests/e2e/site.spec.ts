@@ -259,7 +259,8 @@ test("calendar explorer includes current years, restores filters and handles no 
   await page.getByRole("checkbox", { name: "Per 90 minutes" }).check();
   await chooseOption(page, "Calendar year", "2002");
   await expect(page.locator("[data-focus-score]").first()).toHaveText("—");
-  await expect(page.getByRole("button", { name: /download/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download chart", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Download image:/ })).toHaveCount(0);
   await chooseOption(page, "Calendar year", "All years · 2002–2026");
   await chooseOption(page, "Calendar statistic", "Goals");
   await page.getByRole("button", { name: "Club + country", exact: true }).click();

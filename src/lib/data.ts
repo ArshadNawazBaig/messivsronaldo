@@ -4,6 +4,7 @@ import { type Pair, type Stats, type SourceId, type Metric, type Scope, type Sco
 // Snapshot construction stays out of browser components. They receive published
 // statistics from DataProvider and import small shared helpers from football.ts.
 export * from "./football";
+export { sources } from "./stat-references";
 export const snapshotDate = snapshot.asOf;
 export const reviewedDate = snapshot.reviewedAt;
 export const datasetVersion = snapshot.version;
@@ -15,7 +16,7 @@ export function makeScope(id: string, label: string, shortLabel: string, stats: 
   const contributions = combine(stats.goals, stats.assists, (a, b) => a + b);
   const metrics: Metric[] = [
     metric("goals", "Goals", stats.goals, "Goals within the selected scope. Penalty-shootout kicks and club friendlies are excluded."),
-    metric("assists", "Assists", stats.assists, "Conventional assists as published by the named source. Secondary, fantasy and penalty-won assists are not added. Providers may classify incidents differently."),
+    metric("assists", "Assists", stats.assists, "We count conventional assists. Secondary, fantasy and penalty-won assists are not added. Providers may classify incidents differently."),
     metric("appearances", "Appearances", stats.appearances, "Matches in which the player appeared; a substitute appearance counts as one game."),
     metric("minutes", "Minutes played", stats.minutes, "Published playing time for the selected scope, including extra time where applicable."),
     metric("contributions", "Goals + assists", contributions, "Goals plus assists from the same scope and assist definition.", { derived: true }),
@@ -30,13 +31,13 @@ export function makeScope(id: string, label: string, shortLabel: string, stats: 
     ["hatTricks", "Hat-tricks", "Matches with at least three goals; a four- or five-goal match counts once."],
     ["penalties", "Penalty goals", "Successful penalties during the match or extra time. Shootouts excluded."],
     ["penaltyAttempts", "Penalties taken", "In-match penalty attempts, including misses and saves. Shootouts excluded."],
-    ["freeKicks", "Direct free-kick goals", "Goals scored directly from a free kick, as classified by the source."],
+    ["freeKicks", "Direct free-kick goals", "Goals scored directly from a free kick."],
     ["outsideBox", "Outside-box goals", "Goals from outside the penalty area, excluding direct free kicks."],
     ["insideBox", "Inside-box goals", "Goals from inside the penalty area, excluding penalty kicks."],
     ["leftFoot", "Left-foot goals", "Goals scored with the left foot; includes applicable set-piece goals."],
     ["rightFoot", "Right-foot goals", "Goals scored with the right foot; includes applicable set-piece goals."],
-    ["headers", "Headed goals", "Goals scored with the head, as classified by the source."],
-    ["otherBody", "Other body parts", "Goals not classified as left foot, right foot or header by the source."],
+    ["headers", "Headed goals", "Goals scored with the head."],
+    ["otherBody", "Other body parts", "Goals not classified as left foot, right foot or header."],
   ];
   for (const [key, label, explanation] of scoring) if (stats[key]) metrics.push(metric(key, label, stats[key]!, explanation, { group: "scoring" }));
   if (stats.penalties) metrics.push(metric("non-penalty-goals", "Non-penalty goals", combine(stats.goals, stats.penalties, (a, b) => a - b), "Total goals minus in-match penalty goals. Direct free kicks remain included.", { group: "scoring", derived: true }));
@@ -55,7 +56,7 @@ export const scopes: Record<ScopeId, Scope> = {
   "world-cup": makeScope("world-cup", "World Cup finals", "World Cup", raw["world-cup"], ["reference"], "FIFA World Cup final tournaments through 2026. Qualifiers and shootouts excluded."),
   "copa-euros": makeScope("copa-euros", "Copa América / Euros", "Copa / Euros", raw["copa-euros"], ["reference"], "Messi's Copa América finals versus Ronaldo's European Championship finals. Different tournaments and formats; qualifiers excluded."),
   "current-clubs": makeScope("current-clubs", "Inter Miami / Al Nassr", "Current clubs", raw["current-clubs"], ["miami", "nassr"], "Complete competitive records with Inter Miami and Al Nassr respectively. Both joined in 2023, at different dates."),
-  league: makeScope("league", "Domestic league careers", "All leagues", raw.league, ["reference"], "Domestic top-flight league games across all clubs. MLS playoffs are counted separately from regular-season league matches by this source."),
+  league: makeScope("league", "Domestic league careers", "All leagues", raw.league, ["reference"], "Domestic top-flight league games across all clubs. MLS playoffs are counted separately from regular-season league matches."),
   "european-clubs": makeScope("european-clubs", "European clubs", "European clubs", raw["european-clubs"], ["reference"], "Competitive club games before Inter Miami and Al Nassr. National-team games excluded."),
   "career-europe": makeScope("career-europe", "Career excluding Miami / Al Nassr", "Without USA / Saudi", raw["career-europe"], ["reference"], "European club records plus all senior internationals, including internationals played after joining Inter Miami and Al Nassr."),
   "head-to-head": makeScope("head-to-head", "Direct meetings", "Head to head", raw["head-to-head"], ["headToHead"], "36 matches in which both played: competitive club games and two senior international friendlies. The Riyadh exhibition is excluded."),
@@ -64,7 +65,7 @@ export const scopes: Record<ScopeId, Scope> = {
 for (const metric of scopes["champions-league"].metrics) {
   metric.source = ["goals", "assists", "appearances", "contributions", "goals-per-game"].includes(metric.id) ? ["uefa"] : ["reference"];
   if (["goals-per-90", "contributions-per-90", "minutes-per-goal"].includes(metric.id)) metric.source = ["uefa", "reference"];
-  if (metric.id === "assists") metric.explanation = "UEFA reports Messi 40 and Ronaldo 42 Champions League assists. Our secondary career source reports Ronaldo 41. This competition view uses UEFA's definition, not the career provider's definition.";
+  if (metric.id === "assists") metric.explanation = "The Champions League definition gives Messi 40 and Ronaldo 42 assists. The career breakdown counts 41 for Ronaldo in this competition because assist rules differ.";
 }
 export const calendarYears = snapshot.calendar;
 export const clubs = snapshot.clubs;

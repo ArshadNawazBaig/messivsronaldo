@@ -30,9 +30,6 @@
 .table th:not(:first-child), .table td { width: 25%; text-align: center; }
 .value { position: relative; display: inline-flex; align-items: center; }
 .value :global(.leader-mark) { position: absolute; inset-inline-start: calc(100% + 4px); }
-.sources { gap: 16px; flex-wrap: wrap; }
-.sources > div { display: flex; flex-wrap: wrap; gap: 16px; }
-.sources a { display: inline-flex; align-items: center; gap: 5px; }
 @media (max-width: 600px) {
   .navigation { gap: 20px; }
   .table th, .table td { padding: 14px 12px; }

@@ -6,14 +6,15 @@ import { PageContext } from "@/components/page-context";
 import { clubSeasons } from "@/lib/club-seasons";
 import { pageMetadata } from "@/lib/site";
 
-const title = "Messi vs Ronaldo: Club Season Goals & Stats";
-const description = "Compare Messi and Ronaldo by club season, from 2002/2003 to 2026/2027: goals, assists, appearances, minutes and scoring rates.";
+const title = "Messi vs Ronaldo by Club Season – Goals, Assists & Stats";
+const description = "Compare Messi and Ronaldo across all club competitions from 2002/03 to 2026/27. Explore goals, assists and goals per 90 or download a chart.";
 export async function generateMetadata() { return pageMetadata(title, description, "/club-stats"); }
 
 export default function ClubSeasonsPage() {
   return <div className="page-container inner-page">
     <PageContext path="/club-stats" title={title} description={description} kind="CollectionPage" players={["messi", "ronaldo"]} breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/club-stats", name: "Club seasons" }]} />
     <PageIntro heading={title}><p>{description}</p></PageIntro>
+    <div className="archive-link"><Link href="/compare-seasons">Compare two different club seasons</Link></div>
     <ClubSeasonNavigation />
     <ClubSeasonChart />
     <section className="panel"><div className="panel-heading"><h2>Club season goals</h2></div>

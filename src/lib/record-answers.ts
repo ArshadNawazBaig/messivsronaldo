@@ -1,10 +1,10 @@
-import type { ScopeId, SourceId } from "./data";
+import type { ScopeId } from "./data";
 import type { PublishedData } from "./published-data";
 
 export const answersUpdated = "2026-10-07";
 export type RecordAnswer = {
   id: string; question: string; answer: string; detail: string;
-  context: string; date: string; href: string; sourceIds: SourceId[];
+  context: string; date: string; href: string;
 };
 const records: { id: string; question: string; scope: ScopeId; metric: string; href: string }[] = [
   { id: "career-goals", question: "How many career goals have Messi and Ronaldo scored?", scope: "career", metric: "goals", href: "/goals" },
@@ -31,7 +31,7 @@ export function buildRecordAnswers(data: PublishedData): RecordAnswer[] {
       answer: `${metric.label}: Messi ${metric.values.messi}; Ronaldo ${metric.values.ronaldo}.`,
       detail: `${metric.explanation} ${scope.description}`, context: scope.label,
       date: metric.updatedThrough ?? (metric.group === "scoring" ? data.baselineDate : scope.updatedThrough),
-      href: record.href, sourceIds: [...metric.source],
+      href: record.href,
     }];
   });
 }

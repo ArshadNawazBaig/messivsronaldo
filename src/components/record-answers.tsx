@@ -3,7 +3,6 @@ import { useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "./public-link";
 import { filterRecordAnswers, type RecordAnswer } from "@/lib/record-answers";
-import { sources } from "@/lib/football";
 import styles from "./discovery.module.css";
 
 export function RecordAnswers({ answers, compact = false }: { answers: RecordAnswer[]; compact?: boolean }) {
@@ -20,7 +19,6 @@ export function RecordAnswers({ answers, compact = false }: { answers: RecordAns
         <span className={styles.context}>{answer.context}</span><h2>{answer.question}</h2>
         <p className={styles.direct}>{answer.answer}</p>{!compact && <p>{answer.detail}</p>}
         <Link href={answer.href}>Explore the comparison<ArrowUpRight size={16} aria-hidden="true"/></Link>
-        {!compact && <details><summary>Sources &amp; counting rules</summary><ul>{answer.sourceIds.map(id => <li key={id}>{sources[id].url.startsWith("/") ? <Link href={sources[id].url}>{sources[id].name}</Link> : <a href={sources[id].url} target="_blank" rel="noreferrer">{sources[id].name}<ArrowUpRight size={12} aria-hidden="true"/></a>}</li>)}<li><Link href="/methodology">How we count</Link></li></ul></details>}
       </article>)}
     </div>
     {!shown.length && <div className={styles.empty}><p>No matching answers. Try a shorter search or browse all answers.</p><button className="small-button" onClick={() => setQuery("")}>Clear search</button></div>}

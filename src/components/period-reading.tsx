@@ -5,8 +5,8 @@ import type { SeasonRecord } from "@/lib/seasons";
 import styles from "./period-reading.module.css";
 import { publisherConfiguration } from "@/lib/publisher-config";
 
-export function PeriodReading({ sample, previous, note, source, period, incomplete = false }: {
-  sample: PeriodSample; previous?: PeriodSample; note?: string; source: string; period: string; incomplete?: boolean;
+export function PeriodReading({ sample, previous, note, period, incomplete = false }: {
+  sample: PeriodSample; previous?: PeriodSample; note?: string; period: string; incomplete?: boolean;
 }) {
   const analysis = periodAnalysis(sample, incomplete ? undefined : previous);
   const fmt = (n: number, decimals = 0) => n.toLocaleString("en-US", { maximumFractionDigits: decimals });
@@ -40,9 +40,9 @@ export function PeriodReading({ sample, previous, note, source, period, incomple
     </section>}
     {incomplete && <p>This period is incomplete. Changes against a completed previous period are deliberately omitted because the observation windows differ.</p>}
     <details><summary>Reproduce this analysis</summary>
-      <p>Equal-time goals = recorded goals × the smaller minute total ÷ the player’s minutes. Combined output = goals + source-defined assists. Rates and differences are calculated before rounding. All inputs come from the linked period record.</p>
+      <p>Equal-time goals = recorded goals × the smaller minute total ÷ the player’s minutes. Combined output = goals + assists. Rates and differences are calculated before rounding. The calculation uses the totals shown above.</p>
     </details>
-    <div className={styles.sources}><a href={source}>Check the period source</a><Link href="/methodology">Sources &amp; methodology</Link><Link href="/contact">Report a correction</Link></div>
+    <div className={styles.sources}><Link href="/methodology">Counting rules</Link><Link href="/contact">Report a correction</Link></div>
   </section>;
 }
 
@@ -59,7 +59,6 @@ export function CalendarScopeReading({ year }: { year: CalendarYear }) {
     <p>{reversed ? "Adding international matches reverses the club-only leader in this year. A headline that omits the scope would therefore give a different answer to a different question." : clubGap === 0 && countryGap !== 0 ? "Club goals are tied in this year. The entire difference in the combined total comes from international matches, rather than club scoring." : countryGap === 0 ? "International goals make no difference to this year’s overall gap. The difference comes entirely from the club sample." : Math.sign(clubGap) !== Math.sign(countryGap) ? "The club and international differences pull in opposite directions. The combined total hides some of the contrast between the two settings." : "The club and international differences point in the same direction. The combined lead is supported by both settings, although their playing samples and opponents differ."}</p>
     <p>{`Within club football, the league gap is ${signed(leagueGap)}; the remaining club competitions account for ${signed(clubGap - leagueGap)}. League goals are already included in club goals and must not be added again.`}</p>
     <p>These are differences between the players’ goal totals, not shares of their teams’ goals. They show where a lead accumulates; they cannot establish which competition was harder.</p>
-    <a href={year.source}>Check the period source</a>
   </section>;
 }
 

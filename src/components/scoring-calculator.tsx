@@ -60,7 +60,7 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
     </figure><StatImageButton placement="toolbar" stat={{ title: "Goals at the selected rate", context: `Scenario · ${state.amount} ${state.basis} each`, values: results, decimals: 2, date: data.snapshotDate, note: `A calculation, not a prediction or actual goal total. Messi: ${selected.messi.label}. Ronaldo: ${selected.ronaldo.label}.` }}/>
     <div className={styles.method}><p>{state.basis === "minutes" ? "Formula: recorded goals ÷ recorded minutes × selected minutes." : "Formula: recorded goals ÷ recorded appearances × selected appearances."}</p><p>Equal playing time does not adjust for opponents, team strength, age or competition. A substitute appearance still counts as one match.</p>
       <div className={styles.actions}>
-        <Link className="text-link" href="/methodology">Sources &amp; counting rules<ArrowUpRight size={13}/></Link>
+        <Link className="text-link" href="/methodology">Counting rules<ArrowUpRight size={13}/></Link>
         <ComparisonShare context={`Scoring calculator · ${fmt(state.amount)} ${state.basis} each`} hash={calculatorHash(state)} />
       </div>
     </div>

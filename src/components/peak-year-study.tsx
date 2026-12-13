@@ -23,7 +23,6 @@ export async function PeakYearStudy() {
       </table>
     </div>
     <p className={styles.tableNote}>Formula: recorded goals ÷ recorded appearances × selected appearances. Rates and differences are calculated before rounding.</p>
-    <p className={styles.inlineSources}>{rows.map(row => <a href={row.source} key={row.player} target="_blank" rel="noreferrer">UEFA · {row.name} · {row.year}</a>)}</p>
     <p><a href={peakYearStudyDownload} download>Download the calculation (CSV)</a></p>
     <p>These are separate January–December records for senior club and country, not the 2012/13 club season. The 50-appearance row is a calculation, not a forecast.</p>
     <p><Link href="/club-stats/2012-2013">2012/13 club season</Link>{" · "}<Link href="/seasons/2012">2012</Link>{" · "}<Link href="/seasons/2013">2013</Link></p>
