@@ -10,10 +10,13 @@ export const articleTag = "rivalry-articles-v3-en";
 // Normal publications expire tags immediately. A daily fallback avoids hourly
 // regeneration of the same dataset across public pages.
 export const publicDataRevalidate = 86400;
-// Separate caches when switching providers or running isolated local databases.
-// Only the digest becomes part of a cache key; credentials are never stored in it.
+// Railway restores Next's build cache, but publications invalidate tags only
+// on the running replica. A new deployment must read its own initial snapshot.
+// Only the digest becomes part of a cache key, never database credentials.
 export const publicDatabaseCacheKey = createHash("sha256")
   .update(process.env.DATABASE_URL || process.env.ADMIN_DATABASE_PATH || ".data/admin.sqlite")
+  .update("\0")
+  .update(process.env.RAILWAY_DEPLOYMENT_ID || "")
   .digest("hex");
 
 export function revalidateArticles() {
