@@ -54,7 +54,7 @@
 .rivalry-tools .mobile-years {
   height: 38px;
   width: 38px;
-  border-radius: 10px;
+  border-radius: 50%;
   padding: 0;
   place-content: center;
   align-items: center;

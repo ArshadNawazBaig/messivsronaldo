@@ -32,11 +32,10 @@ translated into all nine supported languages. Missing-minute samples never
 acquire invented rates, and incomplete periods or changed season definitions
 do not receive misleading previous-period comparisons.
 
-The owner supplied his public editorial name, football/coaching background and
-Facebook profile. `EDITOR_NAME`, `EDITOR_BIO` and `EDITOR_PROFILE_URL` are now
-configured in production. About displays the biography and Person schema;
-articles identify the editor while retaining their publication author. The
-editorial statement explains sources, interpretation, corrections and AI assistance.
+The About page, article bylines and editorial links use The Rivalry as the
+publisher. The application ignores legacy `EDITOR_NAME`, `EDITOR_BIO` and
+`EDITOR_PROFILE_URL` settings. The editorial statement at
+`/about#editorial-responsibility` explains verification, corrections and AI assistance.
 
 The privacy notice describes planned AdSense cookie use and visitor choices.
 The owner subsequently supplied `ca-pub-1970746421579261` on 1 October 2026.

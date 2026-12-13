@@ -18,7 +18,6 @@ import { ComparisonChart } from "@/components/record-charts";
 import { AwardChart } from "@/components/award-chart";
 import { getPublishedData } from "@/lib/server-data";
 import styles from "./article.module.css";
-import { publisherConfiguration } from "@/lib/publisher-config";
 import { articleComparisonLink } from "@/lib/content-discovery";
 
 export function generateStaticParams() { return []; }
@@ -39,7 +38,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const updated = article.updated ?? published;
   const articleUrl = `${siteUrl}/insights/${slug}`;
   const organization = publisherOrganization;
-  const { editor } = publisherConfiguration(process.env);
   const chartMetric = ({ "why-assist-totals-differ": "assists", "totals-vs-scoring-rates": "goals-per-90", "what-counts-as-a-career-goal": "goals" } as Record<string, string>)[slug];
   const chartData = chartMetric ? await getPublishedData() : undefined;
   const openingTable = slug === "messi-ronaldo-penalty-records" && article.body?.content?.[0]?.type === "table";
@@ -49,9 +47,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     : [...article.sections.map((section, index) => ({ id: `section-${index}`, title: section.heading })), ...(article.tables ?? []).map((table, index) => ({ id: `table-${index}`, title: table.caption }))];
   return <article className="page-container inner-page article-page">
     <PageContext path={`/insights/${slug}`} title={article.title} description={article.description} players={article.players} mainEntityId="#article" breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/insights", name: "The reading room" }, { path: `/insights/${slug}`, name: article.title }]} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, ...(editor && { editor: { "@type": "Person", "@id": `${siteUrl}/about#editor`, name: editor.name, url: `${siteUrl}/about#editor` } }), articleSection: article.category, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
-    <div className="article-byline"><Link href="/about">The Rivalry</Link>{editor && <Link href="/about#editor">Editor: {editor.name}</Link>}<span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
+    <div className="article-byline"><Link href="/about">The Rivalry</Link><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
     {article.summary && <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer"><h2 id="article-answer">At a glance</h2><p>{article.summary}</p></aside>}
     {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title} <ArrowUpRight size={14} aria-hidden="true"/></Link></p>}
     {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}

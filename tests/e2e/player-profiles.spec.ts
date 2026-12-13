@@ -55,17 +55,18 @@ test("the football rolls across the button center without intercepting clicks", 
   await expect(page).toHaveURL(/\/compare$/);
 });
 
-test("mobile header icons are centered and both profile shortcuts use the headline face", async ({ page, isMobile }) => {
+test("header icons are round and centered and both profile shortcuts use the headline face", async ({ page, isMobile }) => {
   await page.goto("/");
-  if (isMobile) {
-    for (const label of ["Stats by year", "Search the site"]) {
-      const offset = await page.locator(`.rivalry-tools [aria-label="${label}"]`).evaluate(control => {
-        const box = control.getBoundingClientRect();
-        const svg = control.querySelector("svg")!.getBoundingClientRect();
-        return [svg.left + svg.width / 2 - box.left - box.width / 2, svg.top + svg.height / 2 - box.top - box.height / 2];
-      });
-      for (const coordinate of offset) expect(Math.abs(coordinate)).toBeLessThan(0.6);
-    }
+  for (const label of isMobile ? ["Stats by year", "Search the site"] : ["Search the site"]) {
+    const icon = page.locator(`.rivalry-tools [aria-label="${label}"]`);
+    await expect(icon).toHaveCSS("border-radius", "50%");
+    const { width, height, x, y } = await icon.evaluate(control => {
+      const box = control.getBoundingClientRect();
+      const svg = control.querySelector("svg")!.getBoundingClientRect();
+      return { width: box.width, height: box.height, x: svg.left + svg.width / 2 - box.left - box.width / 2, y: svg.top + svg.height / 2 - box.top - box.height / 2 };
+    });
+    expect(width).toBe(height);
+    for (const offset of [x, y]) expect(Math.abs(offset)).toBeLessThan(0.6);
   }
   await page.getByRole("button", { name: "Open menu" }).click();
   const links = page.locator(".mobile-profile-links a");

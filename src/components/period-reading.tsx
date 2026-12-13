@@ -3,7 +3,6 @@ import { periodAnalysis, type PeriodSample } from "@/lib/period-analysis";
 import type { CalendarYear } from "@/lib/published-data";
 import type { SeasonRecord } from "@/lib/seasons";
 import styles from "./period-reading.module.css";
-import { publisherConfiguration } from "@/lib/publisher-config";
 
 export function PeriodReading({ sample, previous, note, period, incomplete = false }: {
   sample: PeriodSample; previous?: PeriodSample; note?: string; period: string; incomplete?: boolean;
@@ -11,12 +10,10 @@ export function PeriodReading({ sample, previous, note, period, incomplete = fal
   const analysis = periodAnalysis(sample, incomplete ? undefined : previous);
   const fmt = (n: number, decimals = 0) => n.toLocaleString("en-US", { maximumFractionDigits: decimals });
   const signed = (n: number, decimals = 0) => `${n > 0 ? "+" : ""}${fmt(n, decimals)}`;
-  const { editor } = publisherConfiguration(process.env);
   return <section className={`prose panel ${styles.reading}`} aria-labelledby="period-reading-title" data-period-reading>
     <span className="section-kicker">THE RECORD, INTERPRETED</span>
     <h2 id="period-reading-title">{`What changes the comparison in ${period}?`}</h2>
     {note && <p className={styles.lead}>{note}</p>}
-    {note && editor && <p><Link href="/about#editor">Editor: {editor.name}</Link></p>}
     <div className={styles.grid}>
       <section><h3>Separate opportunity from frequency</h3>
         {analysis.equalMinutes ? <>
@@ -42,7 +39,7 @@ export function PeriodReading({ sample, previous, note, period, incomplete = fal
     <details><summary>Reproduce this analysis</summary>
       <p>Equal-time goals = recorded goals × the smaller minute total ÷ the player’s minutes. Combined output = goals + assists. Rates and differences are calculated before rounding. The calculation uses the totals shown above.</p>
     </details>
-    <div className={styles.sources}><Link href="/methodology">Counting rules</Link><Link href="/contact">Report a correction</Link></div>
+    <div className={styles.sources}>{note && <Link href="/about#editorial-responsibility">The Rivalry’s editorial standards</Link>}<Link href="/methodology">Counting rules</Link><Link href="/contact">Report a correction</Link></div>
   </section>;
 }
 

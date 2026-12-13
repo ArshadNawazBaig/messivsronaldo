@@ -1,5 +1,5 @@
 import { Comparison, ScoringCalculator, FootballQuiz, FanVote, SeasonComparison, MilestonePlanner, CorrectionForm } from "@/components/page-tools";
-import { EditorialResponsibility } from "@/components/editorial-responsibility";
+import { AboutRivalry } from "@/components/about-rivalry";
 import { ArtworkCredits } from "@/components/artwork-credits";
 import { getArticleNavigation } from "@/lib/blog/server";
 import { PageContext } from "@/components/page-context";
@@ -16,7 +16,7 @@ import { AwardChart } from "@/components/award-chart";
 import { AwardComparison, HonoursNavigation } from "@/components/award-comparison";
 import { isAwardSlug } from "@/lib/awards";
 import { players, scopeIds } from "@/lib/data";
-import { jsonLd, missingPageMetadata, pageMetadata, siteUrl } from "@/lib/site";
+import { jsonLd, missingPageMetadata, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
 import { contentPages as pages } from "@/lib/content-pages";
 import { policies } from "@/lib/policies";
 import { PolicyContent } from "@/components/policy-content";
@@ -80,7 +80,7 @@ export default async function ContentPage({ params }: {
     <PageContext path={`/${slug}`} title={page.title} description={page.description}
       kind={slug === "about" ? "AboutPage" : slug === "contact" ? "ContactPage" : slug === "tools" ? "CollectionPage" : "WebPage"}
       players={archiveView || ["career-timeline", "compare-seasons"].includes(slug) || page.scope || slug === "honours" || isAwardSlug(slug) || slug === "answers" ? ["messi", "ronaldo"] : undefined}
-      mainEntityId={page.scope ? "#comparison-dataset" : slug === "glossary" ? "#terms" : undefined}
+      mainEntityId={page.scope ? "#comparison-dataset" : slug === "glossary" ? "#terms" : slug === "about" ? publisherOrganization["@id"] : undefined}
       breadcrumbs={[{ path: "/", name: "Overview" }, ...(parent ? [parent] : []), { path: `/${slug}`, name: page.heading }]} />
     <PageIntro heading={heading}><p>{page.introduction}</p></PageIntro>
     {slug === "glossary" && <StatGlossary />}
@@ -119,10 +119,8 @@ export default async function ContentPage({ params }: {
       <AwardChart full/><div className="prose panel"><h2>What this timeline measures</h2><p>Men’s Ballon d’Or and FIFA Ballon d’Or wins through 2026. These are individual awards. No Ballon d’Or was awarded in 2020.</p><p>Messi and Ronaldo won 13 of the 18 awards presented from 2008 to 2026. Harry Kane won the 2026 edition.</p></div>
     </>}
     {slug === "methodology" && <><Methodology /><MatchSources/></>}
-    {slug === "about" && <div className="prose panel"><h2>Perspective before verdicts</h2><p>The Rivalry is an independent football comparison project. We make statistics easier to explore without turning a choice of metrics into an objective verdict about the greatest player.</p><p>{`Our published match records cover ${liveData.calendarYears.length} calendar years, eight clubs, goals, assists, minutes, scoring breakdowns and international tournaments. Each statistic shows its coverage; unknown classifications remain unverified.`}</p><h2>Made to be questioned</h2><p>Every comparison explains which games count. Derived figures are explained, we explain differences in assist definitions, and categories that overlap are labelled.</p><h2>Independent by design</h2><p>This website is not affiliated with, endorsed by, or operated by either player, their clubs, national associations, UEFA or FIFA. You can explore the records in our <Link href="/match-history">match archive</Link>.</p><Link href="/methodology">Explore our methodology <ArrowRight size={14}/></Link></div>}
-    {slug === "about" && <EditorialResponsibility />}
+    {slug === "about" && <AboutRivalry career={liveData.scopes.career} />}
     {Object.hasOwn(policies, slug) && <PolicyContent policy={policies[slug]}/>}
-    {slug === "about" && <section className="contact-summary"><h2>Follow The Rivalry</h2><SocialLinks showHandles /></section>}
     {slug === "contact" && <><div className="contact-summary"><h2>Contact the publisher</h2><p>Send general questions, corrections, privacy, accessibility or image-rights requests using the form below. Your message goes to the publisher’s private support inbox.</p><SocialLinks showHandles /></div><CorrectionForm/><div className="prose panel"><h2>Useful evidence makes a difference</h2><p>Include the competition, cutoff date and assist or goal definition. A different total can reflect a different scope rather than an error. A direct match record or source explanation is especially helpful.</p><p>When we adopt a correction, it belongs in the dataset’s revision history with the original value, new value, reason and source.</p></div></>}
     {slug === "credits" && <ArtworkCredits />}
   </div>;

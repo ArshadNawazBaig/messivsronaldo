@@ -26,7 +26,9 @@ export function getPublicPages(years: readonly { year: number }[], snapshotDate:
     ...Object.entries(contentPages).map(([slug, page]) => {
       let updated = slug === "answers" ? [answersUpdated, snapshotDate].sort().at(-1)
         : slug === "international" ? [internationalAnswerUpdated, snapshotDate].sort().at(-1)
-        : slug === "glossary" ? semanticContentUpdated : slug === "about" || slug === "contact" ? socialProfilesUpdated
+        : slug === "glossary" ? semanticContentUpdated
+        : slug === "about" ? [socialProfilesUpdated, snapshotDate].sort().at(-1)
+        : slug === "contact" ? socialProfilesUpdated
         : slug === "ballon-dor" ? [awardsReviewed, ballonReviewed].sort().at(-1)
         : refreshedComparisons.has(slug) || page.scope ? [comparisonContentUpdated, snapshotDate].sort().at(-1)
         : Object.hasOwn(toolPages, slug) || slug === "scoring-calculator" ? [toolsUpdated, snapshotDate].sort().at(-1)

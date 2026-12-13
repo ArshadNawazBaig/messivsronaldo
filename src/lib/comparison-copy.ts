@@ -6,6 +6,7 @@ export const comparisonContentUpdated = "2026-10-06";
 export const refreshedComparisons = new Set(["goals", "free-kicks", "la-liga", "honours", "assists", "penalties", "hat-tricks", "compare"]);
 export const internationalAnswerUpdated = "2026-10-15";
 export const comparisonContentRevisions: Record<string, string> = {
+  about: "2026-12-13",
   "2026": "2026-10-26",
   goals: "2026-12-13", compare: "2026-12-13", records: "2026-12-13", methodology: "2026-12-13",
   "head-to-head": "2026-12-13", "world-cup": "2026-12-13", "champions-league": "2026-12-13",
@@ -25,6 +26,9 @@ export function comparisonDescription(page: { description: string; scope?: Scope
 // Metadata and the visible introduction use the same published values. A new
 // match must not make an older goal-type breakdown appear to be up to date.
 export function comparisonIntro(slug: string, data: PublishedData, trophies?: Pair, target: "page" | "metadata" = "page") {
+  if (slug === "about" && target === "page") {
+    return "The Rivalry is an independent football database for anyone who’s heard a claim about Lionel Messi or Cristiano Ronaldo and asked, “Which matches are you counting?”";
+  }
   const cutoff = (period: string) => target === "metadata" ? ` ${period}.` : "";
   const career = data.scopes.career;
   if (slug === "international") {

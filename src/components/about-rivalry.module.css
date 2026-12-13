@@ -1,0 +1,119 @@
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-space);
+  color: var(--rivalry-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.about :is(h2, h3) { color: var(--text); line-height: 1.15; text-wrap: balance; }
+.about h2 { font-size: var(--section-heading-size); }
+.about h3 { font-size: 20px; }
+.about p { margin-top: 12px; }
+.about p a, .link { color: var(--accent); font-weight: 600; }
+.about p a { text-decoration: underline; text-underline-offset: 3px; }
+.link { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; min-height: 36px; }
+.link:hover, .about p a:hover { color: var(--text); }
+
+.example, .standards, .explore {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: start;
+}
+.example {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--panel);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; width: 4px; height: 13px; transform: skew(-16deg); background: currentColor; box-shadow: 6px 0 currentColor; margin-right: 5px; }
+.example h2 { font-size: clamp(28px, 3.1vw, 36px); line-height: 1.07; }
+.example p:first-of-type { color: var(--text); font-weight: 600; }
+.example .link { margin-top: 13px; }
+.totals {
+  width: 100%;
+  table-layout: fixed;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #15e0dc10, transparent 44% 56%, #ff4b8912), var(--rivalry-control);
+  overflow: hidden;
+}
+.totals :is(th, td) { text-align: center; vertical-align: middle; padding: 16px 0; }
+.totals :is(th, td):first-child { color: var(--messi); }
+.totals :is(th, td):last-child { color: var(--ronaldo); }
+.totals th { font-size: 13px; font-weight: 500; line-height: 1.35; }
+.totals thead th:nth-child(2) { color: var(--muted); text-transform: uppercase; letter-spacing: .09em; font-size: 11px; font-weight: 700; }
+.totals thead th:not(:nth-child(2)) { font: italic 800 20px/1.1 var(--font-headline), sans-serif; text-transform: uppercase; }
+.totals tbody :is(th, td) { border-top: 1px solid var(--border-subtle); }
+.totals td { font: 750 clamp(18px, 2.1vw, 23px)/1.3 var(--font-score), sans-serif; font-variant-numeric: tabular-nums; }
+
+.sectionHeading { display: flex; gap: 4px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 0;
+  padding: 24px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.rules li { padding-inline: 24px; }
+.rules li:first-child { padding-left: 0; }
+.rules li:last-child { padding-right: 0; }
+.rules li + li { border-left: 1px solid var(--border); }
+.rules span { color: var(--accent); font: 750 15px/1.2 var(--font-score), sans-serif; }
+.rules h3 { margin-top: 10px; }
+.rules p { margin-top: 8px; }
+.standards, .explore { padding-top: var(--section-space); border-top: 1px solid var(--border); }
+.standards, .standards h2 { scroll-margin-top: 90px; }
+.standards > div:first-child h3 { margin-top: 24px; }
+.corrections {
+  padding: var(--panel-space);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.corrections h3 { font-size: var(--section-heading-size); }
+.corrections > a { margin-top: 20px; }
+.explore h2 { margin-bottom: 16px; }
+.explore > div > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--text);
+  font-weight: 550;
+}
+.explore > div > a + a { border-top: 1px solid var(--border-subtle); }
+.explore > div > a:hover, .explore > div > a svg { color: var(--accent); }
+.explore > div > a svg { flex-shrink: 0; }
+
+@media (max-width: 760px) {
+  .example, .standards, .explore, .rules { grid-template-columns: minmax(0, 1fr); }
+  .example { padding: 20px; gap: 16px; }
+  .totals td { font-size: clamp(16px, 4.8vw, 21px); }
+  .totals th { font-size: 12px; }
+  .totals :is(th, td) { padding-block: 13px; }
+  .rules { margin-top: 12px; gap: 22px; }
+  .rules li { padding: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; }
+  .rules li + li { border: 0; }
+  .rules span { margin-top: 3px; }
+  .rules h3, .rules p { grid-column: 2; margin: 0; }
+}
