@@ -581,43 +581,9 @@ html {
 .stats-table-wrap {
   padding: 0;
 }
-.stats-table thead th {
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.5px;
-  padding: 14px 0;
-  border-color: var(--border);
-}
-.stats-table tbody td,
-.stats-table tbody th {
-  padding-top: 17px;
-  padding-bottom: 17px;
-  border-color: var(--border-subtle);
-}
-.stats-table tbody td:first-child {
-  padding-right: 38px;
-}
-.stats-table tbody td:last-child {
-  padding-left: 38px;
-}
-.metric-label {
-  font-size: 12px;
-  color: var(--text);
-  line-height: 1.4;
-  padding: 10px 4px;
-}
 .metric-coverage {
   font-size: 9px;
   line-height: 1.5;
-}
-.stat-track {
-  height: 2px;
-  margin-top: 10px;
-  border-radius: 0;
-  background: var(--border-subtle);
-}
-.stat-track > span {
-  border-radius: 0;
 }
 .stats-footnote {
   padding: 15px 20px;
@@ -1447,29 +1413,6 @@ html {
   .comparison-legend {
     font-size: 9px;
     gap: 10px;
-  }
-  .stats-table thead th {
-    font-size: 8px;
-    letter-spacing: 0.25px;
-    line-height: 1.5;
-  }
-  .stats-table thead th:nth-child(2) {
-    font-size: 8px;
-  }
-  .stats-table tbody td,
-  .stats-table tbody th {
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-  .stats-table tbody td:first-child {
-    padding-right: 10px;
-  }
-  .stats-table tbody td:last-child {
-    padding-left: 10px;
-  }
-  .metric-label {
-    font-size: 11px;
-    gap: 4px;
   }
   .stats-footnote {
     font-size: 9px;

@@ -18,16 +18,7 @@
 .site-body :where(.page-container) .metric-tabs button { min-height:44px; font-size:12px; font-weight:500; }
 .site-body :where(.page-container) .numbers-panel .comparison-legend { padding:13px 0; font-size:11px; gap:8px 18px; }
 .site-body :where(.page-container) .numbers-panel .stats-table-wrap { padding:0; }
-.site-body :where(.page-container) .stats-table { table-layout:fixed; }
-.site-body :where(.page-container) .stats-table thead th { padding-block:16px; font-size:11px; font-weight:600; letter-spacing:.06em; }
-.site-body :where(.page-container) .stats-table th:nth-child(2) { width:36%; text-align:center; }
-.site-body :where(.page-container) .stats-table tbody td,
-.site-body :where(.page-container) .stats-table tbody th { padding-block:13px; }
-.site-body :where(.page-container) .metric-label { font-size:14px; font-weight:500; line-height:1.45; }
 .site-body :where(.page-container) .leader-mark svg { width:10px; height:10px; }
-.site-body :where(.page-container) .stat-track { height:2px; margin-top:8px; border-radius:0; }
-.site-body :where(.page-container) .stat-track > span { border-radius:0; }
-.site-body :where(.page-container) .stats-table tbody tr:hover { background:transparent; }
 .site-body :where(.page-container) .stats-footnote { padding:14px 0; font-size:12px; line-height:1.65; background:none; }
 .site-body :where(.page-container) .stats-footnote > a { min-height:36px; font-size:12px; }
 .site-body :where(.page-container) .answer-card { padding:0; margin:22px 0; border:0; }
@@ -95,12 +86,6 @@
   .site-body :where(.page-container) .numbers-panel .metric-tabs { gap:8px 18px; }
   .site-body :where(.page-container) .metric-tabs button { font-size:11px; }
   .site-body :where(.page-container) .numbers-panel .comparison-legend { line-height:1.6; }
-  .site-body :where(.page-container) .stats-table thead th { font-size:10px; letter-spacing:.025em; }
-  .site-body :where(.page-container) .stats-table th:nth-child(2) { width:37%; }
-  .site-body :where(.page-container) .stats-table tbody td:first-child { padding-right:10px; }
-  .site-body :where(.page-container) .stats-table tbody td:last-child { padding-left:10px; }
-  .site-body :where(.page-container) .stats-table .metric-number { gap:4px; }
-  .site-body :where(.page-container) .metric-label { font-size:12px; padding-inline:0; }
   .site-body :where(.page-container) .stats-footnote { font-size:11px; }
   .site-body :where(.page-container) .explore-grid { grid-template-columns:1fr; gap:0; }
   .site-body :where(.page-container) .explore-card { padding:20px 0; }

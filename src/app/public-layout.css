@@ -91,8 +91,6 @@
 .site-body .year-table :is(th,td) { padding-inline: clamp(8px,1.5vw,20px); text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
 .site-body .year-table:not(.calendar-table) tr > :first-child { text-align: start; padding-inline-start: 0; }
 .site-body .year-table :is(.messi-text,.ronaldo-text) { white-space: nowrap; }
-.site-body .calendar-table { min-width: 340px; }
-.site-body .calendar-table[data-club-season-index] { min-width: 0; }
 .site-body .panel > .year-table-wrap table:not(:has(tfoot)) tbody tr:last-child > * { border-bottom: 0; }
 .site-body .panel > .year-table-wrap:last-child { padding-bottom: 12px; }
 .site-body .year-legend { padding: 16px 0; flex-wrap: wrap; gap: 10px 20px; border-top: 1px solid var(--border-subtle); }

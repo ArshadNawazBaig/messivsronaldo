@@ -7,6 +7,11 @@
   display: block;
   margin-top: 10px;
 }
+@container (max-width: 600px) {
+  :is(:global(.year-table), :global(.stats-table)) .rowAction .launch > span {
+    display: none;
+  }
+}
 .launch {
   display: inline-flex;
   align-items: center;

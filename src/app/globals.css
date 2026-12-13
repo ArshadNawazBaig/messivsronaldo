@@ -707,31 +707,6 @@ kbd {
 .stats-table-wrap {
   padding: 0 25px;
 }
-.stats-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-.stats-table thead th {
-  font-size: 8px;
-  letter-spacing: 1px;
-  font-weight: 500;
-  padding: 8px 0 13px;
-  border-bottom: 1px solid var(--border);
-}
-.stats-table thead th:first-child {
-  text-align: left;
-  width: 34%;
-}
-.stats-table thead th:nth-child(2) {
-  color: var(--subtle);
-  width: 32%;
-  letter-spacing: 0.9px;
-}
-.stats-table thead th:last-child {
-  text-align: right;
-  width: 34%;
-}
 .legend-dot {
   display: inline-block;
   width: 5px;
@@ -747,33 +722,11 @@ kbd {
   background: var(--ronaldo);
   margin-right: 10px;
 }
-.stats-table .legend-dot:first-child {
-  margin-right: 7px;
-}
-.stats-table .legend-dot:last-child {
-  margin-left: 7px;
-}
 .messi-text {
   color: var(--messi);
 }
 .ronaldo-text {
   color: var(--ronaldo);
-}
-.stats-table tbody td,
-.stats-table tbody th {
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 13px 0;
-}
-.stats-table tbody tr:last-child td,
-.stats-table tbody tr:last-child th {
-  border-bottom: 0;
-}
-.stats-table tbody td:first-child {
-  padding-right: 26px;
-}
-.stats-table tbody td:last-child {
-  padding-left: 26px;
-  text-align: right;
 }
 .metric-number {
   font: 760 14px/1.45 var(--font-score), sans-serif;
@@ -784,48 +737,9 @@ kbd {
     font-size: 12px;
   }
 }
-.stats-table .metric-number {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.stats-table td:last-child .metric-number {
-  justify-content: flex-end;
-}
 .leader-mark {
   font-size: 11px;
   opacity: 0.6;
-}
-.stat-track {
-  height: 3px;
-  position: relative;
-  border-radius: 3px;
-  margin-top: 9px;
-  background: var(--border-subtle);
-  overflow: hidden;
-}
-.stat-track > span {
-  height: 100%;
-  display: block;
-  border-radius: 3px;
-  transition: width 0.45s ease;
-}
-.stat-track .messi-bar {
-  background: var(--messi);
-  float: right;
-  opacity: 0.8;
-}
-.stat-track .ronaldo-bar {
-  background: var(--ronaldo);
-  opacity: 0.8;
-}
-.metric-label {
-  font-size: 10px;
-  font-weight: 400;
-  display: inline-block;
-  color: var(--muted);
-  text-align: center;
-  padding: 7px 2px;
 }
 .stats-footnote {
   border-top: 1px solid var(--border-subtle);
@@ -2140,12 +2054,6 @@ dialog::backdrop {
   .stats-footnote {
     padding: 13px 21px;
   }
-  .stats-table thead th {
-    font-size: 7px;
-  }
-  .metric-label {
-    font-size: 10px;
-  }
   .site-footer {
     padding: 23px 22px;
   }
@@ -2250,52 +2158,8 @@ dialog::backdrop {
   .stats-table-wrap {
     padding: 0 15px;
   }
-  .stats-table thead th {
-    font-size: 6px;
-    letter-spacing: 0.5px;
-    padding-bottom: 12px;
-  }
-  .stats-table thead th:first-child,
-  .stats-table thead th:last-child {
-    width: 30%;
-  }
-  .stats-table thead th:nth-child(2) {
-    width: 40%;
-    font-size: 6px;
-    letter-spacing: 0.7px;
-  }
-  .stats-table .legend-dot {
-    width: 4px;
-    height: 4px;
-  }
-  .stats-table .legend-dot:first-child {
-    margin-right: 4px;
-  }
-  .stats-table .legend-dot:last-child {
-    margin-left: 4px;
-  }
-  .stats-table tbody td,
-  .stats-table tbody th {
-    padding: 11px 0;
-  }
-  .stats-table tbody td:first-child {
-    padding-right: 8px;
-  }
-  .stats-table tbody td:last-child {
-    padding-left: 8px;
-  }
-  .metric-label {
-    font-size: 9px;
-    gap: 4px;
-    line-height: 1.7;
-    padding: 6px 3px;
-  }
   .leader-mark {
     font-size: 9px;
-  }
-  .stat-track {
-    margin-top: 7px;
-    height: 2px;
   }
   .stats-footnote {
     font-size: 7px;
@@ -2924,9 +2788,6 @@ dialog::backdrop {
 .year-table th a {
   font-weight: 650;
   color: var(--text);
-}
-.year-table tr.current-year {
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 .year-table small {
   display: block;

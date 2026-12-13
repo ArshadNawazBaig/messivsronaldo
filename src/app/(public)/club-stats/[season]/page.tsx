@@ -1,6 +1,6 @@
 import { PageIntro } from "@/components/rivalry-hero";
 import { notFound } from "next/navigation";
-import { SummaryTable } from "@/components/archive-summary";
+import { ComparisonTable, LeaderKey } from "@/components/comparison-table";
 import { ScoringAnalysis } from "@/components/scoring-analysis";
 import { PeriodReading } from "@/components/period-reading";
 import { clubSeasonNotes } from "@/lib/period-analysis";
@@ -61,10 +61,10 @@ export default async function ClubSeasonPage({ params }: Props) {
         </div>
         <div className={styles.seasonMeta}>
           {season.inProgress && <span className={styles.seasonStatus}>In progress</span>}
-          <span className={styles.leaderKey}><span aria-hidden="true"><i/><i/></span>Leads this stat</span>
+          <LeaderKey />
         </div>
       </header>
-      <SummaryTable title={`${season.label} · ${"All club competitions"}`} rows={clubSeasonRows(season)} variant="panel" />
+      <ComparisonTable title={`${season.label} · ${"All club competitions"}`} rows={clubSeasonRows(season)} />
       <ScoringAnalysis goals={season.stats.goals} appearances={season.stats.appearances} minutes={season.stats.minutes} context={`${season.label} · ${"All club competitions"}`} />
       <div className={styles.seasonNotes}>
         {season.inProgress && <p>This season is incomplete. Figures are a reviewed snapshot and do not update automatically.</p>}

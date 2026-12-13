@@ -1,6 +1,7 @@
 import { PageIntro } from "@/components/rivalry-hero";
 import { ClubSeasonNavigation } from "@/components/club-season-navigation";
 import { ClubSeasonChart } from "@/components/record-charts";
+import { PeriodComparisonTable } from "@/components/period-comparison-table";
 import Link from "@/components/public-link";
 import { PageContext } from "@/components/page-context";
 import { clubSeasons } from "@/lib/club-seasons";
@@ -18,14 +19,16 @@ export default function ClubSeasonsPage() {
     <ClubSeasonNavigation />
     <ClubSeasonChart />
     <section className="panel"><div className="panel-heading"><h2>Club season goals</h2></div>
-      <div className="year-table-wrap"><table className="year-table calendar-table" data-club-season-index>
-        <caption className="sr-only">Club season goals</caption>
-        <thead><tr><th scope="col">Season</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead>
-        <tbody>{[...clubSeasons].reverse().map(season => <tr key={season.slug}>
-          <th scope="row"><Link href={`/club-stats/${season.slug}`} prefetch={false}>{season.label}</Link>{season.inProgress && <small>In progress</small>}</th>
-          <td className="messi-text">{season.stats.goals.messi}</td><td className="ronaldo-text">{season.stats.goals.ronaldo}</td>
-        </tr>)}</tbody>
-      </table></div>
+      <PeriodComparisonTable
+        variant="club"
+        caption="Club season goals"
+        rows={[...clubSeasons].reverse().map(season => ({
+          label: season.label,
+          href: `/club-stats/${season.slug}`,
+          note: season.inProgress ? "In progress" : undefined,
+          values: season.stats.goals,
+        }))}
+      />
     </section>
     <section className="prose panel"><h2>Same dates. Clear boundaries.</h2>
       <p>Club competitions only. National-team matches and club friendlies are excluded.</p>

@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { players } from "@/lib/football";
 import {
-  comparisonRows, defaults, formatStat, parseSelection, seasonPeriods,
+  comparisonRows, defaults, parseSelection, seasonPeriods,
   selectionHash, yearPeriods, type Selection,
 } from "@/lib/season-comparison";
 import { ChartDownload } from "./chart-download";
+import { ComparisonTable } from "./comparison-table";
 import { ComparisonShare } from "./comparison-share";
 import { useFootballData } from "./data-provider";
 import Link from "./public-link";
@@ -83,22 +84,8 @@ export function SeasonComparison() {
         {period(option.messi).label} vs {period(option.ronaldo).label}
       </button>)}
     </div>
-    <div aria-live="polite" aria-atomic="true">
-      <table className={styles.chart}>
-        <caption>{scope}</caption>
-        <thead className="sr-only"><tr><th>Messi {labels.messi}</th><th>Statistic</th><th>Ronaldo {labels.ronaldo}</th></tr></thead>
-        <tbody>{rows.map(row => {
-          const max = Math.max(row.values.messi ?? 0, row.values.ronaldo ?? 0);
-          const cell = (p: typeof sides[number]) => {
-            const value = row.values[p];
-            return <td data-player={p}><div>
-              <b>{formatStat(value, row.decimals)}</b>
-              <span aria-hidden="true">{value !== null && <i style={{ width: `${max ? value / max * 100 : 0}%` }}/>}</span>
-            </div></td>;
-          };
-          return <tr key={row.label}>{cell("messi")}<th scope="row">{row.label}</th>{cell("ronaldo")}</tr>;
-        })}</tbody>
-      </table>
+    <div className={styles.chart} aria-live="polite" aria-atomic="true">
+      <ComparisonTable title={scope} showCaption periods={labels} rows={rows} />
       {notes.length > 0 && <p className={styles.note}>{notes.join(" ")}</p>}
     </div>
     <div className={styles.footer}>

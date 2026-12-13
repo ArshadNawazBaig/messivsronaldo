@@ -1,4 +1,4 @@
-import { players, type GoalMode, type Metric, type MetricGroup, type Pair, type Scope, type ScopeId } from "./football";
+import { players, type GoalMode, type Metric, type MetricGroup, type Pair, type PlayerId, type Scope, type ScopeId } from "./football";
 
 export function comparisonHash(scope: ScopeId, mode: GoalMode, view: MetricGroup | "all", differences = false) {
   const params = new URLSearchParams({ scope, mode, view });
@@ -54,12 +54,21 @@ const featuredSheetMetrics = [
   "goals-per-game", "minutes-per-goal", "minutes-per-contribution", "hatTricks",
 ];
 
+// Keep a close lead visible, including the margin when it's shown in its own column.
+export function comparisonPrecision(
+  { messi, ronaldo }: Record<PlayerId, number | null>, decimals = 0, showMargin = false,
+) {
+  if (!decimals || messi === null || ronaldo === null || messi === ronaldo) return decimals;
+  while (decimals < 4 && (
+    formatStat(messi, decimals) === formatStat(ronaldo, decimals) ||
+    (showMargin && formatStat(Math.abs(messi - ronaldo), decimals) === formatStat(0, decimals))
+  )) decimals++;
+  return decimals;
+}
+
 export function withComparisonPrecision(metric: Metric): Metric {
-  const { messi, ronaldo } = metric.values;
-  if (!metric.decimals || messi === ronaldo) return metric;
-  // A single leader star should not sit beside two apparently identical rates.
-  let decimals = metric.decimals;
-  while (decimals < 4 && formatStat(messi, decimals) === formatStat(ronaldo, decimals)) decimals++;
+  if (!metric.decimals) return metric;
+  const decimals = comparisonPrecision(metric.values, metric.decimals);
   return decimals === metric.decimals ? metric : { ...metric, decimals };
 }
 

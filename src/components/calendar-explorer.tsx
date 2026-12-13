@@ -1,7 +1,7 @@
 "use client";
 import { StatImageButton } from "@/components/admin-stat-export";
 import { useFootballData } from "@/components/data-provider";
-import Link from "@/components/public-link";
+import { PeriodComparisonTable } from "./period-comparison-table";
 import { FeaturedStat } from "@/components/comparison-card";
 import { Select } from "@/components/ui/select";
 import { InteractiveChart } from "./interactive-chart";
@@ -45,7 +45,7 @@ export function CalendarExplorer({ selected = "all" }: {
     }
     const yearRange = `${calendarYears[0].year}–${calendarYears.at(-1)!.year}`;
     const period = selected === "all" ? `All years · ${yearRange}` : selected;
-    const fmt = (v: number | null) => v === null ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: rate ? 2 : 0, maximumFractionDigits: rate ? 2 : 0 });
+    const statistic = metricNames[metric] + (rate ? " per 90 minutes" : "");
     return <section aria-label="Calendar year explorer">
     <div className="period-controls year-controls">
       <div className="period-scope" role="group" aria-label="Calendar scope">
@@ -68,12 +68,39 @@ export function CalendarExplorer({ selected = "all" }: {
     </div>
     <div className="calendar-matchup"><FeaturedStat heading={<><span>{period}</span> · <span>{scopeNames[scope]}</span></>} stat={{
         values: { messi: value(totals, "messi"), ronaldo: value(totals, "ronaldo") }, decimals: rate ? 2 : 0,
-        title: metricNames[metric] + (rate ? " per 90 minutes" : ""), context: `${period} · ${scopeNames[scope]}`, date: snapshotDate, note: `Calendar years · ${currentYear} is year to date.`
+        title: statistic, context: `${period} · ${scopeNames[scope]}`, date: snapshotDate, note: `Calendar years · ${currentYear} is year to date.`
     }} details={totals} /></div>
     <InteractiveChart key={`${scope}-${metric}-${rate}-${selected}`} title="Calendar-year statistics" exportTitle={`Calendar years · ${scopeNames[scope]}`} exportNote={`${currentYear} is in progress.${rate ? " Missing rates indicate no recorded playing time." : ""}`} initialRecord={selected === "all" ? undefined : selected}
       metrics={[{ id: metric, label: `${metricNames[metric]}${rate ? ` / ${"90 MIN"}` : ""}`, decimals: rate ? 2 : 0 }]}
       records={calendarYears.map(year => ({ id: String(year.year), label: String(year.year), values: { [metric]: { messi: value(year[scope], "messi"), ronaldo: value(year[scope], "ronaldo") } }, href: `/seasons/${year.year}${hash()}`, note: year.year === currentYear ? "Year to date" : "Completed calendar year" }))}
       />
-    <div className="panel"><div className="panel-heading"><div><span className="section-kicker">JANUARY TO DECEMBER</span><h2>{selected === "all" ? "Every year. A new chapter." : `${selected}, in focus.`}</h2></div></div><div className="year-table-wrap" role="region" aria-label="Calendar-year statistics" tabIndex={0}><table className="year-table calendar-table"><caption className="sr-only">{`Calendar-year ${metricNames[metric].toLowerCase()}${rate ? " per 90 minutes" : ""}, ${scopeNames[scope].toLowerCase()}.`}{(selected === "all" || selected === String(currentYear)) && <> {`${currentYear} is incomplete.`}</>}</caption><thead><tr><th scope="col">YEAR</th><th scope="col">MESSI</th><th scope="col">RONALDO</th><th scope="col">DIFFERENCE</th></tr></thead><tbody>{rows.map(row => { const m = value(row[scope], "messi"); const r = value(row[scope], "ronaldo"); return <tr key={row.year} className={row.year === currentYear ? "current-year" : ""}><th scope="row"><Link href={`/seasons/${row.year}${hash()}`}>{row.year}</Link>{row.year === currentYear && <small>Year to date</small>}<StatImageButton stat={{ title: metricNames[metric] + (rate ? " per 90 minutes" : ""), context: `${row.year} · ${scopeNames[scope]}`, values: { messi: m, ronaldo: r }, decimals: rate ? 2 : 0, date: snapshotDate, note: row.year === currentYear ? "Year to date" : "Completed calendar year" }}/></th><td className="messi-text">{fmt(m)}</td><td className="ronaldo-text">{fmt(r)}</td><td>{m === null || r === null ? "—" : m === r ? "Level" : `${m > r ? "Messi" : "Ronaldo"} +${fmt(Math.abs(m - r))}`}</td></tr>; })}</tbody></table></div><div className="year-legend"><span><i className="legend-dot messi-dot"/>Lionel Messi</span><span><i className="legend-dot ronaldo-dot"/>Cristiano Ronaldo</span><span>— = no playing minutes for a rate</span></div></div>
+    <div className="panel">
+      <div className="panel-heading">
+        <div>
+          <span className="section-kicker">{scopeNames[scope].toUpperCase()} · {selected === "all" ? yearRange : selected}</span>
+          <h2>{statistic}{selected === "all" && " by year"}</h2>
+        </div>
+      </div>
+      <PeriodComparisonTable
+        variant="calendar"
+        caption={`Calendar-year ${statistic.toLowerCase()}, ${scopeNames[scope].toLowerCase()}.${selected === "all" || selected === String(currentYear) ? ` ${currentYear} is incomplete.` : ""}`}
+        decimals={rate ? 2 : 0}
+        rows={rows.map(row => {
+          const values = { messi: value(row[scope], "messi"), ronaldo: value(row[scope], "ronaldo") };
+          const note = row.year === currentYear ? "Year to date" : undefined;
+          return {
+            label: String(row.year),
+            href: `/seasons/${row.year}${hash()}`,
+            note,
+            values,
+            action: <StatImageButton stat={{
+              title: statistic, context: `${row.year} · ${scopeNames[scope]}`, values,
+              decimals: rate ? 2 : 0, date: snapshotDate, note: note ?? "Completed calendar year",
+            }} />,
+          };
+        })}
+      />
+      {rate && <div className="year-legend">— No playing minutes for this rate</div>}
+    </div>
     <div className="prose panel"><h2>Same dates. Clear boundaries.</h2><p>{`Calendar years run from January to December, so the two players are compared over the same dates even when their club seasons follow different schedules. The ${currentYear} figures cover only part of the year.`}</p><p>Club + country includes senior competitive club games and recognized senior internationals. The league filter excludes cups and MLS playoffs. All-years totals combine the selected scope across every displayed year. Per-90 rates use the combined statistic multiplied by 90 and divided by the combined minutes. A zero appearance count means no senior appearance in that year; an undefined rate is shown as a dash.</p></div></section>;
 }

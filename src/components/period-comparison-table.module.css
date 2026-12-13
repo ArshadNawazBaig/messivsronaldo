@@ -1,0 +1,194 @@
+.wrap {
+  container-type: inline-size;
+}
+
+.caption {
+  padding-block: 14px;
+  text-align: start;
+}
+
+.wrap .table {
+  --score-width: 80px;
+  --edge-width: clamp(144px, 18cqw, 164px);
+  min-width: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.wrap .table :is(th, td) {
+  padding: 10px 0;
+  border-color: var(--border-subtle);
+}
+
+.wrap .table thead th {
+  padding-block: 12px;
+  border: 0;
+  background: var(--rivalry-chrome);
+  color: var(--player, var(--muted));
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.table thead th:first-child {
+  width: var(--edge-width);
+  border-radius: 8px 0 0 8px;
+}
+
+.table thead th:nth-child(4) {
+  width: var(--edge-width);
+}
+
+.table thead th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.table thead span {
+  display: block;
+  width: var(--score-width);
+}
+
+.messi {
+  --player: var(--messi);
+}
+
+.ronaldo {
+  --player: var(--ronaldo);
+}
+
+.ronaldo > span {
+  margin-left: auto;
+}
+
+.wrap .table tbody th {
+  padding-block: 5px;
+}
+
+.table tbody th :is(a, strong) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding-inline: 8px;
+  font: 700 16px/1.2 var(--font-score), sans-serif;
+  border-radius: 6px;
+}
+
+.table th a:has(+ small) {
+  min-height: 30px;
+}
+
+.table th small {
+  margin: 0 0 5px;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.table th a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent);
+}
+
+.table tbody tr:is(:hover, :focus-within) > * {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.wrap .table tbody td[data-player] {
+  padding-inline: 3px;
+}
+
+.difference {
+  --tint: var(--player, var(--muted));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  gap: 5px;
+  padding-inline: 10px;
+  min-height: 29px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+  color: color-mix(in srgb, var(--tint) 78%, white);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.difference b {
+  margin-left: auto;
+  font: 750 14px/1 var(--font-score), sans-serif;
+}
+
+.difference svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@container (max-width: 600px) {
+  .wrap .table {
+    --score-width: 100%;
+  }
+
+  .table thead th:first-child {
+    width: 20%;
+  }
+
+  .table[data-club-season-index] thead th:first-child {
+    width: 25%;
+  }
+
+  .table thead th:nth-child(4) {
+    width: clamp(110px, 32cqw, 144px);
+  }
+
+  .difference {
+    max-width: 100%;
+    min-height: 26px;
+    padding-inline: 6px;
+    gap: 3px;
+    font-size: 11px;
+  }
+
+  .difference b {
+    font-size: 12px;
+  }
+
+  .difference svg {
+    width: 10px;
+  }
+
+  .table tbody th :is(a, strong) {
+    padding-inline: 0;
+    font-size: 14px;
+  }
+
+  .table th small {
+    font-size: 9px;
+  }
+}
+
+@container (max-width: 340px) {
+  .wrap .table thead th {
+    font-size: 10px;
+    letter-spacing: .025em;
+  }
+
+  .table[data-club-season-index] th a {
+    font-size: 12px;
+  }
+}
+
+@container (max-width: 310px) {
+  .wrap .table thead th {
+    font-size: 9px;
+  }
+
+  .table thead th:nth-child(4) {
+    width: 98px;
+  }
+
+  .difference {
+    padding-inline: 4px;
+    font-size: 10px;
+  }
+}

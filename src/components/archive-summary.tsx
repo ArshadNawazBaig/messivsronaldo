@@ -1,38 +1,10 @@
 import Link from "./public-link";
-import { calendarSummaryRows, seasonSummaryRows, type SummaryRow } from "@/lib/archive-summary";
+import { calendarSummaryRows, seasonSummaryRows } from "@/lib/archive-summary";
 import type { CalendarYear } from "@/lib/published-data";
 import { seasons, type SeasonRecord } from "@/lib/seasons";
 import styles from "./archive-summary.module.css";
 import { ScoringAnalysis } from "./scoring-analysis";
-
-export function SummaryTable({ title, rows, variant }: { title: string; rows: SummaryRow[]; variant?: "panel" }) {
-  const isPanel = variant === "panel";
-  return <table className={`${styles.table}${isPanel ? ` ${styles.seasonTable}` : ""}`} dir="ltr">
-    <caption className={isPanel ? "sr-only" : undefined} dir="auto">{title}</caption>
-    <colgroup><col className={styles.playerColumn}/><col className={styles.labelColumn}/><col className={styles.playerColumn}/></colgroup>
-    <thead><tr>
-      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Lionel</span><strong data-heading>Messi</strong></span> : "Messi"}</th>
-      <th scope="col"><span className={isPanel ? styles.columnLabel : "sr-only"}>Statistic</span></th>
-      <th scope="col">{isPanel ? <span className={styles.playerHeading} dir="auto"><span>Cristiano</span><strong data-heading>Ronaldo</strong></span> : "Ronaldo"}</th>
-    </tr></thead>
-    <tbody>{rows.map((row, index) => {
-      const { messi, ronaldo } = row.values;
-      const comparable = messi !== null && ronaldo !== null;
-      const leader = !comparable || messi === ronaldo ? null : (row.lowerIsBetter ? messi < ronaldo : messi > ronaldo) ? "messi" : "ronaldo";
-      const total = comparable ? messi + ronaldo : 0;
-      const share = comparable && total > 0 ? messi / total * 100 : null;
-      const format = (value: number | null) => value === null ? "—" : value.toLocaleString("en-US", { minimumFractionDigits: row.decimals ?? 0, maximumFractionDigits: row.decimals ?? 0 });
-      return <tr key={row.label} data-rate-start={isPanel && row.decimals !== undefined && rows[index - 1]?.decimals === undefined}>
-        <td className={styles.value} data-player="messi" data-leading={leader === "messi"}>{format(messi)}</td>
-        <th scope="row" className={styles.metric} dir="auto">
-          <span>{row.label}</span>
-          <span className={styles.balance} aria-hidden="true">{share !== null && <><span className={styles.messiShare} style={{ width: `${share}%` }}/><span className={styles.ronaldoShare} style={{ width: `${100 - share}%` }}/></>}</span>
-        </th>
-        <td className={styles.value} data-player="ronaldo" data-leading={leader === "ronaldo"}>{format(ronaldo)}</td>
-      </tr>;
-    })}</tbody>
-  </table>;
-}
+import { ComparisonTable, LeaderKey } from "./comparison-table";
 
 function ArchiveNavigation({ items, current, panel = false }: { items: { slug: string; label: string }[]; current: string; panel?: boolean }) {
   const index = items.findIndex(item => item.slug === current);
@@ -55,7 +27,7 @@ export function CalendarSummary({ year, years, hasUpdates, inProgress }: { year:
       </div>
       <div className={styles.seasonMeta}>
         {inProgress && <span className={styles.seasonStatus}>In progress</span>}
-        <span className={styles.leaderKey}><span aria-hidden="true"><i/><i/></span>Leads this stat</span>
+        <LeaderKey />
       </div>
     </header>
     <p className={styles.calendarIntro}>{`In ${year.year}, Messi recorded ${fmt(year.career.goals.messi)} goals and ${fmt(year.career.assists.messi)} assists in ${fmt(year.career.appearances.messi)} appearances; Ronaldo recorded ${fmt(year.career.goals.ronaldo)} goals and ${fmt(year.career.assists.ronaldo)} assists in ${fmt(year.career.appearances.ronaldo)} appearances.`}</p>
@@ -63,7 +35,7 @@ export function CalendarSummary({ year, years, hasUpdates, inProgress }: { year:
       const label = ["Club + country", "Club", "Country", "League"][index];
       return <section key={scope} className={styles.scopePanel} aria-labelledby={`calendar-summary-${scope}`}>
         <h3 id={`calendar-summary-${scope}`}>{label}</h3>
-        <SummaryTable title={`${year.year} · ${label}`} rows={calendarSummaryRows(year[scope])} variant="panel" />
+        <ComparisonTable title={`${year.year} · ${label}`} rows={calendarSummaryRows(year[scope])} />
       </section>;
     })}</div>
     <ScoringAnalysis goals={year.career.goals} appearances={year.career.appearances} minutes={year.career.minutes} context={`${year.year} · ${"Club + country"}`} />
@@ -96,8 +68,8 @@ export function SeasonSummary({ season }: { season: SeasonRecord }) {
   return <section className={`${styles.summary} panel`} aria-labelledby="archive-summary-title" data-archive-summary>
     <h2 id="archive-summary-title">{`${season.label}: both competitions at a glance`}</h2>
     <div className={styles.grid}>
-      <SummaryTable title={`${season.label} · ${"La Liga"}`} rows={seasonSummaryRows(season.league)} />
-      <SummaryTable title={`${season.label} · ${"Champions League"}`} rows={seasonSummaryRows(season.ucl)} />
+      <ComparisonTable title={`${season.label} · ${"La Liga"}`} showCaption rows={seasonSummaryRows(season.league)} />
+      <ComparisonTable title={`${season.label} · ${"Champions League"}`} showCaption rows={seasonSummaryRows(season.ucl)} />
     </div>
     <p>League and Champions League figures are kept separate. Domestic cups, national-team games and other competitions are excluded. Champions League figures exclude qualifying rounds.</p>
     {(["league", "ucl"] as const).map(competition => <ScoringAnalysis key={competition}

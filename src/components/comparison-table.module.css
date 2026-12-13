@@ -1,0 +1,152 @@
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.key svg,
+.score :global(.leader-mark) {
+  color: var(--accent);
+}
+
+/* Shared by period lists and individual statistic comparisons. */
+.score,
+.score .number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.score .number {
+  justify-content: center;
+  flex: 0 0 var(--score-width);
+  gap: 5px;
+  font: 800 20px/1.15 var(--font-score), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.score :global(.leader-mark) svg {
+  width: 13px;
+  height: auto;
+}
+.messi { color: var(--messi); }
+.ronaldo { color: var(--ronaldo); }
+.ronaldo,
+.ronaldo .number {
+  flex-direction: row-reverse;
+}
+.track {
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--rivalry-track);
+}
+.track:empty { visibility: hidden; }
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+.messi .track span { margin-left: auto; }
+
+.wrap {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 0;
+}
+.table {
+  --score-width: 100px;
+  --label-width: 30%;
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: center;
+}
+.table caption:not(:global(.sr-only)) {
+  padding: 12px 0 18px;
+  font-size: 17px;
+  color: var(--text);
+}
+.table thead th {
+  background: var(--panel-raised);
+  color: var(--rivalry-secondary);
+  padding: 13px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.table thead th:first-child {
+  color: var(--messi);
+  border-radius: 10px 0 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--messi) 12%, var(--panel)), var(--panel-raised));
+}
+.table thead th:last-child {
+  color: color-mix(in srgb, var(--ronaldo) 80%, white);
+  border-radius: 0 10px 0 0;
+  background: linear-gradient(-90deg, color-mix(in srgb, var(--ronaldo) 12%, var(--panel)), var(--panel-raised));
+}
+.table thead th:nth-child(2) { width: var(--label-width); }
+.table thead small {
+  display: block;
+  margin-top: 3px;
+  font: 650 13px/1.3 var(--font-score), sans-serif;
+  color: var(--text);
+}
+.table tbody :is(th, td) {
+  background: var(--panel);
+  padding: 15px 6px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+.table tbody th {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.table tbody tr:last-child > * { border-bottom: 0; }
+.table tbody tr:last-child > :first-child { border-bottom-left-radius: 10px; }
+.table tbody tr:last-child > :last-child { border-bottom-right-radius: 10px; }
+.table tbody tr:is(:hover, :focus-within) > * {
+  background: color-mix(in srgb, var(--text) 3%, var(--panel));
+}
+@container (max-width: 600px) {
+  .table {
+    --label-width: 40%;
+    --score-width: auto;
+  }
+  .table thead th {
+    padding: 12px 3px;
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+  .table thead span { display: none; }
+  .table tbody :is(th, td) {
+    padding: 12px 6px;
+    font-size: 12px;
+  }
+  .score {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .score .number {
+    flex-basis: auto;
+    gap: 3px;
+    font-size: 17px;
+  }
+  .score :global(.leader-mark) svg { width: 10px; }
+  .track {
+    flex: none;
+    width: 100%;
+    height: 4px;
+  }
+}
+@container (max-width: 350px) {
+  .table tbody :is(th, td) { padding-inline: 3px; }
+  .score .number { font-size: 15px; }
+}

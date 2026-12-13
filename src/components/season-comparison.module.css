@@ -33,18 +33,7 @@
 .presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .presets button { font-size: 12px; color: var(--muted); padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--pill-radius); }
 .presets button[aria-pressed=true], .presets button:hover { color: var(--accent); border-color: color-mix(in srgb,var(--accent) 40%,var(--border)); background: var(--bg); }
-.chart { margin: 24px 0 16px; width: 100%; table-layout: fixed; border-collapse: collapse; }
-.chart caption { font-size: 13px; color: var(--muted); padding-bottom: 10px; }
-.chart tbody th { width: 24%; text-align: center; font-size: 14px; line-height: 1.35; font-weight: 550; padding: 12px 6px; }
-.chart tbody tr + tr { border-top: 1px solid var(--border-subtle); }
-.chart td { padding: 14px 0; color: var(--player); }
-.chart td div { display: flex; align-items: center; gap: 12px; }
-.chart td:last-child div { flex-direction: row-reverse; }
-.chart b { font: 780 19px/1.25 var(--font-score),sans-serif; min-width: 4ch; text-align: left; }
-.chart td:last-child b { text-align: right; }
-.chart span { display: flex; flex: 1; height: 7px; background: var(--rivalry-track); border-radius: 10px; }
-.chart td:first-child span { justify-content: flex-end; }
-.chart i { height: 100%; background: var(--player); border-radius: inherit; }
+.chart { margin: 12px 0 16px; }
 .note, .sources { color: var(--muted); font-size: 13px; line-height: 1.65; }
 .footer { padding-block: 19px; border-block: 1px solid var(--border); }
 .sources { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 16px; }
@@ -61,10 +50,5 @@
   .matchup :global(.select-trigger) { font-size: 13px; min-height: 40px; padding-inline: 12px; max-width: 96%; }
   .matchup :global(.select-leading-icon) { display: none; }
   .presets button { font-size: 11px; padding: 7px 9px; }
-  .chart tbody th { width: 36%; font-size: 12px; }
-  .chart td div, .chart td:last-child div { flex-direction: column; align-items: stretch; gap: 6px; }
-  .chart span { flex: none; height: 5px; }
-  .chart td { padding: 10px 0; }
-  .chart b { font-size: 17px; }
   .sources { gap: 10px 15px; font-size: 12px; }
 }

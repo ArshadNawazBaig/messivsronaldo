@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   comparisonInsight,
   comparisonMetrics,
+  comparisonPrecision,
   coverageLabel,
   formatStat,
   sheetMetrics,
@@ -10,6 +11,14 @@ import {
 import { scopes, snapshotDate } from "../src/lib/data";
 
 const { career } = scopes;
+
+test("a visible difference column never rounds a close lead to zero", () => {
+  const values = { messi: 0.434, ronaldo: 0.436 };
+  assert.equal(comparisonPrecision(values, 2), 2);
+  assert.equal(comparisonPrecision(values, 2, true), 3);
+  assert.equal(comparisonPrecision({ messi: 0.3, ronaldo: 0.3 }, 2, true), 2);
+  assert.equal(comparisonPrecision({ messi: null, ronaldo: 0.3 }, 2, true), 2);
+});
 
 test("the sheet shows extra precision only for distinct rates that look tied", () => {
   const rate = { ...career.metrics[0], decimals: 2 };

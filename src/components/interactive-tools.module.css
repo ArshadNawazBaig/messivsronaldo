@@ -49,10 +49,6 @@
 .selectedYear { padding: 16px 0; border-block: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .selectedYear strong { font-variant-numeric: tabular-nums; }
 .tableWrap { overflow: auto; margin-top: 22px; }
-.table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.table th, .table td { border-bottom: 1px solid var(--border); text-align: end; padding: 12px; }
-.table th:first-child, .table td:first-child { text-align: start; }
-.table caption { text-align: start; padding: 14px 0; }
 .review { padding: 18px 0; border-bottom: 1px solid var(--border); }
 .review p { line-height: 1.7; font-size: 13px; }
 .scenario { padding: 24px 0; background: transparent; border-top: 1px solid var(--border); min-width: 0; }
@@ -67,5 +63,4 @@
   .answers .answer { min-height: 50px; }
   .feedback { padding: 15px; }
   .controls { gap: 14px; }
-  .table th, .table td { padding: 10px 7px; }
 }
