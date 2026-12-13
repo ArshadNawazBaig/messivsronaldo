@@ -2,7 +2,8 @@
 import { StatImageButton } from "@/components/admin-stat-export";
 import { useEffect, useId, useMemo, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, RotateCcw, Share2 } from "lucide-react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ComparisonShare } from "./comparison-share";
 import { useFootballData } from "./data-provider";
 import Link from "./public-link";
 import { Select } from "./ui/select";
@@ -19,11 +20,10 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
   const records = useMemo(() => calculatorRecords(data), [data]);
   const initial = calculatorPresets[preset].state;
   const [state, setState] = useState<CalculatorState>(initial);
-  const [share, setShare] = useState({ url: "", message: "" });
   const uid = useId();
   const updateUrl = useToolUrl();
   useEffect(() => {
-    function restore() { setState(parseCalculator(window.location.hash, records, initial)); setShare({ url: "", message: "" }); }
+    function restore() { setState(parseCalculator(window.location.hash, records, initial)); }
     restore();
     window.addEventListener("hashchange", restore);
     window.addEventListener("popstate", restore);
@@ -36,13 +36,8 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
   const fmt = (number: number | null, decimals = 0) => number === null ? "—" : number.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   function update(next: CalculatorState) {
     const normalized = normalizeCalculator(next, records);
-    setState(normalized); setShare({ url: "", message: "" });
+    setState(normalized);
     updateUrl(calculatorHash(normalized));
-  }
-  async function copy() {
-    const url = new URL(window.location.href); url.hash = calculatorHash(state);
-    setShare({ url: url.href, message: "Copy this link to share your settings." });
-    try { await navigator.clipboard.writeText(url.href); setShare({ url: url.href, message: "Comparison link copied." }); } catch { /* The visible link remains selectable. */ }
   }
   return <section className={styles.calculator} aria-label="Scoring calculator" data-testid="scoring-calculator">
     <div className={styles.heading}><div><span className="section-kicker">TRY THE NUMBERS</span><h2>Scoring calculator</h2></div><button type="button" className="text-link" onClick={() => update(initial)}><RotateCcw size={14}/>Reset options</button></div>
@@ -63,8 +58,11 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
       <div aria-live="polite" aria-atomic="true"><ChartBarTooltip className={styles.results} title="Goals at the selected rate" metric={`${state.basis === "minutes" ? "Minutes for each player" : "Appearances for each player"}: ${fmt(state.amount)}`} entries={(["messi", "ronaldo"] as const).map(player => ({ player, value: fmt(results[player], 2) }))} note="A calculation, not a prediction or an actual goal total.">{(["messi", "ronaldo"] as const).map((player: PlayerId) => <div key={player} className={styles.barRow} data-player={player}><div><span>{players[player].short}</span><strong data-testid={`${player}-projection`}>{fmt(results[player], 2)}</strong></div><div className={styles.track} aria-hidden="true"><span style={{ width: `${(results[player] ?? 0) / max * 100}%` }}/></div><small>{selected[player].label} · {`${fmt(scoringProjection(selected[player].players[player], state.basis, state.basis === "minutes" ? 90 : 1), 3)} ${state.basis === "minutes" ? "goals per 90 minutes" : "goals per appearance"}`}</small></div>)}</ChartBarTooltip></div>
       {(results.messi === null || results.ronaldo === null) && <p className={styles.note}>No rate is available without recorded playing time or appearances.</p>}
     </figure><StatImageButton placement="toolbar" stat={{ title: "Goals at the selected rate", context: `Scenario · ${state.amount} ${state.basis} each`, values: results, decimals: 2, date: data.snapshotDate, note: `A calculation, not a prediction or actual goal total. Messi: ${selected.messi.label}. Ronaldo: ${selected.ronaldo.label}.` }}/>
-    <div className={styles.method}><p>{state.basis === "minutes" ? "Formula: recorded goals ÷ recorded minutes × selected minutes." : "Formula: recorded goals ÷ recorded appearances × selected appearances."}</p><p>Equal playing time does not adjust for opponents, team strength, age or competition. A substitute appearance still counts as one match.</p><div className={styles.actions}><Link className="text-link" href="/methodology">Sources &amp; counting rules<ArrowUpRight size={13}/></Link><button type="button" className="text-link" onClick={copy}><Share2 size={14}/>Share comparison</button></div>
-      {share.url && <div className={styles.share}><p role="status">{share.message}</p><input aria-label="Comparison link" value={share.url} readOnly onFocus={event => event.currentTarget.select()}/></div>}
+    <div className={styles.method}><p>{state.basis === "minutes" ? "Formula: recorded goals ÷ recorded minutes × selected minutes." : "Formula: recorded goals ÷ recorded appearances × selected appearances."}</p><p>Equal playing time does not adjust for opponents, team strength, age or competition. A substitute appearance still counts as one match.</p>
+      <div className={styles.actions}>
+        <Link className="text-link" href="/methodology">Sources &amp; counting rules<ArrowUpRight size={13}/></Link>
+        <ComparisonShare context={`Scoring calculator · ${fmt(state.amount)} ${state.basis} each`} hash={calculatorHash(state)} />
+      </div>
     </div>
   </section>;
 }

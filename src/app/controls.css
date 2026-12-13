@@ -92,17 +92,19 @@
 }
 
 .site-body .chart-toggle,
-.segment-control {
+.segment-control,
+.period-scope {
   border: 1px solid var(--border);
   background-color: var(--rivalry-control);
   padding: 3px;
-  border-radius: 11px;
+  border-radius: var(--pill-radius);
   gap: 3px;
 }
 .site-body .chart-toggle button,
-.segment-control button {
+.segment-control button,
+.period-scope button {
   min-height: 32px;
-  border-radius: 7px;
+  border-radius: var(--pill-radius);
   font-weight: 600;
   transition: var(--control-transition);
 }
@@ -133,12 +135,6 @@
   color: white;
 }
 @media (max-width: 760px) {
-  .site-body .numbers-panel .small-button {
-    padding: 7px 10px;
-    border: 1px solid var(--control-edge);
-    min-height: 38px;
-    font-size: 11px;
-  }
   .site-body .chart-toggle button {
     font-size: 11px;
     padding-inline: 9px;
@@ -171,11 +167,7 @@
 .season-controls { grid-template-columns: 1.4fr 1fr auto; }
 .period-scope {
   display: flex;
-  padding: 3px;
   gap: 2px;
-  border-radius: 11px;
-  border: 1px solid var(--border);
-  background: var(--rivalry-control);
 }
 .period-scope button {
   flex: 1 0 auto;
@@ -185,8 +177,6 @@
   line-height: 1.25;
   min-height: 36px;
   padding: 0 9px;
-  border-radius: 8px;
-  transition: var(--control-transition);
 }
 .period-scope button:hover {
   color: var(--text);

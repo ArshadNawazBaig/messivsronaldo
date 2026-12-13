@@ -32,7 +32,7 @@
   --rivalry-secondary: #d3d9e3;
   --rivalry-control: #0d1118;
   --rivalry-selected: #303845;
-  --dropdown-radius: 100px;
+  --pill-radius: 100px;
   --scrollbar-thumb: #465263;
   --scrollbar-hover: #788597;
   --brand-accent: #d1fe17;
@@ -687,11 +687,6 @@ kbd {
   font-size: 21px;
   margin-top: 5px;
 }
-.panel-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .small-button {
   display: inline-flex;
   align-items: center;
@@ -917,14 +912,12 @@ kbd {
   gap: 2px;
   background: var(--bg);
   border: 1px solid var(--border-subtle);
-  border-radius: 5px;
   padding: 3px;
 }
 .chart-toggle button {
   font-size: 8px;
   color: var(--subtle);
   padding: 5px 7px;
-  border-radius: 3px;
   white-space: nowrap;
 }
 .chart-toggle button.selected {
@@ -2319,23 +2312,10 @@ dialog::backdrop {
   .panel-heading h2 {
     font-size: 20px;
   }
-  .panel-actions {
-    gap: 3px;
-  }
   .small-button {
     font-size: 8px;
     padding: 6px 8px;
     gap: 5px;
-  }
-  .panel-actions > .icon-button {
-    min-width: 28px;
-    width: 28px;
-  }
-  .panel-actions > .icon-button svg {
-    width: 14px;
-  }
-  .panel-actions > .small-button svg {
-    width: 12px;
   }
   .stats-table-wrap {
     padding: 0 15px;
@@ -3236,7 +3216,7 @@ select,
 .select-option,
 .filter-button,
 .date-picker-trigger {
-  border-radius: var(--dropdown-radius);
+  border-radius: var(--pill-radius);
 }
 .select-trigger {
   display: inline-flex;

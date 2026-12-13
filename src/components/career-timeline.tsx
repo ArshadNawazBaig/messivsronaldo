@@ -7,7 +7,7 @@ import { RangeSlider } from "./ui/range-slider";
 import { useToolUrl } from "./use-tool-url";
 import Link from "./public-link";
 import { normalizeTimeline, timelineRows, type TimelineMetric, type TimelineState } from "@/lib/engagement";
-import { ToolShare } from "./tool-shared";
+import { ComparisonShare } from "./comparison-share";
 import { ChartTooltip, useChartTooltip } from "./chart-tooltip";
 import styles from "./interactive-tools.module.css";
 
@@ -67,7 +67,9 @@ export function CareerTimeline() {
     </svg><ChartTooltip {...tooltip.tooltipProps} x={x(selectedIndex) / 640} y={y(Math.max(active.values.messi, active.values.ronaldo)) / 220} title={state.cumulative ? `${state.from}–${active.year}` : String(active.year)} metric={metricLabels[state.metric]} entries={(["messi", "ronaldo"] as const).map(player => ({ player, value: fmt(active.values[player]) }))} note={state.cumulative ? "Cumulative within range" : "Annual totals"}/></div><div className={styles.xAxis} aria-hidden="true"><span>{state.from}</span><span>{state.to}</span></div><figcaption className={styles.chartCaption}>Messi: solid line. Ronaldo: dashed line. Move through the years below or open the data table.</figcaption></figure>
     <RangeSlider id={`${uid}-year`} label="Explore a year" min={0} max={Math.max(0, rows.length - 1)} disabled={rows.length === 1} value={selectedIndex} formatValue={index => String(rows[index].year)} onValueChange={index => setSelected(rows[index].year)}/>
     <div className={styles.selectedYear} aria-live="polite"><b>{active.year}</b><span className={styles.messi}>Messi <strong>{fmt(active.values.messi)}</strong></span><span className={styles.ronaldo}>Ronaldo <strong>{fmt(active.values.ronaldo)}</strong></span><Link className="text-link" href={`/seasons/${active.year}`}>View original record</Link><StatImageButton stat={{ title: metricLabels[state.metric], context: `${state.cumulative ? `${state.from}–${active.year}` : active.year} · Club & country`, values: active.values, note: state.cumulative ? "Cumulative within selected range" : "Calendar year totals; latest year is incomplete." }}/></div>
-    <div className={styles.actions}><ToolShare key={hash(state)} hash={hash(state)}/></div>
+    <div className={styles.actions}>
+      <ComparisonShare context={`${metricLabels[state.metric]} from ${state.from} to ${state.to}`} hash={hash(state)} />
+    </div>
     <details className={styles.tableWrap}><summary>Open the data table</summary><table className={styles.table}><caption>{metricLabels[state.metric]} · {state.cumulative ? "Cumulative within range" : "Annual totals"}</caption><thead><tr><th scope="col">Year</th><th scope="col">Messi</th><th scope="col">Ronaldo</th></tr></thead><tbody>{rows.map(row => <tr key={row.year}><th scope="row">{row.year}<StatImageButton stat={{ title: metricLabels[state.metric], context: `${state.cumulative ? `${state.from}–${row.year}` : row.year} · Club & country`, values: row.values, note: state.cumulative ? "Cumulative within selected range" : "Calendar year totals; latest year is incomplete." }}/></th><td>{fmt(row.values.messi)}</td><td>{fmt(row.values.ronaldo)}</td></tr>)}</tbody></table></details>
     <div className={styles.note}><p>Club and country records are combined. Cumulative totals restart at your chosen first year; they are not full career totals unless you select every year.</p><p>The latest year is incomplete. Assist definitions follow the published dataset.</p><Link className="text-link" href="/methodology">Sources &amp; counting rules</Link></div>
   </section>;

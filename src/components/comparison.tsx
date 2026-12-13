@@ -10,17 +10,16 @@ import { ComparisonChart } from "@/components/record-charts";
 import { PenaltyCoverage } from "@/components/penalty-coverage";
 import { Select } from "@/components/ui/select";
 import { ComparisonOptions } from "@/components/comparison-options";
+import { ComparisonShare } from "@/components/comparison-share";
 import Link from "@/components/public-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   ChartNoAxesCombined,
-  Check,
   ChevronDown,
   Globe2,
   Info,
-  Link2,
   ShieldCheck,
   Star,
 } from "lucide-react";
@@ -36,6 +35,13 @@ import {
   type PlayerId,
   type ScopeId,
 } from "@/lib/football";
+
+function comparisonHash(scope: ScopeId, mode: GoalMode, view: MetricGroup | "all", differences: boolean) {
+  const params = new URLSearchParams({ scope, mode, view });
+  if (differences) params.set("different", "1");
+  return `#${params}`;
+}
+
 export function Comparison({
   initialScope = "career",
   compact = false,
@@ -55,7 +61,6 @@ export function Comparison({
   const [scopeId, setScopeId] = useState<ScopeId>(initialScope);
   const [mode, setMode] = useState<GoalMode>("total");
   const [group, setGroup] = useState<MetricGroup | "all">(initialGroup);
-  const [copied, setCopied] = useState(false);
   const [onlyDifferences, setOnlyDifferences] = useState(false);
   const scope = scopes[scopeId];
   const tableFirst = initialScope === "international" || focusMetric === "penalties";
@@ -68,7 +73,6 @@ export function Comparison({
   // Keep breakdown-specific coverage; the general update date lives in the footer.
   const coveragePeriod = coverageLabel(focus?.period);
   const details = useRef<HTMLDetailsElement>(null);
-  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const restore = () => {
       const params = new URLSearchParams(window.location.hash.slice(1));
@@ -110,7 +114,6 @@ export function Comparison({
     return () => {
       window.removeEventListener("hashchange", restore);
       window.removeEventListener("popstate", restore);
-      if (shareTimer.current) clearTimeout(shareTimer.current);
     };
   }, [initialScope, initialGroup, focusMetric]);
   function update(nextScope: ScopeId, nextMode = mode, differences = onlyDifferences, nextGroup = group) {
@@ -119,19 +122,7 @@ export function Comparison({
     setMode(safeMode);
     setOnlyDifferences(differences);
     setGroup(nextGroup);
-    const params = new URLSearchParams({ scope: nextScope, mode: safeMode, view: nextGroup });
-    if (differences) params.set("different", "1");
-    window.history.pushState(null, "", `#${params.toString()}`);
-  }
-  async function share() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      if (shareTimer.current) clearTimeout(shareTimer.current);
-      shareTimer.current = setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.prompt("Copy this comparison link:", window.location.href);
-    }
+    window.history.pushState(null, "", comparisonHash(nextScope, safeMode, nextGroup, differences));
   }
 
   const goalExport = (
@@ -197,19 +188,15 @@ export function Comparison({
         (group === "all" || m.group === group) && (!onlyDifferences || m.values.messi !== m.values.ronaldo)
     )
     .sort((a, b) => Number(b.id === focusMetric) - Number(a.id === focusMetric));
+  const heading = focus ? focus.label : `${scope.shortLabel} statistics`;
   const primaryStats = (
     <div className="numbers-panel panel" id="statistics" tabIndex={-1}>
       <div className="panel-heading">
         <div>
           <span className="section-kicker">STATISTICAL COMPARISON</span>
-          <h2>{focus ? focus.label : `${scope.shortLabel} statistics`}</h2>
+          <h2>{heading}</h2>
         </div>
-        <div className="panel-actions">
-          <button className="small-button" onClick={share}>
-            {copied ? <Check size={14} /> : <Link2 size={14} />}
-            <span aria-live="polite">{copied ? "Link copied" : "Share comparison"}</span>
-          </button>
-        </div>
+        <ComparisonShare context={heading} hash={comparisonHash(scopeId, mode, group, onlyDifferences)} />
       </div>
       <div className="metric-tabs" role="group" aria-label="Statistic category">
         {(

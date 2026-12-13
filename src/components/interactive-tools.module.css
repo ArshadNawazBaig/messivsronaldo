@@ -25,7 +25,7 @@
 .control { flex: 1 1 170px; min-width: 0; }
 .control > label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
 .control :global(.select-trigger) { width: 100%; min-width: 0; }
-.control input[type=number], .share input { width: 100%; min-width: 0; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: 12px; font: inherit; }
+.control input[type=number] { width: 100%; min-width: 0; color: var(--text); background: var(--bg); border: 1px solid var(--border); padding: 12px; font: inherit; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
 .panel button:focus-visible, .card:focus-visible, .panel input:not([type=range]):focus-visible, .panel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .question { font-size: clamp(22px,2.5vw,28px); line-height: 1.2; max-width: 800px; margin: 22px 0; }
@@ -62,9 +62,6 @@
 .scenario dl { display: flex; gap: 25px; flex-wrap: wrap; }
 .scenario dt { font-size: 12px; color: var(--muted); }
 .scenario dd { margin: 7px 0 0; font-weight: 700; font-size: 24px; }
-.share { flex: 1 1 220px; }
-.share input { margin-top: 10px; direction: ltr; font-size: 12px; }
-.share p { color: var(--muted); font-size: 12px; }
 @media(max-width:600px) {
   .grid { grid-template-columns: 1fr; gap: 16px; }
   .scenario { padding: var(--panel-space,20px) 0; }

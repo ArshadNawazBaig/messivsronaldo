@@ -1,0 +1,96 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(5px, 2vw, 9px);
+  max-width: 100%;
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff1f, 0 2px 4px #0002;
+  transition: box-shadow .15s, transform .15s;
+}
+.icon svg {
+  width: 19px;
+  height: 19px;
+}
+.facebook { background: #1669de; }
+.instagram {
+  background: radial-gradient(circle at 18% 110%, #ffcb51 4%, #f75e31 28%, #d82b73 54%, #8e36bd 82%, #5852c4);
+}
+.twitter { background: #050608; }
+.pinterest { background: #d80d26; }
+.whatsapp { background: #09874b; }
+.instagram svg, .whatsapp svg { width: 22px; height: 22px; }
+.twitter svg { width: 17px; height: 17px; }
+.icon:focus-visible,
+.popover :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .icon { width: 44px; }
+}
+@media (hover: hover) {
+  .icon:hover {
+    box-shadow: inset 0 0 0 1px #ffffff5c, 0 4px 10px #0004;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon, .icon:hover { transition: none; transform: none; }
+}
+.popover {
+  position: relative;
+  z-index: 100;
+  width: min(310px, calc(100vw - 28px));
+  padding: 18px;
+  border: 1px solid var(--control-edge);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 36px #0007;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.close:hover { background: var(--panel-raised); color: var(--text); }
+.popover p { margin: 0 26px 12px 0; }
+.popover input {
+  width: 100%;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--rivalry-secondary);
+}
+.popover a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 12px;
+  border-radius: var(--pill-radius);
+  background: var(--control-face);
+  color: var(--text);
+  border: 1px solid var(--control-edge);
+  font-weight: 600;
+}
+.popover a:hover { background: var(--panel-raised); }

@@ -59,7 +59,6 @@
 .site-body .page-container > .page-intro { margin-top: 0; }
 .site-body .page-container .panel-heading { padding: var(--panel-space) 0; gap: 20px; flex-wrap: wrap; }
 .site-body .page-container .panel-heading > div { min-width: 0; }
-.site-body .page-container .panel-actions { flex-wrap: wrap; gap: 8px; }
 .site-body .page-container .panel-heading > h2 { margin: 0; }
 .site-body .page-container :is(.panel-heading h2,.section-title-row h2,.prose h2,.policy-section h2,.policy-contact h2,.contact-summary h2,.sitemap-group h2,.methodology-status h2,.club-column > h2,.honour-player h2) { font-size: var(--section-heading-size); line-height: 1.15; text-wrap: balance; }
 .site-body .page-container :is(.prose h3,.club-card h3,.source-register-card h3) { font-size: 18px; line-height: 1.45; }

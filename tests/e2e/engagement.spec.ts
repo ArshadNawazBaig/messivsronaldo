@@ -1,4 +1,5 @@
 import { expectedSitemapSize } from "./sitemap-helpers";
+import { sharedComparison } from "./comparison-helpers";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -44,9 +45,7 @@ test("timeline filters, cumulative totals, keyboard exploration, table and share
   await tool.getByRole("slider").focus(); await page.keyboard.press("Home");
   await expect(tool.getByRole("slider")).toHaveAttribute("aria-valuetext", "2012");
   await expect(tool.getByRole("button", { name: /download/i })).toHaveCount(0);
-  await tool.getByRole("button", { name: "Share comparison" }).click();
-  const url = await tool.getByRole("textbox", { name: "Comparison link", exact: true }).inputValue();
-  await page.goto(url);
+  await page.goto(await sharedComparison(tool));
   await expect(tool.getByRole("checkbox")).toBeChecked();
   await expect(tool.getByTestId("timeline-messi-total")).toHaveText("136");
   await tool.getByRole("combobox", { name: "End year", exact: true }).click();
@@ -84,9 +83,7 @@ test("milestone inputs calculate whole appearances, validate targets and persist
   await tool.getByRole("button", { name: "Use career rates", exact: true }).click();
   await expect(tool.getByRole("slider", { name: "Messi scoring pace", exact: true })).toHaveValue("0.79");
   await expect(tool.getByRole("slider", { name: "Ronaldo scoring pace", exact: true })).toHaveValue("0.73");
-  await tool.getByRole("button", { name: "Share comparison" }).click();
-  const url = await tool.getByRole("textbox", { name: "Comparison link", exact: true }).inputValue();
-  await page.goto(url);
+  await page.goto(await sharedComparison(tool));
   await expect(target).toHaveValue("1100");
   await expect(tool.getByTestId("messi-games")).toHaveText("207");
   await tool.getByRole("button", { name: "Use latest year rates", exact: true }).click();

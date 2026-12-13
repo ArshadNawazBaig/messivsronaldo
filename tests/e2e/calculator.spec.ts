@@ -1,4 +1,5 @@
 import { expectedSitemapPaths } from "./sitemap-helpers";
+import { sharedComparison } from "./comparison-helpers";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -12,9 +13,7 @@ test("calculator presets, slider, source selection, share and reset update real 
   await expect(page.getByTestId("ronaldo-projection")).toHaveText("58.47");
   await page.getByRole("slider").fill("69");
   await expect(page.getByTestId("messi-projection")).toHaveText("91.00");
-  await page.getByRole("button", { name: "Share comparison", exact: true }).click();
-  const share = await page.getByRole("textbox", { name: "Comparison link", exact: true }).inputValue();
-  await page.goto(share);
+  await page.goto(await sharedComparison(page));
   await expect(page.getByRole("slider")).toHaveValue("69");
   await expect(page.getByTestId("messi-projection")).toHaveText("91.00");
   await page.getByRole("button", { name: "50 vs 48 league goals", exact: true }).click();

@@ -18,7 +18,7 @@
 .record[data-player=ronaldo] dd, .barRow[data-player=ronaldo] strong { color: var(--ronaldo); }
 .controls { padding: 24px 0 10px; }
 .basis { display: flex; flex-wrap: wrap; gap: 8px; }
-.calculator button:focus-visible, .share input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.calculator button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .chart { margin: 0; padding: var(--panel-space,24px) 0; }
 .chart figcaption strong { display: block; font-size: 17px; }
 .chart figcaption > span, .note, .method p { display: block; color: var(--muted); font-size: 12px; line-height: 1.8; margin: 6px 0; }
@@ -30,8 +30,7 @@
 .track span { display: block; height: 100%; background: var(--messi); transition: width .15s ease; }
 .barRow[data-player=ronaldo] .track span { background: var(--ronaldo); }
 .method { border-top: 1px solid var(--border); padding: 20px 0 var(--panel-space,24px); }
-.actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 18px; }
-.share input { width: 100%; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 12px; direction: ltr; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 18px; }
 @media(max-width: 600px) {
   .heading, .record, .controls, .chart, .method { padding-inline: 0; }
   .heading { align-items: flex-start; }

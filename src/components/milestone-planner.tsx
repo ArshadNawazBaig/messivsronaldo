@@ -6,7 +6,7 @@ import Link from "./public-link";
 import { RangeSlider } from "./ui/range-slider";
 import { useToolUrl } from "./use-tool-url";
 import { milestoneGames, normalizeMilestone, type MilestoneState } from "@/lib/engagement";
-import { ToolShare } from "./tool-shared";
+import { ComparisonShare } from "./comparison-share";
 import styles from "./interactive-tools.module.css";
 
 const hash = (state: MilestoneState) => `#${new URLSearchParams({ target: String(state.target), messi: String(state.messi), ronaldo: String(state.ronaldo) })}`;
@@ -51,6 +51,11 @@ export function MilestonePlanner() {
       { title: "Goals remaining", context: `Target ${state.target.toLocaleString("en-US")} career goals`, values: { messi: Math.max(0, state.target - scopes.career.goals.messi), ronaldo: Math.max(0, state.target - scopes.career.goals.ronaldo) }, lowerIsBetter: true },
       { title: "Selected goals per appearance", context: "Milestone planner · Your scenario", values: { messi: state.messi, ronaldo: state.ronaldo }, decimals: 2, note: "User-selected scoring rates; assumptions, not actual totals or a forecast." },
     ]}/>
-    <div className={styles.note}><p>Formula: remaining goals ÷ your selected goals per appearance, rounded up. The rate is an assumption, not a forecast.</p><p>No future match dates, injuries, retirements or changes in playing time are predicted. Historical rates describe past records and may not continue.</p><div className={styles.actions}><Link className="text-link" href="/records">Career milestones</Link><ToolShare key={hash(state)} hash={hash(state)}/></div></div>
+    <div className={styles.note}><p>Formula: remaining goals ÷ your selected goals per appearance, rounded up. The rate is an assumption, not a forecast.</p><p>No future match dates, injuries, retirements or changes in playing time are predicted. Historical rates describe past records and may not continue.</p>
+      <div className={styles.actions}>
+        <Link className="text-link" href="/records">Career milestones</Link>
+        <ComparisonShare context={`Road to ${state.target.toLocaleString("en-US")} career goals`} hash={hash(state)} />
+      </div>
+    </div>
   </section>;
 }

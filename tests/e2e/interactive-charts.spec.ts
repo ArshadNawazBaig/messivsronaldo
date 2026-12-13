@@ -21,7 +21,11 @@ test("calendar charts support keyboard exploration, bars and missing rate data",
   const record = chart.locator('[aria-live="polite"]');
   await expect(record).toContainText("2002");
   await expect(record).toContainText("—");
+  const toggle = chart.getByRole("group", { name: "Chart display" });
+  await expect(toggle).toHaveCSS("border-top-left-radius", "100px");
+  await expect(toggle.getByRole("button", { name: "Trend line" })).toHaveCSS("border-top-left-radius", "100px");
   await chart.getByRole("button", { name: "Bars", exact: true }).click();
+  await expect(toggle.getByRole("button", { name: "Bars" })).toHaveCSS("border-top-left-radius", "100px");
   await expect(chart.getByRole("button", { name: "Bars", exact: true })).toHaveAttribute("aria-pressed", "true");
   const plot = chart.getByRole("img");
   await plot.focus();

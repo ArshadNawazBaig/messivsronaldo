@@ -14,7 +14,6 @@
 .site-body .page-container .comparison .comparison-filters + .numbers-panel.panel { margin-top:0; border-top:0; }
 .site-body :where(.page-container) .numbers-panel .panel-heading { padding:24px 0 20px; align-items:center; }
 .site-body :where(.page-container) .numbers-panel .panel-heading .section-kicker { display:none; }
-.site-body :where(.page-container) .numbers-panel .small-button { min-height:40px; border-radius:2px; padding:8px 12px; }
 .site-body :where(.page-container) .numbers-panel .metric-tabs { margin-inline:0; padding-bottom:0; gap:24px; }
 .site-body :where(.page-container) .metric-tabs button { min-height:44px; font-size:12px; font-weight:500; }
 .site-body :where(.page-container) .numbers-panel .comparison-legend { padding:13px 0; font-size:11px; gap:8px 18px; }
@@ -95,8 +94,6 @@
   .site-body :where(.page-container) .comparison-toolbar .select-trigger,
   .site-body :where(.page-container) .comparison-toolbar .filter-button { min-height:44px; }
   .site-body :where(.page-container) .numbers-panel .panel-heading { padding:20px 0 12px; gap:14px; }
-  .site-body :where(.page-container) .numbers-panel .panel-actions { width:100%; gap:18px; }
-  .site-body :where(.page-container) .numbers-panel .small-button { flex:0 1 auto; border:0; padding:0; font-size:11px; }
   .site-body :where(.page-container) .numbers-panel .metric-tabs { gap:8px 18px; }
   .site-body :where(.page-container) .metric-tabs button { font-size:11px; }
   .site-body :where(.page-container) .numbers-panel .comparison-legend { line-height:1.6; }

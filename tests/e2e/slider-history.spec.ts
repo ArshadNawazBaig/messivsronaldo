@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sharedComparison } from "./comparison-helpers";
 
 declare global {
   interface Window {
@@ -88,8 +89,7 @@ test("an exhausted history budget recovers and pending values survive sharing", 
   await page.clock.fastForward(350);
   await expect(page.getByTestId("messi-games")).toHaveText("45");
   expect(new URL(page.url()).hash).toBe("");
-  await page.getByRole("button", { name: "Share comparison", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Comparison link", exact: true })).toHaveValue(/messi=1.4&/);
+  await expect.poll(() => sharedComparison(page)).toMatch(/messi=1.4&/);
   await page.evaluate(() => { window.rejectSliderHistory = false; });
   await page.clock.fastForward(10_000);
   await expect(page).toHaveURL(/messi=1.4&/);

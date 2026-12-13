@@ -80,7 +80,7 @@
   height: 38px;
   font-size: 13px;
   font-weight: 600;
-  border-radius: var(--dropdown-radius);
+  border-radius: var(--pill-radius);
   transition: var(--control-transition);
 }
 .rivalry-tools .rivalry-menu svg {
@@ -141,7 +141,7 @@
   border: 0;
 }
 .rivalry-header button.primary-nav-trigger {
-  border-radius: var(--dropdown-radius);
+  border-radius: var(--pill-radius);
 }
 .rivalry-header .nav-dropdown {
   position: static;

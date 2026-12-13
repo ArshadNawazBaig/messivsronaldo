@@ -241,7 +241,7 @@ html {
   gap: 10px;
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: var(--dropdown-radius);
+  border-radius: var(--pill-radius);
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
@@ -723,12 +723,8 @@ html {
   padding: 0;
   font-size: 11px;
 }
-.chart-toggle {
-  border-radius: 2px;
-}
 .chart-toggle button {
   font-size: 10px;
-  border-radius: 2px;
 }
 .legacy-card {
   display: flex;
@@ -1465,18 +1461,9 @@ html {
     padding: 6px 8px;
     gap: 5px;
   }
-  .panel-actions {
-    gap: 3px;
-  }
   .numbers-panel .panel-heading {
     flex-wrap: wrap;
     gap: 16px;
-  }
-  .numbers-panel .panel-actions {
-    flex-wrap: wrap;
-  }
-  .panel-actions .icon-button {
-    min-width: 27px;
   }
   .metric-tabs {
     gap: 15px;
