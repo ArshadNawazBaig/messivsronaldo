@@ -38,6 +38,39 @@ test.describe("crawlable award articles", () => {
   });
 });
 
+test("the summary, cover and article align with contents on the right or above the text on phones", async ({ page, isMobile }) => {
+  await page.goto("/insights/ballon-dor-2026-date-voting-rules");
+  await page.evaluate(() => document.fonts.ready);
+  const contents = page.getByRole("navigation", { name: "In this article" });
+  const nav = await contents.boundingBox();
+  const summary = await page.locator("#article-summary").boundingBox();
+  const cover = await page.locator(".article-page figure").first().boundingBox();
+  const text = await page.locator(".article-page .prose").boundingBox();
+  for (const box of [summary, cover]) {
+    expect(Math.abs(box!.x - text!.x)).toBeLessThan(1);
+    expect(Math.abs(box!.width - text!.width)).toBeLessThan(1);
+  }
+  if (isMobile) {
+    expect(cover!.y + cover!.height).toBeLessThan(nav!.y);
+    expect(nav!.y + nav!.height).toBeLessThan(text!.y);
+  } else {
+    expect(text!.x + text!.width).toBeLessThan(nav!.x);
+    expect(Math.abs(summary!.y - nav!.y)).toBeLessThan(1);
+    const summaryHeading = await page.locator("#article-answer").boundingBox();
+    const contentsHeading = await contents.getByRole("heading").boundingBox();
+    expect(Math.abs(summaryHeading!.y - contentsHeading!.y)).toBeLessThan(1);
+  }
+
+  await contents.locator('a[href="#section-2"]').click();
+  const heading = page.locator("#section-2");
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  if (!isMobile) {
+    await expect(contents).toBeInViewport({ ratio: 1 });
+    const header = await page.locator(".rivalry-header").boundingBox();
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  }
+});
+
 test("article navigation hydrates, table links work and pages fit under both system color schemes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

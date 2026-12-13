@@ -37,6 +37,7 @@ test("policy pages, directory and footer work under both system color schemes an
     const footer = page.getByRole("navigation", { name: "Footer navigation" });
     await expect(footer.getByRole("link", { name: "Terms of use" })).toHaveAttribute("href", "/terms");
     await expect(footer.getByRole("link", { name: "Site map" })).toHaveAttribute("href", "/sitemap");
+    await expect(footer.locator('a[href^="/admin"]')).toHaveCount(0);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await expect(page.locator("body")).toHaveCSS("color-scheme", "dark");

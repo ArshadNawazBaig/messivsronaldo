@@ -115,8 +115,7 @@
 .record-explorer > [data-interactive-chart] { margin-top: 0; margin-bottom: 0; }
 .record-explorer > [data-scoring-analysis] { margin: 0; border: 0; border-bottom: 1px solid var(--border); padding: var(--panel-space) 0; border-radius: 0; background: transparent; }
 .record-explorer:has(> [data-scoring-analysis]) > [data-interactive-chart] { border-end-start-radius: 0; border-end-end-radius: 0; }
-/* Reading pages use the same grid, with a shorter measure for long prose. */
-.site-body .article-page > .prose { max-width: 760px; }
+/* Reading pages */
 .site-body .article-page .prose :is(p,li) { max-width: none; font-size: 16px; line-height: 1.85; }
 .site-body .article-byline { flex-wrap: wrap; gap: 10px 20px; font-size: 12px; line-height: 1.6; }
 .site-body .policy-layout { column-gap: 56px; }

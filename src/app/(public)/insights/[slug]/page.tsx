@@ -52,13 +52,52 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, keywords: article.tags?.length ? article.tags : undefined, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
     <div className="article-byline"><Link href="/about">The Rivalry</Link><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
-    {article.summary && <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer"><h2 id="article-answer">At a glance</h2><p>{article.summary}</p></aside>}
-    {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title}</Link></p>}
-    {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}
-    {openingTable && article.body && <div id="article-opening-table"><RichBody internalLinksOnly body={article.body} endIndex={1}/></div>}
-    {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><AppImage src={article.image.path} fallback="pitch" alt={article.image.alt} fill sizes="(max-width: 760px) calc(100vw - 22px), (max-width: 1008px) calc(100vw - 48px), 960px" referrerPolicy="no-referrer" /></div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
-    {contents.length > 0 && <nav className={styles.contents} aria-label="In this article"><strong>In this article</strong><ul>{contents.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
-    <div className={`prose panel ${article.summary ? styles.body : ""}`}>{article.body && <RichBody internalLinksOnly body={article.body} startIndex={openingTable ? 1 : 0}/>} {article.sections.map((section, index) => <section key={section.heading}><h2 id={`section-${index}`}>{section.heading}</h2>{section.text.split(/\n\s*\n/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</section>)}
+    <div className={styles.reading}>
+      <div className={styles.intro}>
+        {article.summary && (
+          <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer">
+            <h2 id="article-answer">At a glance</h2>
+            <p>{article.summary}</p>
+          </aside>
+        )}
+        {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title}</Link></p>}
+        {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}
+        {openingTable && article.body && <div id="article-opening-table"><RichBody internalLinksOnly body={article.body} endIndex={1}/></div>}
+        {article.image && (
+          <figure className={styles.hero}>
+            <div className={styles.heroFrame}>
+              <AppImage
+                src={article.image.path}
+                fallback="pitch"
+                alt={article.image.alt}
+                fill
+                sizes={contents.length
+                  ? "(max-width: 760px) calc(100vw - 22px), (max-width: 1008px) calc(72vw - 59px), 668px"
+                  : "(max-width: 808px) calc(100vw - 22px), 760px"}
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            {article.image.caption && <figcaption>{article.image.caption}</figcaption>}
+          </figure>
+        )}
+      </div>
+      {contents.length > 0 && (
+        <nav className={styles.contents} aria-label="In this article">
+          <h2>In this article</h2>
+          <ul>
+            {contents.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      <div className={`prose panel ${styles.body}`}>
+        {article.body && <RichBody internalLinksOnly body={article.body} startIndex={openingTable ? 1 : 0}/>}
+        {article.sections.map((section, index) => (
+          <section key={section.heading}>
+            <h2 id={`section-${index}`}>{section.heading}</h2>
+            {section.text.split(/\n\s*\n/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+          </section>
+        ))}
+      </div>
     </div>
     {article.preset && <div id="scoring-calculator" className={styles.calculatorAnchor}><ScoringCalculator preset={article.preset}/></div>}
     {chartData && <ComparisonChart scope={chartData.scopes.career} metric={chartMetric}/>}

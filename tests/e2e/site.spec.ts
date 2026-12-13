@@ -77,7 +77,8 @@ test("mobile shortcuts and More stay flush with the bottom on scroll and resize"
   expect(menu.y + menu.height).toBeLessThan(bar.y);
 });
 
-test("Back to top appears after scrolling and returns focus to the start of the page", async ({ page }) => {
+test("Back to top scrolls smoothly, restores focus and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const button = page.getByRole("button", { name: "Back to top" });
   const scroll = (top: number) => page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), top);
@@ -90,8 +91,21 @@ test("Back to top appears after scrolling and returns focus to the start of the 
   const position = await button.boundingBox();
   await scroll(1700);
   expect(await button.boundingBox()).toEqual(position);
+  // Check motion during the trip. An instant jump also finishes at zero.
+  const progress = await page.evaluateHandle(() => {
+    const start = window.scrollY;
+    const positions = new Set<number>();
+    function record() {
+      if (window.scrollY <= 0) window.removeEventListener("scroll", record);
+      else if (window.scrollY < start) positions.add(window.scrollY);
+    }
+    window.addEventListener("scroll", record, { passive: true });
+    return positions;
+  });
   await button.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await progress.evaluate(positions => positions.size)).toBeGreaterThan(1);
+  await progress.dispose();
   await expect(button).toBeHidden();
   await expect(page.locator("#main-content")).toBeFocused();
 
