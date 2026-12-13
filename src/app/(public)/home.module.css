@@ -138,8 +138,6 @@
 .trustLinks a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
   min-height: 40px;
   color: var(--accent);
   font-size: 12px;

@@ -20,11 +20,10 @@
 .search input::placeholder { color: var(--muted); }
 .search p { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 .relatedGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--border); }
-.relatedGrid a { position: relative; min-width: 0; padding: 24px 42px 24px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.relatedGrid a { min-width: 0; padding: 24px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .relatedGrid a:nth-child(odd) { margin-inline-end: 32px; }
 .relatedGrid span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 9px; }
 .relatedGrid h3 { font-size: 21px; line-height: 1.2; }
-.relatedGrid svg { position: absolute; inset-inline-end: 10px; top: 28px; color: var(--accent); }
 .relatedGrid a:hover h3, .answer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .empty { padding: 30px 0; }
 .answers :is(a,button,input,summary):focus-visible, .related a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

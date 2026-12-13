@@ -1,8 +1,8 @@
-.admin-document { --admin-card-padding: 24px; --admin-section-gap: 24px; --admin-gutter: 32px; background: var(--bg); color: var(--text); font-family: var(--font-inter),sans-serif; }
+.admin-document { --admin-card-padding: 24px; --admin-section-gap: 24px; --admin-gutter: 32px; background: var(--bg); color: var(--text); font-family: var(--font-sans),sans-serif; }
 .admin-document :is(button,a,input,textarea,select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .admin-document .admin-page.page-container { width: 100%; max-width: none; padding: 0; margin: 0; }
 .admin-document .panel { border-radius: 14px; min-width: 0; }
-.admin-document .admin-button { min-height: 40px; padding: 9px 14px; border-radius: 8px; font: 550 12px/1.5 var(--font-inter),sans-serif; gap: 8px; }
+.admin-document .admin-button { min-height: 40px; padding: 9px 14px; border-radius: 8px; font: 550 12px/1.5 var(--font-sans),sans-serif; gap: 8px; }
 .admin-document .admin-button.primary { background: var(--brand-accent); color: #0a0d12; border-color: var(--brand-accent); }
 .admin-document .admin-button.primary:hover:not(:disabled) { background: #deff54; }
 .admin-document .admin-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin: 0 0 var(--admin-section-gap); padding: 0; border: 0; }

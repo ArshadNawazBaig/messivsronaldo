@@ -4,7 +4,7 @@ export const maintenanceHeaders = { "Cache-Control": "no-store, max-age=0", "Ret
 
 export function maintenanceExempt(path: string) {
   return ["/admin", "/api/admin", "/_next", "/images"].some(prefix => path === prefix || path.startsWith(`${prefix}/`))
-    || ["/api/ready", "/robots.txt", "/icon.svg", "/favicon.ico", "/fonts/og/barlow-condensed-800-italic.woff", "/fonts/exo-2-numbers.woff2", "/maintenance"].includes(path);
+    || ["/api/ready", "/robots.txt", "/icon.svg", "/favicon.ico", "/fonts/og/barlow-condensed-800-italic.woff", "/fonts/exo-2-numbers.woff2", "/fonts/plus-jakarta-sans-latin.woff2", "/maintenance"].includes(path);
 }
 
 export function maintenanceResponse(dedicatedPage = false) {
@@ -12,6 +12,8 @@ export function maintenanceResponse(dedicatedPage = false) {
   // URLs during temporary maintenance; HTTP 503 communicates the outage.
   // No React or image service is required for the outage page.
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Maintenance</title>${dedicatedPage ? '<meta name="robots" content="noindex, follow">' : ""}<style>${statusStyles}
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");font-weight:200 800;font-display:swap}
+.rivalry-status-standalone{--font-body:"Plus Jakarta Sans"}
 .rivalry-status-pitch{grid-template-columns:1fr auto 1fr}
 .rivalry-status-pitch:before,.rivalry-status-pitch:after{content:'10';font:italic 800 24cqw/1 "Exo 2",sans-serif;color:transparent;-webkit-text-stroke:1px #15e0dc88}
 .rivalry-status-pitch:after{content:'7';-webkit-text-stroke-color:#ff4b8988}</style></head>

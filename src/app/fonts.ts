@@ -1,10 +1,10 @@
 import localFont from 'next/font/local';
 
-const inter = localFont({
-  src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+const plusJakartaSans = localFont({
+  src: '../../public/fonts/plus-jakarta-sans-latin.woff2',
   variable: '--font-body',
   display: 'swap',
-  weight: '100 900',
+  weight: '200 800',
 });
 const display = localFont({
   src: '../../node_modules/@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2',
@@ -22,4 +22,4 @@ const headline = localFont({
   style: 'italic',
 });
 
-export const fontVariables = `${inter.variable} ${display.variable} ${headline.variable}`;
+export const fontVariables = `${plusJakartaSans.variable} ${display.variable} ${headline.variable}`;

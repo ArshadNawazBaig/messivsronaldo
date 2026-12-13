@@ -2,7 +2,6 @@ import { teamHonoursDate, teamTrophyTotals, trophyRows } from "@/lib/team-honour
 export { teamTrophyTotals, trophyRows } from "@/lib/team-honours";
 import { StatImageButton } from "@/components/admin-stat-export";
 import Link from "@/components/public-link";
-import { ArrowUpRight } from "lucide-react";
 import { getPublishedData } from "@/lib/server-data";
 import { players } from "@/lib/football";
 export async function CurrentHighlights() {
@@ -12,7 +11,7 @@ export async function CurrentHighlights() {
         { href: "/clubs#scope=current-clubs", title: "Current club goals", values: scopes["current-clubs"].goals, detail: "Inter Miami / Al Nassr" },
         { href: "/records", title: "Goals to reach 1,000", values: { messi: Math.max(0, 1000 - scopes.career.goals.messi), ronaldo: Math.max(0, 1000 - scopes.career.goals.ronaldo) }, detail: "Career totals" },
     ];
-    return <section className="current-strip" aria-label="2026 highlights">{highlights.map(item => <article className="current-tile" key={item.href}><Link href={item.href}><span className="current-title" data-heading>{item.title}<ArrowUpRight size={15}/></span><strong><span className="messi-text"><small>Messi</small>{item.values.messi}</span><span className="ronaldo-text"><small>Ronaldo</small>{item.values.ronaldo}</span></strong><p>{item.detail}</p></Link><StatImageButton stat={{ title: item.title, context: item.detail, values: item.values, lowerIsBetter: item.href === "/records" }}/></article>)}</section>;
+    return <section className="current-strip" aria-label="2026 highlights">{highlights.map(item => <article className="current-tile" key={item.href}><Link href={item.href}><span className="current-title" data-heading>{item.title}</span><strong><span className="messi-text"><small>Messi</small>{item.values.messi}</span><span className="ronaldo-text"><small>Ronaldo</small>{item.values.ronaldo}</span></strong><p>{item.detail}</p></Link><StatImageButton stat={{ title: item.title, context: item.detail, values: item.values, lowerIsBetter: item.href === "/records" }}/></article>)}</section>;
 }
 export async function ClubBreakdown({ only }: {
     only?: "messi" | "ronaldo";

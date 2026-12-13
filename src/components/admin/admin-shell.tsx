@@ -3,7 +3,7 @@ import { AppImage } from "@/components/app-image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Activity, ArrowUpRight, BookOpenCheck, CalendarDays, ChevronRight, FileText, Images, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus, RefreshCw, Search, Settings2, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, BookOpenCheck, CalendarDays, ChevronRight, FileText, Images, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus, RefreshCw, Search, Settings2, ShieldCheck, Users, X } from "lucide-react";
 import { adminHome, adminNavigation, type AdminNavIcon } from "@/lib/admin/navigation";
 import styles from "./workspace.module.css";
 const icons = { overview: LayoutDashboard, content: FileText, media: Images, matches: CalendarDays, players: Users, statistics: Plus, updates: RefreshCw, review: BookOpenCheck, support: LifeBuoy, activity: Activity, settings: Settings2 } satisfies Record<AdminNavIcon, typeof Activity>;
@@ -36,7 +36,7 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
   function sidebar(mobile = false) { return <>
     <div className={styles.brandRow}><Link href={adminHome} className={styles.brand} onClick={() => navigation.current?.close()}><AppImage src="/images/brand/the-rivalry-mark-lime.svg" width={32} height={38} alt=""/><span>THE RIVALRY<small>ADMINISTRATION</small></span></Link>{mobile && <button className={styles.closeMenu} aria-label="Close admin navigation" onClick={() => navigation.current?.close()}><X size={20}/></button>}</div>
     <nav aria-label={mobile ? "Mobile admin navigation" : "Admin navigation"} className={styles.navigation}>{adminNavigation.map(group => <div key={group.label}><span className={styles.groupLabel}>{group.label}</span>{group.items.map(item => { const Icon = icons[item.icon]; return <Link href={item.href} key={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={() => navigation.current?.close()}><Icon size={18} strokeWidth={1.7}/><span>{item.label}</span>{pathname === item.href && <span className={styles.activeDot}/>}</Link>; })}</div>)}</nav>
-    <div className={styles.sidebarFoot}><Link href="/" target="_blank" rel="noopener noreferrer">Open public website<ArrowUpRight size={15}/></Link></div>
+    <div className={styles.sidebarFoot}><Link href="/" target="_blank" rel="noopener noreferrer">Open public website</Link></div>
   </>; }
   const matches = items.filter(item => `${item.label} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <div className={styles.workspace}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { players } from "@/lib/football";
 import {
   comparisonRows, defaults, formatStat, parseSelection, seasonPeriods,
@@ -107,8 +107,8 @@ export function SeasonComparison() {
     </div>
     <div className={styles.sources}>
       <p>{club ? "Club totals exclude friendlies and international matches." : "Calendar years include competitive club matches and senior internationals."} Per 90 divides each scoring total by minutes played and multiplies by 90. Appearances and minutes stay as totals.</p>
-      {sides.map(p => <Link key={p} href={selected[p].href}>{players[p].short} {labels[p]} stats <ArrowUpRight size={14} aria-hidden="true" /></Link>)}
-      <Link href="/methodology">Counting rules <ArrowUpRight size={14} aria-hidden="true" /></Link>
+      {sides.map(p => <Link key={p} href={selected[p].href}>{players[p].short} {labels[p]} stats</Link>)}
+      <Link href="/methodology">Counting rules</Link>
     </div>
   </section>;
 }

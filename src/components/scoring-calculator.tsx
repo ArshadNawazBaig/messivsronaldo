@@ -2,7 +2,7 @@
 import { StatImageButton } from "@/components/admin-stat-export";
 import { useEffect, useId, useMemo, useState } from "react";
 import { PlayerImage } from "@/components/player-image";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { ComparisonShare } from "./comparison-share";
 import { useFootballData } from "./data-provider";
 import Link from "./public-link";
@@ -46,7 +46,7 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
       <div className={styles.identity}><PlayerImage artwork={player} width={players[player].imageWidth} height={players[player].imageHeight} sizes="52px" alt=""/><h3>{players[player].name}</h3></div>
       <label htmlFor={`${uid}-${player}`}>Choose a record</label><Select id={`${uid}-${player}`} label={player === "messi" ? "Messi record" : "Ronaldo record"} value={state[player]} onValueChange={value => update({ ...state, [player]: value })} options={records.map(record => ({ value: record.id, label: record.label }))}/>
       <dl className={styles.facts}><div><dt>Goals</dt><dd>{fmt(selected[player].players[player].goals)}</dd></div><div><dt>Appearances</dt><dd>{fmt(selected[player].players[player].appearances)}</dd></div><div><dt>Minutes played</dt><dd>{fmt(selected[player].players[player].minutes)}</dd></div></dl>
-      {selected[player].coverage && <p className={styles.note}>{selected[player].coverage}</p>}<Link className="text-link" href={selected[player].href}>View original record<ArrowUpRight size={13}/></Link>
+      {selected[player].coverage && <p className={styles.note}>{selected[player].coverage}</p>}<Link className="text-link" href={selected[player].href}>View original record</Link>
     </section>)}</div>
     <div className={styles.controls}>
       <div className={`action-row ${styles.basis}`} role="group" aria-label="Equal opportunity basis"><button type="button" aria-pressed={state.basis === "minutes"} disabled={!minutesAvailable} onClick={() => update({ ...state, basis: "minutes", amount: 900 })}>Equal minutes</button><button type="button" aria-pressed={state.basis === "appearances"} onClick={() => update({ ...state, basis: "appearances", amount: 10 })}>Equal appearances</button></div>
@@ -60,7 +60,7 @@ export function ScoringCalculator({ preset = "career" }: { preset?: CalculatorPr
     </figure><StatImageButton placement="toolbar" stat={{ title: "Goals at the selected rate", context: `Scenario · ${state.amount} ${state.basis} each`, values: results, decimals: 2, date: data.snapshotDate, note: `A calculation, not a prediction or actual goal total. Messi: ${selected.messi.label}. Ronaldo: ${selected.ronaldo.label}.` }}/>
     <div className={styles.method}><p>{state.basis === "minutes" ? "Formula: recorded goals ÷ recorded minutes × selected minutes." : "Formula: recorded goals ÷ recorded appearances × selected appearances."}</p><p>Equal playing time does not adjust for opponents, team strength, age or competition. A substitute appearance still counts as one match.</p>
       <div className={styles.actions}>
-        <Link className="text-link" href="/methodology">Counting rules<ArrowUpRight size={13}/></Link>
+        <Link className="text-link" href="/methodology">Counting rules</Link>
         <ComparisonShare context={`Scoring calculator · ${fmt(state.amount)} ${state.basis} each`} hash={calculatorHash(state)} />
       </div>
     </div>

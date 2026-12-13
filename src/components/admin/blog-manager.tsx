@@ -4,7 +4,7 @@ import { ArticleImage } from "../blog/article-image";
 import { Select } from "@/components/ui/select";
 import { AdminPagination, useTablePagination } from "./pagination";
 import { useEffect, useId, useState } from "react";
-import { ArrowUpRight, ChevronDown, FileText, ImagePlus, Plus, Save, Send, Trash2, Undo2, Eye, Pencil, Search } from "lucide-react";
+import { ChevronDown, FileText, ImagePlus, Plus, Save, Send, Trash2, Undo2, Eye, Pencil, Search } from "lucide-react";
 import { articleTags, emptyDocument, documentText, type BlogDraft, type BlogPost, type BlogCommand } from "@/lib/blog/model";
 import { articleWordCount } from "@/lib/blog/word-count";
 import { RichBody } from "@/components/blog/rich-body";
@@ -104,7 +104,7 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
   return <section className={styles.composer} tabIndex={-1} aria-label="Article editor" aria-busy={busy}>
     <div className={styles.composerTop}>
     <div className={styles.composerHeading}><div className={styles.editorIdentity}><div className={styles.documentIcon}><FileText size={19}/></div><div><h2>{post.deleted ? "Article in Trash" : post.createdAt ? "Edit article" : "New article"}</h2><span>{status(post)}</span></div></div><span className={styles.saveState} role="status">{busy ? "Saving…" : changed ? "Unsaved changes" : post.updatedAt ? `Saved ${new Date(post.updatedAt).toLocaleString()}` : "Not saved yet"}</span></div>
-      {!post.deleted && <div className={styles.publishBar}><div className={styles.actions}><button className="admin-button" disabled={busy} onClick={() => save("save")}><Save size={16}/> Save draft</button><button className="admin-button primary" disabled={busy} onClick={() => save("publish")}><Send size={16}/>{post.published ? "Publish changes" : "Publish article"}</button><button className="admin-button" disabled={busy} aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? <Pencil size={16}/> : <Eye size={16}/>} {preview ? "Continue editing" : "Preview"}</button></div>{post.published && <a className="admin-text-button" href={`/insights/${post.slug}`} target="_blank" rel="noopener noreferrer">View live <ArrowUpRight size={14}/></a>}</div>}
+      {!post.deleted && <div className={styles.publishBar}><div className={styles.actions}><button className="admin-button" disabled={busy} onClick={() => save("save")}><Save size={16}/> Save draft</button><button className="admin-button primary" disabled={busy} onClick={() => save("publish")}><Send size={16}/>{post.published ? "Publish changes" : "Publish article"}</button><button className="admin-button" disabled={busy} aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? <Pencil size={16}/> : <Eye size={16}/>} {preview ? "Continue editing" : "Preview"}</button></div>{post.published && <a className="admin-text-button" href={`/insights/${post.slug}`} target="_blank" rel="noopener noreferrer">View live</a>}</div>}
     </div>
     {error && <div className="admin-message error" role="alert">{error}<button type="button" className="admin-text-button" onClick={onReload}>Reload articles</button></div>}
     {post.deleted ? <div className={styles.empty}><Trash2 size={32}/><h3>{draft.title}</h3><p>This article is no longer published. Restore it to continue editing.</p><button className="admin-button" disabled={busy} onClick={() => save("restore")}><Undo2 size={16}/> Restore as draft</button></div> : <>

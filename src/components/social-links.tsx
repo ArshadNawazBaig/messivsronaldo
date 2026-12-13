@@ -1,4 +1,4 @@
-import { ArrowUpRight, Facebook, Instagram } from "lucide-react";
+import { Facebook, Instagram } from "lucide-react";
 import { socialProfiles } from "@/lib/social-profiles";
 import styles from "./social-links.module.css";
 
@@ -9,7 +9,6 @@ export function SocialLinks({ showHandles = false }: { showHandles?: boolean }) 
       return <a key={profile.id} href={profile.url} target="_blank" rel="noopener noreferrer" className={styles.link}>
         <Icon size={18} aria-hidden="true" />
         <span className={styles.label}><span>{profile.name}</span>{showHandles && <span className={styles.handle} dir="ltr">{profile.handle}</span>}</span>
-        <ArrowUpRight className={styles.arrow} size={14} aria-hidden="true" />
         <span className="sr-only"> · Opens in a new tab</span>
       </a>;
     })}

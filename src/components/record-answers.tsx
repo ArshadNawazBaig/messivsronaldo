@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "./public-link";
 import { filterRecordAnswers, type RecordAnswer } from "@/lib/record-answers";
 import styles from "./discovery.module.css";
@@ -13,7 +13,7 @@ export function RecordAnswers({ answers, compact = false }: { answers: RecordAns
   }, []);
   const shown = compact ? answers.slice(0, 3) : filterRecordAnswers(answers, query);
   return <section className={styles.answers} aria-label="Quick answers" data-quick-answers>
-    {compact ? <div className={styles.heading}><h2>Quick answers</h2><Link href="/answers">All answers<ArrowUpRight size={16} aria-hidden="true"/></Link></div> : <div className={styles.search}>
+    {compact ? <div className={styles.heading}><h2>Quick answers</h2><Link href="/answers">All answers</Link></div> : <div className={styles.search}>
       <label htmlFor="answer-search">Find an answer</label>
       <div><Search size={19} aria-hidden="true"/><input id="answer-search" ref={captureSearch} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try goals, assists or free kicks" autoComplete="off" aria-controls="answer-results"/></div>
       <p role="status">{`${shown.length} answers`}</p>
@@ -22,7 +22,7 @@ export function RecordAnswers({ answers, compact = false }: { answers: RecordAns
       {shown.map(answer => <article key={answer.id} id={answer.id} className={styles.answer}>
         <span className={styles.context}>{answer.context}</span><h2>{answer.question}</h2>
         <p className={styles.direct}>{answer.answer}</p>{!compact && <p>{answer.detail}</p>}
-        <Link href={answer.href}>Explore the comparison<ArrowUpRight size={16} aria-hidden="true"/></Link>
+        <Link href={answer.href}>Explore the comparison</Link>
       </article>)}
     </div>
     {!shown.length && <div className={styles.empty}><p>No matching answers. Try a shorter search or browse all answers.</p><button className="small-button" onClick={() => setQuery("")}>Clear search</button></div>}

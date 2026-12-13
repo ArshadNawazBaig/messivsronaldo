@@ -1,6 +1,6 @@
 import { PageContext } from "@/components/page-context";
 import Link from "@/components/public-link";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { RivalryHero } from "@/components/rivalry-hero";
 import { ComparisonGuide } from "@/components/comparison-guide";
 import { Comparison, ExploreCards } from "@/components/comparison";
@@ -56,7 +56,6 @@ export default async function Home() {
             <h2>2026 highlights</h2>
             <Link href="/2026" className="text-link">
               2026 stats
-              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <CurrentHighlights />
@@ -85,11 +84,10 @@ export default async function Home() {
           </div>
           <div className={styles.trustLinks}>
             <Link href="/methodology">
-              Methodology <ArrowUpRight size={17} aria-hidden="true" />
+              Methodology
             </Link>
             <Link href="/updates">
               Public update log
-              <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
           </div>
         </section>

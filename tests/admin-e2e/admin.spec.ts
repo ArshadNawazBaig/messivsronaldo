@@ -32,6 +32,11 @@ test("login, dashboard navigation, dark mode and logout work on desktop and mobi
   await signIn(page);
   await expect(page).toHaveURL(/\/admin\/dahsboard$/);
   await expect(page.locator(".rivalry-header,.site-footer")).toHaveCount(0);
+  for (const player of ["Messi", "Ronaldo"]) {
+    const profile = page.getByRole("link", { name: `View ${player}'s public profile` });
+    await expect(profile).toHaveAttribute("href", `/players/${player.toLowerCase()}`);
+    await expect(profile.getByRole("heading")).toContainText(player);
+  }
   await navigate(page,"Data updates");
   await expect(page.getByRole("button",{name:"Update latest stats"})).toBeDisabled();
   await page.getByText("Check a specific match date",{exact:true}).click();

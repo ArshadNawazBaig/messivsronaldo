@@ -119,10 +119,10 @@ html {
 body {
   --font-digits: "Exo 2";
   --font-score: var(--font-digits), "Exo 2 Symbols", var(--font-body);
-  --font-inter: var(--font-digits), var(--font-body);
+  --font-sans: var(--font-digits), var(--font-body);
   --font-display: var(--font-digits), var(--font-condensed);
   margin: 0;
-  font-family: var(--font-inter), Arial, sans-serif;
+  font-family: var(--font-sans), Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -957,7 +957,7 @@ kbd {
 }
 .chart-axis {
   fill: var(--subtle);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-sans), sans-serif;
   font-size: 11px;
 }
 .chart-line {
@@ -1154,12 +1154,6 @@ kbd {
   color: var(--muted);
   line-height: 1.8;
   max-width: 220px;
-}
-.explore-arrow {
-  position: absolute;
-  top: 22px;
-  right: 20px;
-  color: var(--subtle);
 }
 .editorial-grid {
   display: grid;
@@ -1995,13 +1989,6 @@ dialog::backdrop {
   .explore-card p {
     font-size: 9px;
   }
-  .explore-arrow {
-    right: 14px;
-    top: 18px;
-  }
-  .explore-arrow svg {
-    width: 16px;
-  }
   .editorial-grid {
     gap: 10px;
   }
@@ -2474,10 +2461,6 @@ dialog::backdrop {
     font-size: 10px;
     max-width: 220px;
     line-height: 1.7;
-  }
-  .explore-arrow {
-    right: 17px;
-    top: 20px;
   }
   .editorial-grid {
     grid-template-columns: 1fr;

@@ -97,7 +97,6 @@
 .competitionTable td:last-child, .competitionTable th:last-child { padding-inline-end: 0; }
 .competitionTable tbody th { font-size: 13px; font-weight: 550; }
 .competitionTable tbody th a { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; }
-.competitionTable tbody th a svg { flex-shrink: 0; color: var(--muted); }
 .competitionTable tbody th a:hover { color: var(--profile-accent); }
 .competitionTable td:nth-child(2) { color: var(--profile-accent); font-weight: 650; }
 .tableNote { font-size: 11px; line-height: 1.8; color: var(--muted); margin: 17px 0 0; }
@@ -165,7 +164,6 @@
 @media (max-width: 360px) {
   .competitionTable th, .competitionTable td { padding-inline: 5px; }
   .competitionTable tbody th a { gap: 4px; }
-  .competitionTable tbody th a svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .compareButton { transition: none; } }

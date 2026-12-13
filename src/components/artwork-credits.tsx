@@ -11,8 +11,9 @@ export function ArtworkCredits() {
       </p>
       <h2>Typography and icons</h2>
       <p>
-        Barlow Condensed sets the headlines, Exo 2 sets the numbers, and Inter and Roboto Condensed carry the
-        supporting text. We host these fonts locally under the SIL Open Font License. Lucide provides the
+        We use Plus Jakarta Sans for body text, Barlow Condensed for headlines and Exo 2 for numbers.
+        Roboto Condensed appears in labels, and Inter appears in share images.
+        We host these fonts locally under the SIL Open Font License. Lucide provides the
         interface icons under the ISC license. The social sharing icons come from{" "}
         <a href="https://fontawesome.com/license/free">Font Awesome Free</a> by Fonticons, Inc., under{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.

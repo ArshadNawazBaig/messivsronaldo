@@ -40,7 +40,7 @@
   --panel-space: 24px;
   --panel-radius: 0;
   --section-heading-size: 24px;
-  --font-reading: var(--font-inter), 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Thai', sans-serif;
+  --font-reading: var(--font-sans), 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Thai', sans-serif;
 }
 .site-body .page-container { padding-block: 32px 48px; }
 .site-body .page-intro { margin-block: 0 var(--section-space); }

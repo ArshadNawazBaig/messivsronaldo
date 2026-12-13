@@ -1,15 +1,13 @@
 .list { border: 1px solid var(--border); border-radius: var(--panel-radius); overflow: hidden; background: var(--panel); }
-.row { display: grid; align-items: center; grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)) 18px; text-align: center; gap: 8px; padding: 14px var(--panel-space); }
+.row { display: grid; align-items: center; grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)); text-align: center; gap: 8px; padding: 14px var(--panel-space); }
 .row > :first-child { text-align: left; }
 .row:first-child { background: var(--rivalry-chrome); color: var(--muted); font-size: 12px; font-weight: 600; }
 .row + .row { border-top: 1px solid var(--border-subtle); }
 .row strong, .row b { font: 750 17px/1.3 var(--font-score),sans-serif; }
 .row small { font-size: 13px; margin-left: 12px; color: var(--muted); }
-.row svg { color: var(--muted); }
 a.row:is(:hover,:focus-visible) { background: var(--panel-raised); color: var(--accent); outline-offset: -3px; }
-a.row:is(:hover,:focus-visible) svg { color: var(--accent); }
 @media(max-width:640px) {
-  .row { grid-template-columns: minmax(0,1.55fr) repeat(2,minmax(0,1fr)) 14px; padding: 12px; gap: 4px; }
+  .row { grid-template-columns: minmax(0,1.55fr) repeat(2,minmax(0,1fr)); padding: 12px; gap: 4px; }
   .row small { display: block; margin: 3px 0 0; font-size: 11px; }
   .row:first-child { font-size: 11px; }
 }

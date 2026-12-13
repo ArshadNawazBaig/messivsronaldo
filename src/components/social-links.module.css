@@ -5,6 +5,5 @@
 .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .label { display: flex; flex-direction: column; gap: 2px; }
 .handle { color: var(--muted); font-size: 12px; }
-.arrow { margin-inline-start: auto; color: var(--muted); }
 .links[data-details='true'] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); max-width: 620px; }
 .links[data-details='true'] .link { padding: 14px 18px; font-size: 14px; gap: 12px; }

@@ -8,7 +8,7 @@ import Link from "@/components/public-link";
 import { AppImage } from "@/components/app-image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUp, ArrowUpRight, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
 const SiteSearch = dynamic(() => import("./site-search").then(mod => mod.SiteSearch), { ssr: false });
 const NavigationIcon = dynamic(() => import("./ui/navigation-icon").then(mod => mod.NavigationIcon), { ssr: false });
 
@@ -196,7 +196,7 @@ function SiteHeader({ pathname, onSearch }: {
             </li>;
         })}
         </ul>
-        <div className="mobile-profile-links"><Link data-heading href="/players/messi" onClick={closeNavigation}>Lionel Messi <ArrowUpRight size={14}/></Link><Link data-heading href="/players/ronaldo" onClick={closeNavigation}>Cristiano Ronaldo <ArrowUpRight size={14}/></Link></div>
+        <div className="mobile-profile-links"><Link data-heading href="/players/messi" onClick={closeNavigation}>Lionel Messi</Link><Link data-heading href="/players/ronaldo" onClick={closeNavigation}>Cristiano Ronaldo</Link></div>
       </nav>
     </div>
   </header>;
@@ -251,7 +251,7 @@ export function SiteShell({ children, articleLinks }: {
           <div><span className="section-kicker">INFORMATION</span><div className="footer-links"><Link href="/terms">Terms of use</Link><Link href="/privacy">Privacy</Link><Link href="/cookies">Cookies</Link><Link href="/disclaimer">Disclaimer</Link></div></div>
           <div><span className="section-kicker">FIND YOUR WAY</span><div className="footer-links"><Link href="/contact">Contact &amp; corrections</Link><Link href="/accessibility">Accessibility</Link><Link href="/sitemap">Site map</Link><Link href="/admin">Admin</Link></div></div>
         </nav>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} The Rivalry. An independent football project.</span><Link className="footer-update" href="/updates"><span>Last updated <time dateTime={lastUpdatedAt}>{lastUpdatedLabel}</time></span><ArrowUpRight size={13} aria-hidden="true"/></Link></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} The Rivalry. An independent football project.</span><Link className="footer-update" href="/updates"><span>Last updated <time dateTime={lastUpdatedAt}>{lastUpdatedLabel}</time></span></Link></div>
       </footer>
     </div>
     {searchOpen && <SiteSearch items={[...searchItems, ...articleLinks]} onClose={() => setSearchOpen(false)} />}

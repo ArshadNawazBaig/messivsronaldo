@@ -1,6 +1,5 @@
 import { publisherConfiguration } from "@/lib/publisher-config";
 import Link from "@/components/public-link";
-import { ArrowUpRight } from "lucide-react";
 import type { Policy } from "@/lib/policies";
 export function PolicyContent({ policy }: {
     policy: Policy;
@@ -17,7 +16,7 @@ export function PolicyContent({ policy }: {
         <span className="section-kicker" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <h2>{section.title}</h2>
         {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph.replaceAll("{0}", hostingProvider)}</p>)}
-        {section.links && <div className="policy-related">{section.links.map(link => <Link key={link.href} href={link.href}>{link.label}<ArrowUpRight size={15} aria-hidden="true"/></Link>)}</div>}
+        {section.links && <div className="policy-related">{section.links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>}
       </section>)}
       <div className="policy-contact"><h2>Questions about this page?</h2>{contactEmail ? <p>Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p> : <p>See our <Link href="/contact">contact and correction options</Link>.</p>}</div>
     </article>

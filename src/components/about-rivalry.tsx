@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getGoalValues, type Scope } from "@/lib/football";
 import Link from "./public-link";
 import styles from "./about-rivalry.module.css";
@@ -93,14 +93,14 @@ export function AboutRivalry({ career }: { career: Scope }) {
     <section className={styles.explore} aria-labelledby="explore">
       <div>
         <h2 id="explore">Put a claim to the test</h2>
-        <Link href="/compare-seasons">How do their best seasons compare? <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        <Link href="/goals-by-opponent">Who scored more against your club? <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        <Link href="/big-games">Who scored in finals and knockout games? <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href="/compare-seasons">How do their best seasons compare?</Link>
+        <Link href="/goals-by-opponent">Who scored more against your club?</Link>
+        <Link href="/big-games">Who scored in finals and knockout games?</Link>
       </div>
       <div>
         <h2>Using our numbers</h2>
         <p>If you quote our analysis, credit The Rivalry and link to the comparison so readers can check the figures.</p>
-        <Link href="/terms#using-the-content">Read our sharing guidelines <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href="/terms#using-the-content">Read our sharing guidelines</Link>
       </div>
     </section>
   </div>;

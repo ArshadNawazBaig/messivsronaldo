@@ -35,10 +35,8 @@
 .site-body :where(.page-container) .answer-card > p { max-width:78ch; font-size:14px; line-height:1.75; margin:0 0 12px; }
 /* Discovery links and editorial reading lists. */
 .site-body :where(.page-container) .explore-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; border-block:1px solid var(--border); }
-.site-body :where(.page-container) .explore-card { grid-template-columns:minmax(0,1fr) 18px; gap:12px; padding:24px 0; border:0; border-radius:0; background:none; }
+.site-body :where(.page-container) .explore-card { display:block; padding:24px 0; border:0; border-radius:0; background:none; }
 .site-body :where(.page-container) .explore-number { display:none; }
-.site-body :where(.page-container) .explore-card > div { grid-column:1; }
-.site-body :where(.page-container) .explore-card > svg { grid-column:2; grid-row:1; width:17px; margin-top:4px; color:var(--muted); }
 .site-body :where(.page-container) .explore-card h3 { font-size:17px; line-height:1.4; margin:0 0 8px; }
 .site-body :where(.page-container) .explore-card p { font-size:14px; line-height:1.75; }
 .site-body :where(.page-container) .explore-card:hover h3 { text-decoration:underline; text-underline-offset:4px; }

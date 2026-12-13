@@ -7,7 +7,7 @@ import { AppImage } from "@/components/app-image";
 import { ScoringCalculator } from "@/components/scoring-calculator";
 import { PeakYearStudy } from "@/components/peak-year-study";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { getPublishedArticles } from "@/lib/blog/server";
 import { RichBody } from "@/components/blog/rich-body";
 import { ArticleTags } from "@/components/blog/article-tags";
@@ -53,7 +53,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
     <div className="article-byline"><Link href="/about">The Rivalry</Link><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
     {article.summary && <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer"><h2 id="article-answer">At a glance</h2><p>{article.summary}</p></aside>}
-    {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title} <ArrowUpRight size={14} aria-hidden="true"/></Link></p>}
+    {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title}</Link></p>}
     {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}
     {openingTable && article.body && <div id="article-opening-table"><RichBody internalLinksOnly body={article.body} endIndex={1}/></div>}
     {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><AppImage src={article.image.path} fallback="pitch" alt={article.image.alt} fill sizes="(max-width: 760px) calc(100vw - 22px), (max-width: 1008px) calc(100vw - 48px), 960px" referrerPolicy="no-referrer" /></div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
@@ -65,7 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     {article.relatedSlugs && <AwardChart full/>}
     {article.tables?.map((table, index) => <section className={styles.tableSection} key={table.caption}><h2 id={`table-${index}`}>{table.caption}</h2><div className={styles.tableWrap} role="region" aria-labelledby={`table-${index}`} tabIndex={0}><table><caption className="sr-only">{table.caption}</caption><thead><tr>{table.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody>{table.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.cells.map((cell, cellIndex) => cellIndex === 0 ? <th key={cellIndex} scope="row">{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div>{table.note && <p className={styles.tableNote}>{table.note}</p>}</section>)}
     <ArticleTags tags={article.tags} />
-    <Link href={article.preset ? "/scoring-calculator" : recordLink?.path ?? (article.relatedSlugs ? "/ballon-dor" : "/compare")} className="primary-button">{article.preset ? "Open the calculator" : recordLink?.title ?? (article.relatedSlugs ? "Messi vs Ronaldo: Ballon d’Or history" : "Compare the statistics ")}<ArrowUpRight size={16}/></Link>
+    <Link href={article.preset ? "/scoring-calculator" : recordLink?.path ?? (article.relatedSlugs ? "/ballon-dor" : "/compare")} className="primary-button">{article.preset ? "Open the calculator" : recordLink?.title ?? (article.relatedSlugs ? "Messi vs Ronaldo: Ballon d’Or history" : "Compare the statistics")}</Link>
     <RelatedReading path={`/insights/${slug}`} />
   </article>;
 }

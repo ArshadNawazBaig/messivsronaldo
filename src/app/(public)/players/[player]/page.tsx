@@ -2,7 +2,7 @@ import { PageContext } from "@/components/page-context";
 import { playerEntity } from "@/lib/page-semantics";
 import { PlayerImage } from "@/components/player-image";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import { StatImageButton } from "@/components/admin-stat-export";
 import { ClubBreakdown } from "@/components/expanded-details";
 import { teamHonoursDate, teamTrophyTotals } from "@/lib/team-honours";
@@ -109,7 +109,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
               const scope = scopes[id];
               const assists = scope.metrics.find(metric => metric.id === "assists")!;
               return <tr key={id} data-scope={id}>
-                <th scope="row"><Link href={href}>{scope.shortLabel}<ArrowUpRight size={13} aria-hidden="true" /></Link><StatImageButton player={player} stats={scope.metrics.filter(metric => ["goals", "assists", "appearances"].includes(metric.id)).map(metric => ({ title: metric.label, context: scope.label, values: metric.values, note: metric.coverage }))} /></th>
+                <th scope="row"><Link href={href}>{scope.shortLabel}</Link><StatImageButton player={player} stats={scope.metrics.filter(metric => ["goals", "assists", "appearances"].includes(metric.id)).map(metric => ({ title: metric.label, context: scope.label, values: metric.values, note: metric.coverage }))} /></th>
                 <td>{format(scope.goals[player])}</td><td>{format(assists.values[player])}</td><td>{format(scope.appearances[player])}</td>
               </tr>;
             })}</tbody>
@@ -126,10 +126,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
           <strong className={styles.awardCount}>{format(p.awards.length)}</strong>
           <ul className={styles.awardYears} aria-label="Ballon d’Or wins">{p.awards.map(year => <li key={year}>{year}</li>)}</ul>
           <p>Men’s Ballon d’Or and FIFA Ballon d’Or wins through 2026. These are individual awards. No Ballon d’Or was awarded in 2020.</p>
-          <div className={styles.awardActions}><Link href="/ballon-dor">Explore the honours<ArrowUpRight size={15} aria-hidden="true" /></Link><StatImageButton player={player} stat={{ title: "Ballon d’Or", context: awardComparisons["ballon-dor"].context, values: { messi: players.messi.awards.length, ronaldo: players.ronaldo.awards.length }, date: awardsReviewed, note: awardComparisons["ballon-dor"].note }} /></div>
+          <div className={styles.awardActions}><Link href="/ballon-dor">Explore the honours</Link><StatImageButton player={player} stat={{ title: "Ballon d’Or", context: awardComparisons["ballon-dor"].context, values: { messi: players.messi.awards.length, ronaldo: players.ronaldo.awards.length }, date: awardsReviewed, note: awardComparisons["ballon-dor"].note }} /></div>
         </div>
         <div className={styles.trophySummary}>
-          <Link href="/honours"><span>Overall trophies<ArrowUpRight size={14} aria-hidden="true" /></span><strong>{format(teamTrophyTotals[player])}</strong></Link>
+          <Link href="/honours"><span>Overall trophies</span><strong>{format(teamTrophyTotals[player])}</strong></Link>
           <p>Overall totals include every team honour listed, including youth/Olympic titles and the MLS conference championship. Individual awards are separate.</p>
           <StatImageButton player={player} stat={{ title: "Overall trophies", context: "Club & country · Team honours", values: teamTrophyTotals, date: teamHonoursDate, note: "Includes youth/Olympic titles and MLS conference championship. Individual awards excluded." }} />
         </div>

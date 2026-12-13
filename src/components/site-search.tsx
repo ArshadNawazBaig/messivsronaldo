@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { PlayerImage } from "@/components/player-image";
-import { ArrowDown, ArrowUp, ArrowUpRight, CornerDownLeft, Search, SearchX, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, Search, SearchX, X } from "lucide-react";
 import Link from "./public-link";
 import { NavigationIcon } from "./ui/navigation-icon";
 import styles from "./site-search.module.css";
@@ -102,7 +102,6 @@ export function SiteSearch({ items, onClose }: { items: SearchItem[]; onClose: (
                 <PlayerImage artwork={id} sizes="78px" alt="" width={78} height={104} />
                 <strong data-heading><span>{first}</span> {last}</strong>
                 <span className={styles.country}><i className={`country-flag ${id}`} aria-hidden="true" />{country}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             ))}
           </div>}
@@ -115,7 +114,6 @@ export function SiteSearch({ items, onClose }: { items: SearchItem[]; onClose: (
               <Link key={href} className={styles.item} href={href} onClick={close}>
                 <NavigationIcon href={href} size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>{label}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             ))}
           </div>

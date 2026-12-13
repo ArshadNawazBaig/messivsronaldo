@@ -93,17 +93,13 @@
 .corrections > a { margin-top: 20px; }
 .explore h2 { margin-bottom: 16px; }
 .explore > div > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: block;
   padding: 12px 0;
   color: var(--text);
   font-weight: 550;
 }
 .explore > div > a + a { border-top: 1px solid var(--border-subtle); }
-.explore > div > a:hover, .explore > div > a svg { color: var(--accent); }
-.explore > div > a svg { flex-shrink: 0; }
+.explore > div > a:hover { color: var(--accent); }
 
 @media (max-width: 760px) {
   .example, .standards, .explore, .rules { grid-template-columns: minmax(0, 1fr); }

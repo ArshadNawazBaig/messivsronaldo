@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { clubSeasons, shortSeason } from "@/lib/club-seasons";
 import type { CalendarYear } from "@/lib/published-data";
 import Link from "./public-link";
@@ -16,7 +15,7 @@ export function ClassicComparisons({ years }: { years: CalendarYear[] }) {
   return <section aria-labelledby="classic-comparisons">
     <div className="section-title-row">
       <h2 id="classic-comparisons">Classic comparisons</h2>
-      <Link className="text-link" href="/compare-seasons">Pick two seasons <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      <Link className="text-link" href="/compare-seasons">Pick two seasons</Link>
     </div>
     <div className={styles.list}>
       <div className={styles.row} aria-hidden="true">
@@ -26,7 +25,6 @@ export function ClassicComparisons({ years }: { years: CalendarYear[] }) {
         <span><strong>{label}</strong> <small>{scope}</small><span className="sr-only"> goals and assists</span></span>
         <b className="messi-text"><span className="sr-only">Messi goals </span>{goals.messi}</b>
         <b className="ronaldo-text"><span className="sr-only">Ronaldo goals </span>{goals.ronaldo}</b>
-        <ArrowUpRight size={17} aria-hidden="true"/>
       </Link>)}
     </div>
   </section>;

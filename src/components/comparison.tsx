@@ -15,7 +15,6 @@ import Link from "@/components/public-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   ChartNoAxesCombined,
   ChevronDown,
   Globe2,
@@ -404,7 +403,7 @@ export function Comparison({
           {controls}
           {coverageNote && (
             <p className="data-update-note">
-              {coverageNote} <Link href="/updates">View update log ↗</Link>
+              {coverageNote} <Link href="/updates">View update log</Link>
             </p>
           )}
           <div className="snapshot-line">
@@ -490,7 +489,6 @@ export function ExploreCards() {
               <h3>{item.title}</h3>
               <p>{item.detail}</p>
             </div>
-            <ArrowUpRight size={20} />
           </Link>
         ))}
       </div>

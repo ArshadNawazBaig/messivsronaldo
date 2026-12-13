@@ -1,7 +1,7 @@
 import { getArticleNavigation } from "@/lib/blog/server";
 import { StatImageButton } from "@/components/admin-stat-export";
 import Link from "@/components/public-link";
-import { ArrowUpRight, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { awardsReviewed, awardComparisons, awardRows, awardTotals, honoursNavigation, type AwardSlug } from "@/lib/awards";
 import { FeaturedStat } from "./comparison-card";
 import { AwardChart } from "./award-chart";
@@ -24,7 +24,7 @@ export async function AwardComparison({ slug }: { slug: AwardSlug }) {
     return { id: row.label, label: row.label, values: { annual: row.values, cumulative: { ...running } }, note: "Only editions won by either player are shown." };
   });
   return <section className={styles.comparison} aria-label={award.label}>
-    {slug === "ballon-dor" && articleAvailable && <Link className="text-link" href="/insights/ballon-dor-2026-contenders-stats">Ballon d’Or 2026: contenders, stats and voting guide<ArrowUpRight size={16} aria-hidden="true"/></Link>}
+    {slug === "ballon-dor" && articleAvailable && <Link className="text-link" href="/insights/ballon-dor-2026-contenders-stats">Ballon d’Or 2026: contenders, stats and voting guide</Link>}
     <FeaturedStat stat={{ values:awardTotals(slug), title: award.cardLabel, context: award.context, date: awardsReviewed, note: award.note }} />
     <div className={styles.coverage}><span className="section-kicker">Comparison scope</span><p>{award.note}</p></div>
     {slug !== "ballon-dor" && <InteractiveChart exportTitle={award.label} exportNote={award.note} title={award.wins ? "Winning editions" : award.label}

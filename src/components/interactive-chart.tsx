@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, BarChart3, ChartNoAxesCombined } from "lucide-react";
+import { BarChart3, ChartNoAxesCombined } from "lucide-react";
 import { coverageLabel } from "@/lib/comparison-display";
 import Link from "./public-link";
 import { ChartDownload } from "./chart-download";
@@ -56,7 +56,7 @@ export function InteractiveChart({ title = "Explore the numbers", exportTitle, e
 
   const readoutValues = players.map(player => <div key={player} className={styles.value} data-player={player}><span>{player === "messi" ? "Lionel Messi" : "Cristiano Ronaldo"}</span><strong>{format(values[player])}</strong><div className={styles.track} aria-hidden="true"><span style={{ width: `${(values[player] ?? 0) / maximum * 100}%` }}/></div></div>);
   const readout = <div className={styles.readout} aria-live="polite" aria-atomic="true">
-          <div className={styles.recordLabel}><strong>{active.label}</strong>{active.href && <Link href={active.href} prefetch={false}>View original record<ArrowUpRight size={14} aria-hidden="true"/></Link>}</div>
+          <div className={styles.recordLabel}><strong>{active.label}</strong>{active.href && <Link href={active.href} prefetch={false}>View original record</Link>}</div>
           {hasSeries ? <div className={styles.values}>{readoutValues}</div> : <ChartBarTooltip className={styles.values} title={active.label} metric={metric.label} entries={tooltipEntries} footer={players.length === 2 ? difference : undefined}>{readoutValues}</ChartBarTooltip>}
           {players.length === 2 && <p>Difference: <strong>{metric.unit === "%" && gap !== null ? `${gap.toLocaleString("en-US", { maximumFractionDigits: metric.decimals ?? 0 })} percentage points` : format(gap)}</strong>{metric.lowerIsBetter && <> · Lower minutes per goal is better</>}</p>}
         </div>;
@@ -114,7 +114,7 @@ export function InteractiveChart({ title = "Explore the numbers", exportTitle, e
         {coverage && <p className={styles.coverage}>{coverage}</p>}
         {active.note && <p>{active.note}</p>}
         {players.some(player => values[player] === null) && <p>A rate comparison is unavailable because at least one player has no recorded appearances or playing time in this sample.</p>}
-        <Link href={source}>{sourceLabel}<ArrowUpRight size={14} aria-hidden="true"/></Link>
+        <Link href={source}>{sourceLabel}</Link>
         <div className={styles.download}>
           <ChartDownload chart={{
             kind: "series", title: exportTitle ?? title, metric: metric.label,

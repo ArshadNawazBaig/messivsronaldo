@@ -9,7 +9,7 @@ import { faInstagram } from "@fortawesome/free-brands-svg-icons/faInstagram";
 import { faXTwitter } from "@fortawesome/free-brands-svg-icons/faXTwitter";
 import { faPinterestP } from "@fortawesome/free-brands-svg-icons/faPinterestP";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons/faWhatsapp";
-import { ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { productionOrigin } from "@/lib/site-config";
 import { socialImagePath } from "@/lib/social-image";
 import styles from "./comparison-share.module.css";
@@ -80,7 +80,7 @@ function InstagramShare({ url, title }: { url: string; title: string }) {
           <p role="status">{status === "copied" ? "Link copied. Paste it in an Instagram message." : "Copy this link and paste it in an Instagram message."}</p>
           <input readOnly aria-label="Comparison link" value={url} onFocus={event => event.currentTarget.select()} />
           <a className="football-hover" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer">
-            Open Instagram <ArrowUpRight size={16} aria-hidden="true" />
+            Open Instagram
           </a>
         </Popover.Content>
       </Popover.Portal>
