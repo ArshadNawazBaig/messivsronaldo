@@ -1,6 +1,14 @@
 # The Rivalry
 
-An English-language Next.js website for comparing Lionel Messi and Cristiano Ronaldo, with a responsive interface and a reviewed September 2026 dataset. The canonical domain is `messivsronaldo17.com`. [Deployment history](DEPLOYMENT.md) and [Railway setup](RAILWAY_DEPLOYMENT.md)
+[The Rivalry](https://messivsronaldo17.com/) is a Next.js site for comparing Lionel Messi and Cristiano Ronaldo across clubs, national teams and competitions.
+
+## Explore the data
+
+- Use the [comparison explorer](https://messivsronaldo17.com/compare) to compare goals, assists and minutes in the same competition. Switch to per-90 rates to account for differences in playing time.
+- Open the [year-by-year tables](https://messivsronaldo17.com/seasons) to compare calendar years. A calendar year can span parts of two club seasons.
+- Check the [stat definitions and sources](https://messivsronaldo17.com/methodology) before citing a figure. Include the competition, period and unit alongside the link so readers can reproduce your comparison.
+
+For production setup, see the [deployment history](DEPLOYMENT.md) and [Railway guide](RAILWAY_DEPLOYMENT.md).
 
 ## Run locally
 
@@ -42,7 +50,7 @@ Google's AI-search guidance does not prescribe a special GEO framework or promis
 
 ## Data boundaries
 
-**Statistics were updated through 21 September 2026.** Career goals: Messi 930, Ronaldo 979. The 2026 calendar year is incomplete. The interface, API and AI-readable summary retain the cutoff.
+The baseline covers matches through 21 September 2026. The live site combines that snapshot with reviewed results and [published match updates](https://messivsronaldo17.com/updates). For a reproducible result, save the `version` and `coverageEnds` fields returned by `GET /api/comparison/career` alongside the figures.
 
 `src/data/football.json` stores the reviewed numeric snapshot with calendar-year and club provenance. `src/lib/data.ts` defines formulas, source references and comparison scopes. `src/lib/seasons.ts` preserves the historical shared-Spain archive. `DATA_SOURCES.md` documents the source choices and reconciliation checks.
 
