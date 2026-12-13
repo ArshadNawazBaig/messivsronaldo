@@ -1,6 +1,31 @@
-# Railway migration
+# Railway deployment
 
-On 13 December 2026, the linked Railway project had no services. The settings and measurements below describe the October deployment, which served nine languages. The current application serves English. Former language URLs redirect to the equivalent English path. Run `railway usage projects --project luminous-optimism` for this project’s usage or `railway usage` for the workspace bill.
+## Production since 13 December 2026
+
+The `production` environment of `luminous-optimism` hosts
+https://messivsronaldo17.com. Both services deploy from `main`.
+
+| Service | Railway ID | Purpose |
+| --- | --- | --- |
+| `messivsronaldo` | `7a0e1569-22a2-4307-ad4f-6e7bb7ade3a8` | One always-on web replica |
+| `daily-sync` | `f79ffd74-bcba-4953-bf63-a7d1a2598ad2` | Daily statistics sync at 08:00 UTC |
+
+The site serves English. Former language URLs redirect to the equivalent
+English path. The October measurements below cover an older release.
+
+Run `sh scripts/start-railway.sh` on Railway. It validates the environment,
+then replaces the shell with Node using `--optimize-for-size`. This keeps npm
+out of the running service and favors lower memory use without a hard heap cap.
+The build pre-renders known comparisons, profiles, seasons, API scopes and
+the social image. Keep on-demand rendering enabled so publication can refresh
+these pages. Run `npm run test:cache` with an isolated test database to verify
+that changes appear immediately and warmed requests avoid database queries.
+
+Use `railway metrics --service messivsronaldo --since 24h` to check runtime
+usage, `railway usage projects --project luminous-optimism` for the project
+cost and `railway usage` for the shared workspace bill.
+
+## October 2026 migration history
 
 Production migration: 3 October 2026. The canonical website is
 https://messivsronaldo17.com on Railway Hobby. The domain stays registered at
@@ -233,7 +258,7 @@ services, so do not add `railway.json` or `railway.toml`.
 | --- | --- |
 | Builder | Railpack |
 | Build command | `npm run build` |
-| Start command | `npm run start:railway` |
+| Start command | `sh scripts/start-railway.sh` |
 | Health check | `/api/ready`, timeout 120 seconds |
 | Restart policy | On failure, maximum 5 retries |
 | Replicas | 1 |
@@ -330,16 +355,16 @@ apex DNS migration replaces that workaround.
 
 Both custom domains now belong to the Railway web service:
 
-- `messivsronaldo17.com`: `107daafa-b192-4426-8ef9-c50e0ce17c37`.
-- `www.messivsronaldo17.com`: `d2899a00-a004-4a82-9b24-550ffc52a806`.
+- `messivsronaldo17.com` uses `73e35b32-1508-4fc7-891d-c51ae7c62ea9`.
+- `www.messivsronaldo17.com` uses `8f688fc0-c196-460b-9eec-63fd408e6669`.
 
 Configure these records in **Vercel DNS**. The two ownership TXT records have
 different values; retrieve each current value from its Railway domain settings.
 
 | Type | Name | Value |
 | --- | --- | --- |
-| ALIAS | `@` | `tcpmv7ks.up.railway.app` |
-| CNAME | `www` | `gsqacoq9.up.railway.app` |
+| ALIAS | `@` | `2vjy0rj4.up.railway.app` |
+| CNAME | `www` | `swcznkp0.up.railway.app` |
 | TXT | `_railway-verify` | Railway apex ownership token |
 | TXT | `_railway-verify.www` | Retrieve the current public verification value from Railway's domain settings |
 | TXT | `@` | Existing Google Search Console verification |

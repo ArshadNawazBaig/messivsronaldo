@@ -49,7 +49,8 @@ export const contentTopics = [
   ["/club-stats", "/seasons", "/clubs", "/league"],
 ] as const;
 export type RelatedContent = { path: string; title: string; kind: "article" | "comparison" };
-const destinations = (entries: readonly Article[]): RelatedContent[] => [
+type RelatedArticle = Pick<Article, "slug" | "title" | "relatedSlugs">;
+const destinations = (entries: readonly RelatedArticle[]): RelatedContent[] => [
   { path: "/players/messi", title: "Lionel Messi profile", kind: "comparison" },
   { path: "/players/ronaldo", title: "Cristiano Ronaldo profile", kind: "comparison" },
   ...Object.entries(contentPages).map(([slug, page]) => ({ path: `/${slug}`, title: page.title, kind: "comparison" as const })),
@@ -66,7 +67,7 @@ export function articleComparisonLink(slug: string): RelatedContent | undefined 
   const path = articleTopicLinks[slug]?.[0];
   return path ? destinations([]).find(item => item.path === path && item.kind === "comparison") : undefined;
 }
-export function relatedContent(path: string, limit = 4, entries: readonly Article[] = articles): RelatedContent[] {
+export function relatedContent(path: string, limit = 4, entries: readonly RelatedArticle[] = articles): RelatedContent[] {
   const topicPath = path.startsWith("/seasons/") && !contentTopics.some(topic => (topic as readonly string[]).includes(path)) ? "/seasons" : path;
   const topics: readonly string[][] = [
     ...contentTopics.map(topic => [...topic]),

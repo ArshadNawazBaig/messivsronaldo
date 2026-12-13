@@ -1,6 +1,6 @@
 import { EditorialResponsibility } from "@/components/editorial-responsibility";
 import { ArtworkCredits } from "@/components/artwork-credits";
-import { getPublishedArticles } from "@/lib/blog/server";
+import { getArticleNavigation } from "@/lib/blog/server";
 import { PageContext } from "@/components/page-context";
 import { StatGlossary } from "@/components/stat-glossary";
 import { getPublishedData } from "@/lib/server-data";
@@ -17,7 +17,7 @@ import { AwardComparison, HonoursNavigation } from "@/components/award-compariso
 import { isAwardSlug } from "@/lib/awards";
 import { CorrectionForm } from "@/components/correction-form";
 import { players, scopeIds, sources } from "@/lib/data";
-import { jsonLd, pageMetadata, siteUrl } from "@/lib/site";
+import { jsonLd, missingPageMetadata, pageMetadata, siteUrl } from "@/lib/site";
 import { contentPages as pages } from "@/lib/content-pages";
 import { policies } from "@/lib/policies";
 import { PolicyContent } from "@/components/policy-content";
@@ -48,7 +48,10 @@ async function getPage(slug: string) {
         description: comparisonIntro(slug, data, teamTrophyTotals, "metadata") ?? comparisonDescription(page, data),
     };
 }
-export function generateStaticParams() { return []; }
+// Keep on-demand rendering enabled for pages invalidated by a publication.
+export function generateStaticParams() {
+    return Object.keys(pages).map(slug => ({ slug }));
+}
 export async function generateMetadata({ params }: {
     params: Promise<{
         slug: string;
@@ -57,7 +60,7 @@ export async function generateMetadata({ params }: {
     const { slug } = await params;
     const page = await getPage(slug);
     if (!page)
-        return {};
+        return missingPageMetadata;
     return pageMetadata(page.title, page.description, `/${slug}`);
 }
 export default async function ContentPage({ params }: {
@@ -65,13 +68,13 @@ export default async function ContentPage({ params }: {
         slug: string;
     }>;
 }) {
-    const liveData = await getPublishedData();
-    const articles = await getPublishedArticles();
-    const careerAssists = liveData.scopes.career.metrics.find(m => m.id === "assists")!.values;
     const { slug } = await params;
     const page = await getPage(slug);
     if (!page)
         notFound();
+    const liveData = await getPublishedData();
+    const articles = slug === "assists" ? await getArticleNavigation() : [];
+    const careerAssists = liveData.scopes.career.metrics.find(m => m.id === "assists")!.values;
     const heading = page.scope || isAwardSlug(slug) || slug === "answers" ? page.title : page.heading;
     const parent = isAwardSlug(slug) ? { path: "/honours", name: "Trophies & awards" }
       : Object.hasOwn(toolPages, slug) && slug !== "tools" || slug === "scoring-calculator" ? { path: "/tools", name: "Tools & games" }

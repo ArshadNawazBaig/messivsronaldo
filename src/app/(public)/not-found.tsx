@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { StatusScreen } from "@/components/status-screen";
+import { missingPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Page Not Found", robots: { index: false, follow: true } };
+export const metadata = missingPageMetadata;
 
 export default function NotFound() { return <StatusScreen notFound />; }

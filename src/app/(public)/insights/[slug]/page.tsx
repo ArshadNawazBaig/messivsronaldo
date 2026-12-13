@@ -12,7 +12,7 @@ import { getPublishedArticles } from "@/lib/blog/server";
 import { RichBody } from "@/components/blog/rich-body";
 import { articleHeadings } from "@/lib/blog/headings";
 import { sources } from "@/lib/data";
-import { jsonLd, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
+import { jsonLd, missingPageMetadata, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
 import { socialImagePath } from "@/lib/social-image";
 import { RelatedReading } from "@/components/related-reading";
 import { ComparisonChart } from "@/components/record-charts";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
 
   const article = (await getPublishedArticles()).find(article => article.slug === slug);
-  if (!article) return {};
+  if (!article) return missingPageMetadata;
   const metadata = await pageMetadata(article.title, article.description, `/insights/${slug}`);
   const images = article.image ? [{ url: article.image.path, alt: article.image.alt }] : undefined;
   return { ...metadata, openGraph: { ...metadata.openGraph, type: "article", publishedTime: article.published ?? "2026-09-21", modifiedTime: article.updated ?? "2026-09-21", ...(images && { images }) }, twitter: { ...metadata.twitter, ...(images && { images }) } };

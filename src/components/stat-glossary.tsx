@@ -1,11 +1,11 @@
-import { getPublishedArticles } from "@/lib/blog/server";
+import { getArticleNavigation } from "@/lib/blog/server";
 import Link from "@/components/public-link";
 import { glossarySchema, glossaryTerms } from "@/lib/stat-glossary";
 import { jsonLd, siteUrl } from "@/lib/site";
 import styles from "./semantics.module.css";
 
 export async function StatGlossary() {
-  const articleAvailable = (await getPublishedArticles()).some(article => article.slug === "why-assist-totals-differ");
+  const articleAvailable = (await getArticleNavigation()).some(article => article.slug === "why-assist-totals-differ");
   return <div className={styles.glossary} data-stat-glossary>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(glossarySchema(siteUrl)) }} />
     <nav className={styles.termIndex} aria-label="Jump to a statistic">

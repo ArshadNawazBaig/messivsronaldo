@@ -12,11 +12,13 @@ import { PageContext } from "@/components/page-context";
 import { FeaturedStat } from "@/components/comparison-card";
 import { type ClubSeason, clubSeasons, clubSeasonReviewDate, clubSeasonTitle, clubSeasonDescription, clubSeasonRows } from "@/lib/club-seasons";
 import { formatDate } from "@/lib/calendar";
-import { pageMetadata } from "@/lib/site";
+import { missingPageMetadata, pageMetadata } from "@/lib/site";
 import styles from "@/components/archive-summary.module.css";
 
 type Props = { params: Promise<{ season: string }> };
-export function generateStaticParams() { return []; }
+export function generateStaticParams() {
+    return clubSeasons.map(({ slug }) => ({ season: slug }));
+}
 
 function metadataDescription(season: ClubSeason) {
   const description = clubSeasonDescription(season);
@@ -28,7 +30,7 @@ function metadataDescription(season: ClubSeason) {
 export async function generateMetadata({ params }: Props) {
   const { season: slug } = await params;
   const season = clubSeasons.find(item => item.slug === slug);
-  if (!season) return {};
+  if (!season) return missingPageMetadata;
 
   return pageMetadata(clubSeasonTitle(season), metadataDescription(season), `/club-stats/${slug}`);
 }

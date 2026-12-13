@@ -53,13 +53,15 @@ test("policy pages, directory and footer work under both system color schemes an
 test("unknown routes return a branded 404 and let visitors recover", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  for (const path of ["/404", "/this-page-does-not-exist", "/players/not-a-player", "/seasons/no-such-year", "/unknown/nested/page"]) {
+  for (const path of ["/404", "/this-page-does-not-exist", "/players/not-a-player", "/seasons/no-such-year", "/club-stats/unknown", "/insights/no-such-article", "/unknown/nested/page"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "A little wide of the mark." })).toBeVisible();
-    expect(await page.locator('meta[name="robots"]').first().getAttribute("content")).toContain("noindex");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.waitForLoadState("networkidle");
+    const directives = await page.locator('meta[name="robots"]').evaluateAll(tags => tags.map(tag => tag.getAttribute("content")));
+    expect(directives.length, path).toBeGreaterThan(0);
+    for (const directive of directives) expect(directive, path).toContain("noindex");
     expect(errors, path).toEqual([]);
   }
   expect((await page.reload())?.status()).toBe(404);

@@ -1,7 +1,7 @@
 import { getPublishedData } from "@/lib/server-data";
-import { isScope, sources } from "@/lib/data";
+import { isScope, scopeIds, sources } from "@/lib/data";
 export const revalidate = 86400;
-export function generateStaticParams() { return []; }
+export function generateStaticParams() { return scopeIds.map(scope => ({ scope })); }
 export async function GET(_request: Request, { params }: { params: Promise<{ scope: string }> }) {
   const { scope } = await params;
   if (!isScope(scope)) return Response.json({ error: "Unknown comparison scope" }, { status: 404 });

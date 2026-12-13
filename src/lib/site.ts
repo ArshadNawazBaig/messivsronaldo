@@ -4,6 +4,7 @@ import { socialImageAlt, socialImagePath } from "./social-image";
 import { socialProfiles } from "./social-profiles";
 
 export const siteName = "The Rivalry";
+export const missingPageMetadata: Metadata = { title: "Page Not Found", robots: { index: false, follow: true } };
 export const { siteUrl, indexable } = siteConfiguration(process.env);
 export const publisherOrganization = {
   "@type": "Organization", "@id": `${siteUrl}/#publisher`, name: siteName,

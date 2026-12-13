@@ -81,8 +81,24 @@ test("Railway validates the configured HTTPS origin and keeps redirects on the p
   }
 });
 
+test("missing file requests skip rendering while documents and public resources keep their routes", () => {
+  const origin = "https://example.com";
+  for (const path of ["/.hidden-file", "/absent.php", "/missing.json", "/old.zip"]) {
+    const result = proxy(new NextRequest(origin + path));
+    assert.equal(result.status, 404);
+    assert.equal(result.body, null);
+    const document = proxy(new NextRequest(origin + path, { headers: { "sec-fetch-dest": "document" } }));
+    assert.equal(document.headers.get("x-middleware-next"), "1");
+  }
+  for (const path of ["/goals", "/sitemap.xml", "/ads.txt", "/llms.txt", "/icon.svg", "/robots.txt", "/api/data-version", "/.well-known/example.json", "/images/brand/football.svg"]) {
+    assert.equal(proxy(new NextRequest(origin + path)).headers.get("x-middleware-next"), "1", path);
+  }
+});
+
 test("startup validation never prints malformed database credentials", () => {
-  const result = spawnSync(process.execPath, ["scripts/check-railway-env.mjs"], {
+  const command = process.platform === "win32" ? [process.execPath, "scripts/check-railway-env.mjs"] : ["sh", "scripts/start-railway.sh"];
+  const result = spawnSync(command[0], [command[1]], {
+    timeout: 5000,
     encoding: "utf8", env: { NODE_ENV: "test", PATH: process.env.PATH, DATABASE_URL: "private-password-invalid-url", NEXT_PUBLIC_SITE_URL: "https://example.com", ADMIN_EMAIL: "admin@example.com", ADMIN_PASSWORD_HASH: "synthetic", ADMIN_SESSION_SECRET: "synthetic-startup-secret-at-least-32-characters" },
   });
   assert.notEqual(result.status, 0);

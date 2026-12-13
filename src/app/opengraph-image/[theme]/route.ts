@@ -3,7 +3,9 @@ import { renderSocialImage } from "@/lib/social-image-renderer";
 
 export const runtime = "nodejs";
 export const revalidate = 86400;
-export function generateStaticParams() { return []; }
+// Render the first share preview at build time. The statistics tag still
+// expires it when an editor or the daily sync publishes new results.
+export function generateStaticParams() { return [{ theme: "dark" }]; }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ theme: string }> }) {
   const { theme } = await params;

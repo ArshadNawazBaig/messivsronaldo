@@ -18,12 +18,14 @@ export const statusStyles = `
 .rivalry-status-actions .rivalry-status-secondary{background:transparent;color:var(--status-text);border-color:var(--status-line)}
 .rivalry-status a:focus-visible,.rivalry-status button:focus-visible,.rivalry-status-header a:focus-visible{outline:2px solid #d1fe17;outline-offset:4px}
 .rivalry-status-pitch{aspect-ratio:2;position:relative;border-radius:14px;display:grid;place-items:center;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse 38% 80% at 10% 50%,#00dcd429,transparent),radial-gradient(ellipse 38% 80% at 90% 50%,#ff256729,transparent),#0d131e}
-.rivalry-status-pitch:before,.rivalry-status-pitch:after{content:'';position:absolute;inset:0 auto 0 2%;width:28%;background:url('/images/brand/rivalry-duo.png') left center/200% auto no-repeat}
+.rivalry-status-pitch:before,.rivalry-status-pitch:after{content:'';position:absolute;inset:0 auto 0 2%;width:28%;background:url('/_next/image?url=%2Fimages%2Fbrand%2Frivalry-duo.png&w=640&q=85') left center/200% auto no-repeat}
 .rivalry-status-pitch:after{left:auto;right:2%;background-position:right center}
 .rivalry-status-pitch span{font:italic 800 19cqw/1 "Exo 2",var(--font-headline,RivalryHeading),sans-serif;letter-spacing:-.04em;color:#f6f8fc;z-index:1}
 .rivalry-status-links{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:48px;border-top:1px solid var(--status-line);padding-top:22px;font-size:12px;color:var(--status-muted)}
 .rivalry-status-links a{color:var(--status-text);text-underline-offset:4px}
 .rivalry-status-standalone{--text:#f6f8fc;--muted:#9ca9be;--border:#2a313d;--accent:#d1fe17;margin:0;background:#0a0d12;color:var(--text);min-height:100vh;color-scheme:dark}
 .rivalry-status-standalone .rivalry-status-header{border-color:var(--border,#2a313d)}
+footer.rivalry-status{padding-top:0}
+footer.rivalry-status .rivalry-status-links{margin-top:0}
 @media(max-width:650px){.rivalry-status{padding:36px var(--page-gutter,20px) 48px}.rivalry-status-header{padding:22px 20px}.rivalry-status-layout{grid-template-columns:1fr;gap:32px}.rivalry-status-pitch{aspect-ratio:2.2;grid-row:1}.rivalry-status h1{letter-spacing:-1px}.rivalry-status p{font-size:14px}.rivalry-status-links{margin-top:32px}}
 `;

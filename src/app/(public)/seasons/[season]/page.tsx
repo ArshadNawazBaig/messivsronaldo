@@ -9,10 +9,17 @@ import { CalendarExplorer } from "@/components/calendar-explorer";
 import { CalendarYearNavigation } from "@/components/calendar-year-navigation";
 import { calendarYearDescription, calendarYearTitle } from "@/lib/archive-summary";
 import { getPublishedData } from "@/lib/server-data";
+import { calendarYears } from "@/lib/data";
 import { seasons } from "@/lib/seasons";
-import { pageMetadata } from "@/lib/site";
+import { missingPageMetadata, pageMetadata } from "@/lib/site";
 import Link from "@/components/public-link";
-export function generateStaticParams() { return []; }
+// Future years added through publication can still render on demand.
+export function generateStaticParams() {
+    return [
+        ...calendarYears.map(({ year }) => ({ season: String(year) })),
+        ...seasons.map(({ slug }) => ({ season: slug })),
+    ];
+}
 export async function generateMetadata({ params }: {
     params: Promise<{
         season: string;
@@ -26,7 +33,7 @@ export async function generateMetadata({ params }: {
         return pageMetadata(calendarYearTitle(year.year), `${comparison} ${coverage}`, `/seasons/${season}`);
     }
     const item = seasons.find(s => s.slug === season);
-    return item ? pageMetadata(`Messi vs Ronaldo ${item.label}: Goals & Scoring Rates`, `In La Liga ${item.label}, Messi scored ${item.league.messi.goals} goals and Ronaldo scored ${item.league.ronaldo.goals}. Compare league and Champions League figures with sources.`, `/seasons/${season}`) : {};
+    return item ? pageMetadata(`Messi vs Ronaldo ${item.label}: Goals & Scoring Rates`, `In La Liga ${item.label}, Messi scored ${item.league.messi.goals} goals and Ronaldo scored ${item.league.ronaldo.goals}. Compare league and Champions League figures with sources.`, `/seasons/${season}`) : missingPageMetadata;
 }
 export default async function SeasonPage({ params }: {
     params: Promise<{

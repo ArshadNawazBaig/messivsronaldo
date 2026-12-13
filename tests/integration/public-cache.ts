@@ -98,7 +98,11 @@ async function main() {
     const statQueries = since(offset);
     assert.match(statQueries, /FROM matches/, "Publishing statistics must refresh the snapshot");
     assert.doesNotMatch(statQueries, /FROM blog_posts|FROM blog_media/, "Publishing statistics must preserve article and media caches");
-    assert.notEqual(JSON.parse((await request("/api/data-version")).body).version, originalVersion, "Version polling must see publications without waiting for the daily fallback");
+    const updatedVersion = JSON.parse((await request("/api/data-version")).body).version;
+    assert.notEqual(updatedVersion, originalVersion, "Version polling must see publications without waiting for the daily fallback");
+    for (const path of ["/goals", "/players/messi", "/seasons/2026", "/club-stats/2012-2013"]) {
+      assert.ok((await request(path)).body.includes(updatedVersion), `Pre-rendered ${path} must reflect published stats`);
+    }
     const comparison = JSON.parse((await request("/api/comparison/career")).body);
     assert.equal(comparison.comparison.goals.messi, originalComparison.comparison.goals.messi + 1, "The cached comparison API must refresh after publication");
     assert.match((await request("/llms.txt")).body, new RegExp(`Career goals: Messi ${comparison.comparison.goals.messi}`), "The crawler feed must refresh after publication");

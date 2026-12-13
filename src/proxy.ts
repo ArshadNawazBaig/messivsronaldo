@@ -3,6 +3,10 @@ import { requestOrigin } from "@/lib/hosting";
 import { maintenanceExempt, maintenanceHeaders, maintenanceResponse } from "@/lib/maintenance";
 import { canonicalPath } from "@/lib/public-navigation";
 
+// These file requests would otherwise hit the single-segment [slug] page,
+// rendering a full comparison layout and its statistics for each missing file.
+const unsupportedRootFile = /^\/(?:\.[^/]+|[^/]+\.(?:php|sql|sqlite|zip|gz|env|bak|ya?ml|log|json|js|config))$/i;
+
 function publicRedirectUrl(request: NextRequest, pathname: string) {
   const url = new URL(requestOrigin(request) ?? request.nextUrl.origin);
   url.pathname = pathname;
@@ -18,6 +22,10 @@ export function proxy(request: NextRequest) {
     return maintenanceResponse();
   }
   if (path !== bare) return NextResponse.redirect(publicRedirectUrl(request, bare), 308);
+  if ((request.method === "GET" || request.method === "HEAD") && unsupportedRootFile.test(path)
+    && request.headers.get("sec-fetch-dest") !== "document") {
+    return new NextResponse(null, { status: 404, headers: { "X-Robots-Tag": "noindex" } });
+  }
   return NextResponse.next();
 }
 

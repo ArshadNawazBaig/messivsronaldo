@@ -11,16 +11,18 @@ import { players, type PlayerId, type ScopeId } from "@/lib/data";
 import { awardComparisons, awardsReviewed } from "@/lib/awards";
 import { playerPortraits } from "@/lib/player-artwork";
 import { getPublishedData } from "@/lib/server-data";
-import { jsonLd, pageMetadata, siteUrl } from "@/lib/site";
+import { jsonLd, missingPageMetadata, pageMetadata, siteUrl } from "@/lib/site";
 import styles from "./profile.module.css";
 import { PlayerCareerChart } from "@/components/record-charts";
 
-export function generateStaticParams() { return []; }
+export function generateStaticParams() {
+  return Object.keys(players).map(player => ({ player }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ player: string }> }) {
-  const { snapshotLabel } = await getPublishedData();
   const { player } = await params;
-  if (player !== "messi" && player !== "ronaldo") return {};
+  if (player !== "messi" && player !== "ronaldo") return missingPageMetadata;
+  const { snapshotLabel } = await getPublishedData();
   const p = players[player as PlayerId];
   return pageMetadata(`${p.name}: Goals, Stats & Awards — 2026`, `${p.name}'s sourced career statistics through ${snapshotLabel}, with Champions League and La Liga records and individual awards.`, `/players/${player}`);
 }
@@ -34,9 +36,9 @@ const competitions: { scope: ScopeId; href: string }[] = [
 ];
 
 export default async function PlayerPage({ params }: { params: Promise<{ player: string }> }) {
-  const { scopes } = await getPublishedData();
   const { player } = await params;
   if (player !== "messi" && player !== "ronaldo") notFound();
+  const { scopes } = await getPublishedData();
   const p = players[player];
   const other = players[player === "messi" ? "ronaldo" : "messi"];
   const portrait = playerPortraits[player];

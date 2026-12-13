@@ -1,4 +1,4 @@
-import { getPublishedArticles } from "@/lib/blog/server";
+import { getArticleNavigation } from "@/lib/blog/server";
 import { StatImageButton } from "@/components/admin-stat-export";
 import Link from "@/components/public-link";
 import { ArrowUpRight, Star } from "lucide-react";
@@ -16,7 +16,7 @@ export function HonoursNavigation({ current }: { current: string }) {
 
 export async function AwardComparison({ slug }: { slug: AwardSlug }) {
   const award = awardComparisons[slug];
-  const articleAvailable = (await getPublishedArticles()).some(article => article.slug === "ballon-dor-2026-contenders-stats");
+  const articleAvailable = (await getArticleNavigation()).some(article => article.slug === "ballon-dor-2026-contenders-stats");
   const rows = awardRows(slug);
   const running = { messi: 0, ronaldo: 0 };
   const chartRecords = [...rows].reverse().map(row => {
