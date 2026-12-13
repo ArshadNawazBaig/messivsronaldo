@@ -8,7 +8,7 @@
 .site-body :where(.page-container) .comparison-toolbar .scope-tabs button:hover { background:none; color:var(--text); }
 .site-body :where(.page-container) .comparison-toolbar .extra-scope { flex:0 1 178px; margin-inline-start:auto; }
 .site-body :where(.page-container) .comparison-toolbar .select-trigger,
-.site-body :where(.page-container) .comparison-toolbar .filter-button { min-height:40px; border-radius:2px; font-size:12px; background:none; }
+.site-body :where(.page-container) .comparison-toolbar .filter-button { min-height:40px; font-size:12px; background:none; }
 .site-body .page-container .comparison .numbers-panel.panel { margin-block:28px 0; border:0; border-block:1px solid var(--border); border-radius:0; background:none; }
 /* The toolbar already separates the controls from the expanded statistics. */
 .site-body .page-container .comparison .comparison-filters + .numbers-panel.panel { margin-top:0; border-top:0; }

@@ -80,7 +80,7 @@
   height: 38px;
   font-size: 13px;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: var(--dropdown-radius);
   transition: var(--control-transition);
 }
 .rivalry-tools .rivalry-menu svg {
@@ -139,6 +139,9 @@
   min-height: 45px;
   padding: 0 4px;
   border: 0;
+}
+.rivalry-header button.primary-nav-trigger {
+  border-radius: var(--dropdown-radius);
 }
 .rivalry-header .nav-dropdown {
   position: static;
@@ -352,9 +355,6 @@
 .site-body :is(.comparison-filters, .inner-page) .scope-tabs button.selected {
   border-bottom-color: var(--accent);
   color: var(--accent);
-}
-.site-body :is(.inner-page, .comparison-toolbar) :is(.select-trigger, .filter-button) {
-  border-radius: 8px;
 }
 .site-body .comparison > .snapshot-line {
   margin-bottom: 12px;

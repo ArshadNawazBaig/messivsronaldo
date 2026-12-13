@@ -15,7 +15,6 @@
 .rivalry-tools button:not(.rivalry-menu),
 .rivalry-tools .mobile-years {
   border: 1px solid var(--control-edge);
-  border-radius: 10px;
   background: var(--control-face);
   box-shadow: var(--control-shadow);
   color: var(--text);
@@ -27,6 +26,7 @@
 .action-row > button,
 .site-body :is(.primary-button, .small-button, button.text-link) {
   display: inline-flex;
+  border-radius: 10px;
   align-items: center;
   justify-content: center;
   min-height: 40px;
@@ -54,6 +54,7 @@
 .rivalry-tools .mobile-years {
   height: 38px;
   width: 38px;
+  border-radius: 10px;
   padding: 0;
   place-content: center;
   align-items: center;

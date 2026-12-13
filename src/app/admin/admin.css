@@ -15,7 +15,7 @@
 .admin-document .admin-field { min-width: 0; font-size: 12px; line-height: 1.5; gap: 8px; margin-bottom: 20px; }
 .admin-document .admin-field :is(input,textarea) { min-width: 0; width: 100%; border-radius: 8px; background: var(--panel); font-size: 13px; line-height: 1.5; padding: 11px 12px; }
 .admin-document .admin-field input { min-height: 44px; }
-.admin-document .admin-field :is(.select-trigger,.date-picker-trigger) { width: 100%; min-height: 44px; padding: 11px 12px; font-size: 13px; line-height: 1.5; border-radius: 8px; background: var(--panel); }
+.admin-document .admin-field :is(.select-trigger,.date-picker-trigger) { width: 100%; min-height: 44px; padding: 11px 12px; font-size: 13px; line-height: 1.5; background: var(--panel); }
 .admin-document .admin-page .section-kicker { font-size: 9px; letter-spacing: 1.1px; }
 .admin-document .admin-help { color: var(--muted); font-size: 12px; line-height: 1.7; }
 .admin-document .admin-main-grid { grid-template-columns: minmax(0,1.65fr) minmax(240px,1fr); gap: var(--admin-section-gap); }
@@ -78,7 +78,7 @@
 .admin-document :is(.admin-pagination-summary,.admin-pagination-pages,.admin-pagination-size) { display: flex; align-items: center; gap: 8px; }
 .admin-document .admin-pagination-summary { flex-wrap: wrap; gap: 16px; }
 .admin-document .admin-pagination-summary p { margin: 0; font-size: 12px; }
-.admin-document .admin-pagination-size .select-trigger { min-width: 82px; width: 82px; min-height: 40px; padding: 9px; font-size: 12px; border-radius: 8px; }
+.admin-document .admin-pagination-size .select-trigger { min-width: 82px; width: 82px; min-height: 40px; padding: 9px; font-size: 12px; }
 .admin-document .admin-pagination-number { min-width: 40px; justify-content: center; }
 .admin-document .admin-pagination-number[aria-current=page] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
 .admin-document .admin-pagination-pages { flex-wrap: wrap; }

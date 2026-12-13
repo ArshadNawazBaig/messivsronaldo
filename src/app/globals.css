@@ -32,6 +32,7 @@
   --rivalry-secondary: #d3d9e3;
   --rivalry-control: #0d1118;
   --rivalry-selected: #303845;
+  --dropdown-radius: 100px;
   --scrollbar-thumb: #465263;
   --scrollbar-hover: #788597;
   --brand-accent: #d1fe17;
@@ -550,7 +551,6 @@ kbd {
   gap: 8px;
   border: 1px solid var(--border);
   padding: 8px 11px;
-  border-radius: 5px;
   font-size: 10px;
   color: var(--muted);
 }
@@ -3231,6 +3231,13 @@ dialog::backdrop {
 }
 
 /* Shared dropdowns: styled triggers and portalled, keyboard-accessible menus. */
+select,
+.select-trigger,
+.select-option,
+.filter-button,
+.date-picker-trigger {
+  border-radius: var(--dropdown-radius);
+}
 .select-trigger {
   display: inline-flex;
   align-items: center;
@@ -3240,7 +3247,6 @@ dialog::backdrop {
   min-height: 44px;
   padding: 10px 13px;
   border: 1px solid var(--border);
-  border-radius: 10px;
   background: var(--panel);
   color: var(--text);
   box-shadow:
@@ -3341,8 +3347,7 @@ dialog::backdrop {
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  padding: 10px;
-  border-radius: 7px;
+  padding: 10px 14px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 450;
@@ -3411,7 +3416,6 @@ dialog::backdrop {
 }
 .comparison-toolbar .filter-button {
   min-height: 44px;
-  border-radius: 10px;
   padding: 10px 13px;
   font-size: 11px;
 }

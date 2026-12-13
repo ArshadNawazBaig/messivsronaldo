@@ -53,7 +53,21 @@
 .toolbar button:hover, .toolbar button[aria-pressed=true] { background: var(--panel); border-color: var(--border); color: var(--accent); }
 .toolbar button:disabled { opacity: .35; cursor: default; }
 .toolbar button:nth-of-type(5), .toolbar button:nth-of-type(9), .toolbar button:nth-of-type(13) { margin-inline-start: 7px; }
-.toolbar select { height: 36px; padding: 6px 8px; margin-inline-end: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-size: 12px; max-width: 125px; }
+.toolbar select {
+  /* WebKit fixes native select corners at 5px unless we draw the chevron. */
+  appearance: none;
+  height: 36px;
+  max-width: 125px;
+  padding: 6px 30px 6px 12px;
+  margin-inline-end: 4px;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2399a7bc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 15px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+}
+@media (forced-colors: active) {
+  .toolbar select { appearance: auto; background-image: none; }
+}
 .tableTools { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .tableTools button { padding: 7px 9px; border: 1px solid var(--border); background: var(--studio-tint); color: var(--text); border-radius: 5px; font-size: 12px; cursor: pointer; }
 .editor :global(.tiptap) { min-height: 390px; padding: var(--admin-card-padding); outline: none; font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }

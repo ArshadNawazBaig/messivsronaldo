@@ -19,8 +19,6 @@ body {
 }
 .primary-button,
 .small-button,
-.filter-button,
-.select-trigger,
 .admin-button {
   border-radius: 4px;
 }
@@ -243,7 +241,7 @@ html {
   gap: 10px;
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: var(--dropdown-radius);
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
@@ -512,17 +510,9 @@ html {
   background: var(--panel);
   font-size: 12px;
   min-height: 40px;
-  border-radius: 3px;
-}
-.select-content {
-  border-radius: 4px;
-}
-.select-option {
-  border-radius: 2px;
 }
 .comparison-toolbar .filter-button {
   min-height: 40px;
-  border-radius: 3px;
   font-size: 11px;
 }
 .snapshot-line {
@@ -1260,8 +1250,7 @@ html {
   font-size: 24px;
 }
 .admin-field input,
-.admin-field textarea,
-.date-picker-trigger {
+.admin-field textarea {
   border-radius: 4px;
 }
 
