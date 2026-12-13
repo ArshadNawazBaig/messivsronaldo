@@ -27,6 +27,21 @@ function BrandIcon({ icon }: { icon: IconDefinition }) {
   );
 }
 
+function ShareLink({ network, icon, className, href }: {
+  network: string;
+  icon: IconDefinition;
+  className: string;
+  href: string;
+}) {
+  const label = `Share on ${network}`;
+  return (
+    <a className={`${styles.icon} ${className}`} href={href} target="_blank" rel="noopener noreferrer"
+      aria-label={label} title={label}>
+      <BrandIcon icon={icon} />
+    </a>
+  );
+}
+
 function InstagramShare({ url, title }: { url: string; title: string }) {
   const [status, setStatus] = useState<"manual" | "copied" | null>(null);
 
@@ -52,7 +67,10 @@ function InstagramShare({ url, title }: { url: string; title: string }) {
   }
 
   return (
-    <Popover.Root open={status !== null} onOpenChange={open => open ? void share() : setStatus(null)}>
+    <Popover.Root open={status !== null} onOpenChange={open => {
+      if (open) void share();
+      else setStatus(null);
+    }}>
       <Popover.Trigger className={`${styles.icon} ${styles.instagram}`} aria-label="Share on Instagram" title="Share on Instagram">
         <BrandIcon icon={faInstagram} />
       </Popover.Trigger>
@@ -72,33 +90,23 @@ function InstagramShare({ url, title }: { url: string; title: string }) {
 
 export function ComparisonShare({ hash, context }: { hash: string; context: string }) {
   const origin = useSyncExternalStore(subscribe, browserOrigin, serverOrigin);
-  // Serialize the visible controls directly, even while a slider URL update is pending.
   const pathname = usePathname();
+  // Share the visible settings even while a slider URL update is pending.
   const url = `${origin}${pathname}${hash}`;
   const title = `Messi vs Ronaldo · ${context}`;
   const media = new URL(socialImagePath, origin).href;
-  const links = [
-    { label: "Facebook", icon: faFacebookF, style: styles.facebook,
-      href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}` },
-    { label: "Instagram" },
-    { label: "X (Twitter)", icon: faXTwitter, style: styles.twitter,
-      href: `https://x.com/intent/post?${new URLSearchParams({ text: title, url })}` },
-    { label: "Pinterest", icon: faPinterestP, style: styles.pinterest,
-      href: `https://www.pinterest.com/pin/create/button/?${new URLSearchParams({ url, media, description: title })}` },
-    { label: "WhatsApp", icon: faWhatsapp, style: styles.whatsapp,
-      href: `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}` },
-  ];
 
   return (
     <div role="group" aria-label="Share comparison" className={styles.group}>
-      {links.map(({ label, style, icon, href }) => icon ? (
-        <a key={label} className={`${styles.icon} ${style}`} href={href} target="_blank" rel="noopener noreferrer"
-          aria-label={`Share on ${label}`} title={`Share on ${label}`}>
-          <BrandIcon icon={icon} />
-        </a>
-      ) : (
-        <InstagramShare key={url} url={url} title={title} />
-      ))}
+      <ShareLink network="Facebook" icon={faFacebookF} className={styles.facebook}
+        href={`https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`} />
+      <InstagramShare key={url} url={url} title={title} />
+      <ShareLink network="X (Twitter)" icon={faXTwitter} className={styles.twitter}
+        href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`} />
+      <ShareLink network="Pinterest" icon={faPinterestP} className={styles.pinterest}
+        href={`https://www.pinterest.com/pin/create/button/?${new URLSearchParams({ url, media, description: title })}`} />
+      <ShareLink network="WhatsApp" icon={faWhatsapp} className={styles.whatsapp}
+        href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`} />
     </div>
   );
 }
