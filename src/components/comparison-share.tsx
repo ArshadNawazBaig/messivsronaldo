@@ -35,7 +35,7 @@ function ShareLink({ network, icon, className, href }: {
 }) {
   const label = `Share on ${network}`;
   return (
-    <a className={`${styles.icon} ${className}`} href={href} target="_blank" rel="noopener noreferrer"
+    <a className={`football-hover-compact ${styles.icon} ${className}`} href={href} target="_blank" rel="noopener noreferrer"
       aria-label={label} title={label}>
       <BrandIcon icon={icon} />
     </a>
@@ -71,7 +71,7 @@ function InstagramShare({ url, title }: { url: string; title: string }) {
       if (open) void share();
       else setStatus(null);
     }}>
-      <Popover.Trigger className={`${styles.icon} ${styles.instagram}`} aria-label="Share on Instagram" title="Share on Instagram">
+      <Popover.Trigger className={`football-hover-compact ${styles.icon} ${styles.instagram}`} aria-label="Share on Instagram" title="Share on Instagram">
         <BrandIcon icon={faInstagram} />
       </Popover.Trigger>
       <Popover.Portal>
@@ -79,7 +79,7 @@ function InstagramShare({ url, title }: { url: string; title: string }) {
           <Popover.Close className={styles.close} aria-label="Close Instagram sharing"><X size={17} aria-hidden="true" /></Popover.Close>
           <p role="status">{status === "copied" ? "Link copied. Paste it in an Instagram message." : "Copy this link and paste it in an Instagram message."}</p>
           <input readOnly aria-label="Comparison link" value={url} onFocus={event => event.currentTarget.select()} />
-          <a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer">
+          <a className="football-hover" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer">
             Open Instagram <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </Popover.Content>

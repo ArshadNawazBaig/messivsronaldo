@@ -296,7 +296,7 @@ export function ComparisonCard({
         <div className={styles.tail}>
           {takeaway}
           <a
-            className={styles.detailButton}
+            className={`football-hover ${styles.detailButton}`}
             href="#statistics"
             onClick={(event) => {
               event.preventDefault();
@@ -312,7 +312,7 @@ export function ComparisonCard({
         <details ref={detailsRef} className={styles.details}>
           <summary className={styles.tail} aria-label={`All stats for ${title}`} aria-description={insight}>
             {takeaway}
-            <span className={styles.detailButton}>
+            <span className={`football-hover ${styles.detailButton}`}>
               All stats <ChevronDown size={16} aria-hidden="true" />
             </span>
           </summary>

@@ -52,9 +52,9 @@ export function RangeSlider({ id, label, ariaLabel, min, max, value, step = 1, d
     <div className={styles.captionRow}>
       <label className={styles.caption} htmlFor={id}>{label}</label>
       <div className={styles.adjustments} dir="ltr">
-        <button className={styles.adjust} type="button" aria-label={`Decrease ${ariaLabel ?? label}`} aria-controls={id} disabled={unavailable || value <= min} onClick={() => adjust(-1)}><Minus size={14} aria-hidden="true"/></button>
+        <button className={`football-hover-compact ${styles.adjust}`} type="button" aria-label={`Decrease ${ariaLabel ?? label}`} aria-controls={id} disabled={unavailable || value <= min} onClick={() => adjust(-1)}><Minus size={14} aria-hidden="true"/></button>
         <output className={styles.readout} htmlFor={id} aria-live="off"><bdi>{format(value)}</bdi></output>
-        <button className={styles.adjust} type="button" aria-label={`Increase ${ariaLabel ?? label}`} aria-controls={id} disabled={unavailable || value >= max} onClick={() => adjust(1)}><Plus size={14} aria-hidden="true"/></button>
+        <button className={`football-hover-compact ${styles.adjust}`} type="button" aria-label={`Increase ${ariaLabel ?? label}`} aria-controls={id} disabled={unavailable || value >= max} onClick={() => adjust(1)}><Plus size={14} aria-hidden="true"/></button>
       </div>
     </div>
     <div className={styles.bed} style={fill}>

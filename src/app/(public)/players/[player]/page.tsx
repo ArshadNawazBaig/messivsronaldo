@@ -62,7 +62,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
           <div className={styles.nationality}><span className={`country-flag ${player}`} aria-hidden="true" />{`${p.countryCode} · PLAYER PROFILE`}</div>
           <h1 className={styles.name}><span>{player === "messi" ? "Lionel" : "Cristiano"} </span>{p.short}</h1>
           <p className={styles.biography}>{p.tagline}</p>
-          <Link className={`action-button ${styles.compareButton}`} href="/compare">{`Compare with ${other.short}`}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className={`action-button ${styles.compareButton}`} href="/compare">Compare with {other.short}</Link>
         </div>
         <div className={styles.portrait}>
           <span aria-hidden="true">{p.number}</span>

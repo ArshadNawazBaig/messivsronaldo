@@ -152,6 +152,84 @@
   :root { --control-transition: none; }
 }
 
+/* The rolling ball reveals a close-up of its panels behind the button label. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(
+    .football-hover, .football-hover-compact, .action-button, .action-row > button, .primary-button, .small-button,
+    button.text-link, .select-trigger, .filter-button, [data-vote-button],
+    .rivalry-tools > button, .rivalry-tools .mobile-years,
+    :is(.segment-control, .chart-toggle, .period-scope, .scope-tabs, .metric-tabs) > button
+  ):where(:not(:disabled, [aria-disabled="true"])) {
+    --football: url("/images/brand/football.svg");
+    --ball-color: var(--profile-accent, var(--vote-color, var(--accent)));
+    --football-motion: var(--pass-time, 820ms) cubic-bezier(.36, .1, .34, 1) both;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+
+    &::before,
+    &:hover::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    &::before {
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--football) center / 110% auto no-repeat, var(--ball-color);
+      background-blend-mode: multiply;
+      mask: linear-gradient(90deg, black 43%, transparent 57%) 0 0 / 235% 100%;
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+    }
+    &:hover::before {
+      opacity: .19;
+      animation: football-fill var(--football-motion);
+    }
+    &:hover::after {
+      top: 50%;
+      z-index: 1;
+      height: var(--ball-height, calc(100% - 4px));
+      max-width: calc(100% - 4px);
+      aspect-ratio: 1;
+      background: var(--football) center / contain no-repeat;
+      filter: drop-shadow(0 2px 2px #0008) drop-shadow(0 0 4px var(--ball-color));
+      animation: football-roll var(--football-motion);
+    }
+  }
+  :is(.segment-control, .period-scope, .chart-toggle) > button {
+    --pass-time: 720ms;
+  }
+  :is(.scope-tabs, .metric-tabs) > button {
+    --ball-height: 65%;
+    &::before {
+      inset-block: 14%;
+      border-radius: var(--pill-radius);
+    }
+  }
+  .rivalry-tools button:not(.rivalry-menu), .rivalry-tools .mobile-years, .football-hover-compact {
+    --ball-height: 74%;
+    --ball-turns: .5turn;
+    --pass-time: 620ms;
+  }
+  .football-hover-compact { --ball-color: white; }
+  .action-button, .select-trigger, [data-vote-button] {
+    --ball-turns: 1.6turn;
+    --pass-time: 940ms;
+  }
+}
+@keyframes football-fill {
+  from { mask-position: 100% 0; }
+  to { mask-position: 0 0; }
+}
+@keyframes football-roll {
+  /* Translate by the ball's own width so both ends stay within the button. */
+  0% { left: 2px; translate: 0 -50%; rotate: 0turn; scale: 0; }
+  9%, 85% { scale: .85; }
+  100% { left: calc(100% - 2px); translate: -100% -50%; rotate: var(--ball-turns, 1turn); scale: 0; }
+}
+
 /* Calendar years and shared seasons use the same set of controls. */
 .calendar-matchup h2 > span { white-space: nowrap; }
 .period-controls {

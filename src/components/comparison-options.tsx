@@ -55,7 +55,7 @@ export function ComparisonOptions({ mode, onlyDifferences, onChange, totalLabel 
           </label>
         </div>
         <div className={styles["comparison-options-footer"]}>
-          <button type="button" className={styles["options-reset"]} disabled={!activeCount} onClick={() => onChange("total", false)}><RotateCcw size={14} aria-hidden="true"/>Reset options</button>
+          <button type="button" className={`football-hover ${styles["options-reset"]}`} disabled={!activeCount} onClick={() => onChange("total", false)}><RotateCcw size={14} aria-hidden="true"/>Reset options</button>
           <Popover.Close className="action-button">Done<Check size={14} aria-hidden="true"/></Popover.Close>
         </div>
       </Popover.Content>
