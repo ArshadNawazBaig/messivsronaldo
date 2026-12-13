@@ -1,6 +1,6 @@
 import { getArticleNavigation } from '@/lib/blog/server';
 import { DataProvider } from '@/components/data-provider';
-import { getPublishedData } from '@/lib/server-data';
+import { getStatsPayload } from '@/lib/server-data';
 import type { Metadata } from 'next';
 import { fontVariables } from '@/app/fonts';
 import '@/app/globals.css';
@@ -53,7 +53,7 @@ export default async function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Start independent reads together when a page needs regeneration.
-  const [data, articles] = await Promise.all([getPublishedData(), getArticleNavigation()]);
+  const [payload, articles] = await Promise.all([getStatsPayload(), getArticleNavigation()]);
   return (
     <html lang="en">
       <head>
@@ -77,7 +77,7 @@ export default async function PublicLayout({
         />
       </head>
       <body className={fontVariables}>
-        <DataProvider value={data}>
+        <DataProvider payload={payload}>
           <AdminExportProvider>
             <PublicNavigationProvider adsEnabled={publisher.adsenseAdsEnabled}>
               <SiteShell articleLinks={articles.map(article => ({ href: `/insights/${article.slug}`, label: article.title }))}>{children}</SiteShell>

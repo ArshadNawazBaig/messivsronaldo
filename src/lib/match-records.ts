@@ -51,7 +51,7 @@ export function sourcedMatches(records: MatchRecord[]) {
   return [...history.map(appearance), ...publishedMatches(records)];
 }
 
-export function matchHistory(records: MatchRecord[]): Appearance[] {
+export function matchHistory(records: MatchRecord[]) {
   const totals = { messi: 0, ronaldo: 0 };
   // Count the full history before applying any year, opponent or stage filters.
   return sourcedMatches(records)

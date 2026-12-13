@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Railway keeps a single server alive. Keep the disk-backed ISR cache, but
   // retain fewer duplicate page/data responses in the Node process.
-  cacheMaxMemorySize: 16 * 1024 * 1024,
+  cacheMaxMemorySize: 8 * 1024 * 1024,
   experimental: {
     globalNotFound: true,
     // Load infrequently visited admin/image routes when requested.

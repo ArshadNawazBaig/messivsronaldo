@@ -31,6 +31,25 @@ test("answers are present without JavaScript at their canonical URLs", async ({ 
   } finally { await context.close(); }
 });
 
+test("answer search applies input typed before the scripts load", async ({ page }) => {
+  let release!: () => void;
+  const scriptsReady = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/_next\/static\/.*\.js(\?|$)/, async route => {
+    await scriptsReady;
+    await route.continue();
+  });
+  const search = page.getByLabel("Find an answer");
+  try {
+    await page.goto("/answers", { waitUntil: "commit" });
+    await search.fill("frée kicks");
+  } finally {
+    release();
+  }
+  await expect(page.locator("[data-quick-answers] article")).toHaveCount(1);
+  await expect(page.locator("#free-kicks")).toBeVisible();
+  await expect(search).toHaveValue("frée kicks");
+});
+
 test("answer search, empty-state recovery and internal comparison links work under both system color schemes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

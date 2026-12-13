@@ -4,7 +4,7 @@ import { DataProvider } from "@/components/data-provider";
 import { AdminExportProvider } from "@/components/admin-stat-export";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { adminEmail, isAdmin } from "@/lib/admin/auth";
-import { getPublishedData } from "@/lib/server-data";
+import { getStatsPayload } from "@/lib/server-data";
 import "@/app/globals.css";
 import "./workspace-base.css";
 import "@/app/editorial.css";
@@ -13,5 +13,5 @@ export const metadata: Metadata = { title: { default: "Administration | The Riva
 export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await isAdmin();
-  return <html lang="en" dir="ltr"><body className={`admin-document ${fontVariables}`}>{admin ? <DataProvider value={await getPublishedData()}><AdminExportProvider admin><AdminShell email={adminEmail()}>{children}</AdminShell></AdminExportProvider></DataProvider> : <main>{children}</main>}</body></html>;
+  return <html lang="en" dir="ltr"><body className={`admin-document ${fontVariables}`}>{admin ? <DataProvider payload={await getStatsPayload()}><AdminExportProvider admin><AdminShell email={adminEmail()}>{children}</AdminShell></AdminExportProvider></DataProvider> : <main>{children}</main>}</body></html>;
 }

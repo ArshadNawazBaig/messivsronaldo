@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "./public-link";
 import { filterRecordAnswers, type RecordAnswer } from "@/lib/record-answers";
@@ -7,11 +7,15 @@ import styles from "./discovery.module.css";
 
 export function RecordAnswers({ answers, compact = false }: { answers: RecordAnswer[]; compact?: boolean }) {
   const [query, setQuery] = useState("");
+  // Keep searches typed into the server-rendered field before hydration.
+  const captureSearch = useCallback((field: HTMLInputElement | null) => {
+    if (field?.value) setQuery(field.value);
+  }, []);
   const shown = compact ? answers.slice(0, 3) : filterRecordAnswers(answers, query);
   return <section className={styles.answers} aria-label="Quick answers" data-quick-answers>
     {compact ? <div className={styles.heading}><h2>Quick answers</h2><Link href="/answers">All answers<ArrowUpRight size={16} aria-hidden="true"/></Link></div> : <div className={styles.search}>
       <label htmlFor="answer-search">Find an answer</label>
-      <div><Search size={19} aria-hidden="true"/><input id="answer-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try goals, assists or free kicks" autoComplete="off" aria-controls="answer-results"/></div>
+      <div><Search size={19} aria-hidden="true"/><input id="answer-search" ref={captureSearch} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try goals, assists or free kicks" autoComplete="off" aria-controls="answer-results"/></div>
       <p role="status">{`${shown.length} answers`}</p>
     </div>}
     <div id={compact ? undefined : "answer-results"} className={compact ? styles.preview : styles.answerList}>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { PlayerImage } from "@/components/player-image";
 import { players, type PlayerId } from "@/lib/football";
 import Link from "./public-link";
 import styles from "./rivalry-hero.module.css";
@@ -11,15 +11,14 @@ function Portrait({ player }: { player: PlayerId }) {
       href={`/players/${player}`}
       aria-label={`View ${players[player].name}'s profile`}
     >
-      <Image
-        src="/images/brand/rivalry-duo.png"
+      <PlayerImage
+        artwork="duo"
         alt=""
         width={1536}
         height={1024}
         sizes="(max-width: 580px) 49vw, (max-width: 760px) 250px, 336px"
         loading="eager"
         fetchPriority="high"
-        quality={85}
       />
     </Link>
   );

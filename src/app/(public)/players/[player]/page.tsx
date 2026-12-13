@@ -1,6 +1,6 @@
 import { PageContext } from "@/components/page-context";
 import { playerEntity } from "@/lib/page-semantics";
-import Image from "next/image";
+import { PlayerImage } from "@/components/player-image";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
 import { StatImageButton } from "@/components/admin-stat-export";
@@ -68,7 +68,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
         </div>
         <div className={styles.portrait}>
           <span aria-hidden="true">{p.number}</span>
-          <Image src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" quality={85} sizes="(max-width: 720px) 38vw, 206px" />
+          <PlayerImage artwork={player} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" sizes="(max-width: 720px) 38vw, 206px" />
         </div>
       </div>
       <div className={styles.careerSummary}>

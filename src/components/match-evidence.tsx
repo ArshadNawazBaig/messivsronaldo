@@ -1,3 +1,4 @@
+import { packMatches } from "@/lib/match-payload";
 import { getPublishedSnapshot } from "@/lib/server-data";
 import { matchHistory, publishedMatches } from "@/lib/match-records";
 import { raceProgress, yearlyExamples, type MatchView } from "@/lib/match-history";
@@ -17,7 +18,7 @@ export async function MatchArchive({ view }: { view: MatchView }) {
   const { records } = await getPublishedSnapshot();
   const rows = matchHistory(records);
   return <>
-    <MatchExplorer key={view} view={view} rows={rows}/>
+    <MatchExplorer key={view} view={view} archive={packMatches(rows)}/>
     <section className="prose panel" id="coverage">
       <h2>Which matches are included?</h2>
       <p>We have {rows.length.toLocaleString("en-US")} senior appearances on file. The archive includes international matches,

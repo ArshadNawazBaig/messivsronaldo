@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
+import { PlayerImage } from "@/components/player-image";
 import { ArrowDown, ArrowUp, ArrowUpRight, CornerDownLeft, Search, SearchX, X } from "lucide-react";
-import { playerPortraits } from "@/lib/player-artwork";
 import Link from "./public-link";
 import { NavigationIcon } from "./ui/navigation-icon";
 import styles from "./site-search.module.css";
@@ -100,7 +99,7 @@ export function SiteSearch({ items, onClose }: { items: SearchItem[]; onClose: (
             {profiles.map(({ id, first, last, country }) => (
               <Link key={id} href={`/players/${id}`} data-player={id} className={styles.profile}
                 aria-label={`${first} ${last} profile`} onClick={close}>
-                <Image src={playerPortraits[id].src} alt="" width={78} height={104} loading="eager" />
+                <PlayerImage artwork={id} sizes="78px" alt="" width={78} height={104} loading="eager" />
                 <strong data-heading><span>{first}</span> {last}</strong>
                 <span className={styles.country}><i className={`country-flag ${id}`} aria-hidden="true" />{country}</span>
                 <ArrowUpRight size={16} aria-hidden="true" />

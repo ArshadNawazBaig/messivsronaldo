@@ -6,6 +6,7 @@ import {
   defaultFilter, filterMatches, knockoutRounds, matchHash, matchPaths, matchViews, opponentTotals, pointsAdded,
   readFilters, type Appearance, type MatchFilter, type MatchView,
 } from "@/lib/match-history";
+import { type MatchPayload, unpackMatches } from "@/lib/match-payload";
 import { ChartDownload } from "./chart-download";
 import { ComparisonShare } from "./comparison-share";
 import Link from "./public-link";
@@ -40,7 +41,8 @@ function totals(rows: Appearance[]) {
   };
 }
 
-export function MatchExplorer({ rows, view }: { rows: Appearance[]; view: MatchView }) {
+export function MatchExplorer({ archive, view }: { archive: MatchPayload; view: MatchView }) {
+  const rows = useMemo(() => unpackMatches(archive), [archive]);
   const [filters, setFilters] = useState({ ...defaultFilter, view });
   const [page, setPage] = useState(0);
   const results = useRef<HTMLDivElement>(null);

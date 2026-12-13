@@ -25,6 +25,26 @@ Use `railway metrics --service messivsronaldo --since 24h` to check runtime
 usage, `railway usage projects --project luminous-optimism` for the project
 cost and `railway usage` for the shared workspace bill.
 
+### Runtime and transfer costs
+
+The in-process Next.js cache is 8 MiB. Disk-backed regeneration and tagged
+invalidation stay enabled. The shared stats payload stores repeated definitions
+once per publication. The match archive indexes team, opponent and competition
+names once per page. Both render in the initial HTML and keep interactive
+filters local to the browser.
+
+The build creates responsive WebP files under `/images/portraits/` from the
+approved illustration. Keep this path within the public image CDN rule. The
+original PNG files remain available for exports, crawlers and fallback.
+Run `node scripts/check-railway-cdn.mjs` after release to verify caching.
+
+With warm image caches, the same 101 local requests used 191 MiB of resident
+memory after idle before the change and 164 MiB afterwards. Server CPU time
+including startup fell from 7.89 s to 5.49 s. Gzipped responses plus binary
+assets fell from 3.45 MB to 2.99 MB. This sample included 81 page and API
+requests, ten missing URLs, nine portrait requests and one social image.
+Compare Railway usage over equal traffic windows before projecting savings.
+
 ## October 2026 migration history
 
 Production migration: 3 October 2026. The canonical website is

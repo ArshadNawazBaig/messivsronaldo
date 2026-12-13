@@ -1,8 +1,11 @@
 import { calendarYears as baselineYears, clubs as baselineClubs, scopes as baselineScopes, snapshotDate as baselineDate, snapshotLabel as baselineLabel, reviewedDate as baselineReviewed, datasetVersion as baselineVersion, makeScope, type Stats, type ScopeId, type Scope } from "./data";
 import type { MatchRecord } from "./admin/model";
 import { matchScoring, scoringFields, type ScoringField } from "./match-scoring";
-const dateLabel = (date: string) => new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${date}T00:00:00Z`));
+const dates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const dateLabel = (date: string) => dates.format(new Date(`${date}T00:00:00Z`));
 export type CalendarYear = { year: number; career: Stats; club: Stats; international: Stats; league: Stats };
+type ScoredMatch = { record: MatchRecord; scoring: ReturnType<typeof matchScoring> };
+const classifications = [...Object.keys(scoringFields), "hatTricks"] as (ScoringField | "hatTricks")[];
 const fields = ["goals", "assists", "appearances", "minutes"] as const;
 const blank = (): Stats => ({goals:{messi:0,ronaldo:0},assists:{messi:0,ronaldo:0},appearances:{messi:0,ronaldo:0},minutes:{messi:0,ronaldo:0}});
 // Strip verification URLs before crossing the server/client boundary.
@@ -21,20 +24,20 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
     for (const field of fields) core[field] = {...scope.metrics.find(m => m.id === field)!.values};
     return [id, core];
   })) as Record<ScopeId, Stats>;
-  const changed = new Map<ScopeId, string>();
-  const scopeRecords = new Map<ScopeId, MatchRecord[]>();
+  const scopeRecords = new Map<ScopeId, ScoredMatch[]>();
   const unique = new Set<string>();
   let latest = baselineDate;
-  function add(target: Stats, record: MatchRecord) {
+  function add(target: Stats, { record, scoring }: ScoredMatch) {
     for (const field of fields) target[field][record.player] += record[field];
-    const scoring = matchScoring(record);
-    for (const field of [...Object.keys(scoringFields), "hatTricks"] as (ScoringField | "hatTricks")[]) {
+    for (const field of classifications) {
       if (target[field] && scoring[field] !== undefined) target[field]![record.player] += scoring[field]!;
     }
   }
   for (const record of records) {
     if (record.date <= baselineDate || unique.has(record.id)) continue;
     unique.add(record.id); if (record.date > latest) latest = record.date;
+    // A single fixture can affect several scopes and calendar views.
+    const match = { record, scoring: matchScoring(record) };
     const international = ["international","world-cup","copa-euros"].includes(record.category);
     const ids: ScopeId[] = ["career", international ? "international" : "club", international ? "career-europe" : "current-clubs"];
     if (record.category === "league") ids.push("league");
@@ -42,22 +45,28 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
     if (record.headToHead) ids.push("head-to-head");
     if (record.date.startsWith("2026-")) ids.push("2026");
     for (const id of ids) {
-      add(stats[id], record);
-      changed.set(id, [changed.get(id) || baselineDate, record.date].sort().at(-1)!);
-      scopeRecords.set(id, [...(scopeRecords.get(id) ?? []), record]);
+      add(stats[id], match);
+      const matches = scopeRecords.get(id);
+      if (matches) matches.push(match);
+      else scopeRecords.set(id, [match]);
     }
     const yearNumber = Number(record.date.slice(0,4));
     let year = calendarYears.find(y => y.year === yearNumber);
     if (!year) { year = {year:yearNumber,career:blank(),club:blank(),international:blank(),league:blank()}; calendarYears.push(year); }
-    add(year.career,record); add(international ? year.international : year.club,record);
-    if (record.category === "league") add(year.league,record);
+    add(year.career, match);
+    add(international ? year.international : year.club, match);
+    if (record.category === "league") add(year.league, match);
     if (!international) {
       const club = clubs.find(c => c.id === (record.player === "messi" ? "messi-miami" : "ronaldo-nassr"))!;
       for (const field of fields) club[field] += record[field];
       club.hatTricks += record.goals >= 3 ? 1 : 0;
     }
   }
-  for (const [id,date] of changed) {
+  function latestDate(matches: ScoredMatch[]) {
+    return matches.reduce((last, { record }) => record.date > last ? record.date : last, baselineDate);
+  }
+  for (const [id, matches] of scopeRecords) {
+    const date = latestDate(matches);
     const old = scopes[id];
     const period = `Updated ${dateLabel(date)}`;
     const description = id === "head-to-head"
@@ -67,7 +76,6 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
         : `${old.description} The update log lists recent matches and scoring details. Scoring breakdowns have individual coverage notes.`;
     const updated: Scope = makeScope(id,old.label,old.shortLabel,stats[id],[...old.source,"updates"],description,period);
     updated.updatedThrough = date;
-    const matches = scopeRecords.get(id)!.map(record => ({record, scoring:matchScoring(record)}));
     updated.metrics.push(...old.metrics.filter(m => m.group === "scoring").map(m => {
       const metricId = m.id as keyof ReturnType<typeof matchScoring>;
       const conversion = m.id === "penalty-conversion";
@@ -90,7 +98,7 @@ export function buildPublishedData(records: MatchRecord[] = [], revision = 0, pu
       } else {
         for (const {record,scoring} of verified) values[record.player] += scoring[metricId]!;
       }
-      const updatedThrough = verified.map(({record}) => record.date).sort().at(-1)!;
+      const updatedThrough = latestDate(verified);
       const unclassified = matches.length - verified.length;
       return {...m,values,...(ratioInputs && {ratioInputs}),source:[...m.source,"updates" as const],updatedThrough,
         coverage:unclassified ? `Verified records to ${dateLabel(updatedThrough)} · partial coverage` : `Updated ${dateLabel(updatedThrough)}`,

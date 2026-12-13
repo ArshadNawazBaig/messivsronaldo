@@ -1,9 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { unpackStats, type StatsPayload } from "@/lib/stats-payload";
 import { type PublishedData } from "@/lib/published-data";
 const Context = createContext<PublishedData | null>(null);
-export function DataProvider({value,children}:{value:PublishedData;children:ReactNode}) {
+export function DataProvider({ payload, children }: { payload: StatsPayload; children: ReactNode }) {
+  const value = useMemo(() => unpackStats(payload), [payload]);
   const router = useRouter();
   useEffect(() => {
     let pending = false;
