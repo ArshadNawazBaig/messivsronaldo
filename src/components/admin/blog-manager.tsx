@@ -161,7 +161,7 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
                   <label className="admin-field">Cover image alt text<input required maxLength={500} value={draft.image.alt} onChange={event => change("image", { ...draft.image!, alt: event.target.value })} /></label>
                   <label className="admin-field">Cover image caption / credit<input maxLength={500} value={draft.image.caption ?? ""} onChange={event => change("image", { ...draft.image!, caption: event.target.value })} /></label>
                   <button className="admin-text-button" onClick={() => change("image", null)}>Remove cover</button>
-                </> : <p className="admin-help">Use an image link for the article and its sharing preview.</p>}
+                </> : <p className="admin-help">Choose a library image or paste a link for the article and its sharing preview.</p>}
                 <button className="admin-button" onClick={() => setEditingCover(true)}><ImagePlus size={16}/>{draft.image ? "Replace cover image" : "Add cover image"}</button>
               </div>
             </fieldset>}

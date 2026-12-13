@@ -146,7 +146,7 @@ test("admin writes, formats, links a cover, previews, publishes, edits and delet
   const stale = await page.request.post("/api/admin/blog", { headers: { origin }, data: { id: before.id, slug, revision: before.revision, action: "publish", draft: before.draft } });
   expect(stale.status()).toBe(409);
   await page.getByRole("button", { name: "Publish changes", exact: true }).click();
-  await expect(page.getByText("Unpublished changes", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Article editor" }).getByText("Published", { exact: true })).toBeVisible();
   await publicPage.reload(); await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(`${title} revised`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const audit = await new AxeBuilder({ page }).include('[aria-label="Article editor"]').analyze(); expect(audit.violations.map(item => item.id)).toEqual([]);
@@ -239,5 +239,113 @@ test("previously uploaded media stays private until publication and after remova
       expect(await publicImage.body()).toEqual(bytes);
     }
     expect(await (await page.request.get(path)).body()).toEqual(bytes);
+  }
+});
+
+test("media endpoints require admin access and protect draft and published images", async ({ request, page }) => {
+  const endpoint = "/api/admin/media";
+  expect((await request.get(endpoint)).status()).toBe(401);
+  expect((await request.post(endpoint, { headers: { origin } })).status()).toBe(401);
+  expect((await request.delete(endpoint, { headers: { origin } })).status()).toBe(401);
+  await signIn(page);
+  const client = page.request;
+  for (const method of ["POST", "DELETE"]) {
+    expect((await client.fetch(endpoint, { method, headers: { origin: "https://example.test" } })).status()).toBe(403);
+  }
+  expect((await client.post(endpoint, { headers: { origin, "content-type": "image/svg+xml" }, data: "<svg/>" })).status()).toBe(415);
+  expect((await client.delete(endpoint + "?id=another-folder/photo", { headers: { origin } })).status()).toBe(400);
+  const offline = await client.get(endpoint);
+  expect(offline.status()).toBe(503);
+  expect(offline.headers()["cache-control"]).toBe("private, no-store");
+  const id = randomUUID();
+  const cover = `the-rivalry/cover-${randomUUID()}`;
+  const inline = `the-rivalry/inline-${randomUUID()}`;
+  const url = (asset: string) => `https://res.cloudinary.com/example/image/upload/v1/${asset}.webp`;
+  const post = { id, slug: `usage-${id}`, locale: "en" };
+  const draft = {
+    title: "Image protection", category: "Tests", description: "Test article",
+    body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Example" }] }] },
+  };
+  const publish = await client.post("/api/admin/blog", { headers: { origin }, data: {
+    ...post, revision: 0, action: "publish", draft: { ...draft, image: { path: url(cover), alt: "Cover" } },
+  } });
+  expect(publish.ok()).toBe(true);
+  const save = await client.post("/api/admin/blog", { headers: { origin }, data: {
+    ...post, revision: 1, action: "save", draft: { ...draft, body: { type: "doc", content: [
+      { type: "blockquote", content: [{ type: "image", attrs: { src: url(inline), alt: "Inline" } }] },
+    ] } },
+  } });
+  expect(save.ok()).toBe(true);
+  try {
+    for (const asset of [inline, cover]) {
+      const result = await client.delete(endpoint, { headers: { origin }, params: { id: asset } });
+      expect(result.status()).toBe(409);
+      expect((await result.json()).error).toContain("Image protection");
+    }
+  } finally {
+    const cleanup = await client.post("/api/admin/blog", { headers: { origin }, data: { ...post, revision: 2, action: "delete" } });
+    expect(cleanup.ok()).toBe(true);
+  }
+});
+
+test("media library uploads, searches and reuses the same image for a cover and the article body", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  await signIn(page);
+  await mockImages(page);
+  const item = { id: `the-rivalry/stadium-${randomUUID()}`, name: "stadium", url: coverUrl, thumbnail: inlineUrl,
+    created: "2026-01-01T00:00:00Z", width: 240, height: 140, bytes: 6200 };
+  let uploaded = false;
+  await page.route("**/api/admin/media**", async route => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      expect(request.headers()["content-type"]).toBe("image/png");
+      expect(new URL(request.url()).searchParams.get("name")).toBe("stadium.png");
+      uploaded = true;
+      return route.fulfill({ status: 201, json: { image: item } });
+    }
+    if (request.method() === "DELETE") {
+      expect(new URL(request.url()).searchParams.get("id")).toBe(item.id);
+      uploaded = false;
+      return route.fulfill({ json: { deleted: true } });
+    }
+    return route.fulfill({ json: { images: uploaded ? [item] : [] } });
+  });
+  const nav = page.getByRole("button", { name: "Open admin navigation" });
+  if (await nav.isVisible()) await nav.click();
+  await page.getByRole("link", { name: "Media library", exact: true }).click();
+  await expect(page.getByText("Your media library is empty")).toBeVisible();
+  const file = { name: "stadium.png", mimeType: "image/png", buffer: await sharp({ create: { width: 240, height: 140, channels: 3, background: "#668a32" } }).png().toBuffer() };
+  const upload = () => page.getByLabel("Image files").setInputFiles(file);
+  await upload();
+  await expect(page.getByText("Uploaded 1 image to Cloudinary.")).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Search images" });
+  await search.fill("missing");
+  await expect(page.getByText("No matching images")).toBeVisible();
+  await search.fill("stad");
+  await expect(page.getByRole("link", { name: "Open stadium in a new tab" })).toHaveAttribute("href", coverUrl);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("media.png") });
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Delete stadium" }).click();
+  await expect(page.getByText(/Deleted .* from Cloudinary/)).toBeVisible();
+  await upload();
+  await expect(page.getByText("Uploaded 1 image to Cloudinary.")).toBeVisible();
+  await page.goto("/admin/blog");
+  await page.getByRole("button", { name: "New article", exact: true }).first().click();
+  for (const cover of [true, false]) {
+    await page.getByRole("button", { name: cover ? "Add cover image" : "Insert image", exact: true }).click();
+    await page.getByRole("button", { name: "Media library", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Choose an image" });
+    const pick = picker.getByRole("button", { name: "Use stadium" });
+    await expect(pick).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    expect(await picker.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    if (cover) await page.screenshot({ path: info.outputPath("picker.png") });
+    await pick.click();
+    await expect(picker).toHaveCount(0);
+    await expect(page.getByLabel("Image URL", { exact: true })).toHaveValue(coverUrl);
+    await page.getByLabel("Image description (alt text)", { exact: true }).fill(cover ? "Cover view" : "Inline view");
+    await page.getByRole("button", { name: cover ? "Use cover image" : "Add image", exact: true }).click();
+    await expect(page.getByRole("img", { name: cover ? "Cover view" : "Inline view" })).toHaveAttribute("src", coverUrl);
   }
 });

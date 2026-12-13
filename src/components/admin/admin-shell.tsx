@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Activity, ArrowUpRight, BookOpenCheck, CalendarDays, ChevronRight, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus, RefreshCw, Search, Settings2, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpenCheck, CalendarDays, ChevronRight, FileText, Images, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus, RefreshCw, Search, Settings2, ShieldCheck, Users, X } from "lucide-react";
 import { adminHome, adminNavigation, type AdminNavIcon } from "@/lib/admin/navigation";
 import styles from "./workspace.module.css";
-const icons = { overview: LayoutDashboard, content: FileText, matches: CalendarDays, players: Users, statistics: Plus, updates: RefreshCw, review: BookOpenCheck, support: LifeBuoy, activity: Activity, settings: Settings2 } satisfies Record<AdminNavIcon, typeof Activity>;
+const icons = { overview: LayoutDashboard, content: FileText, media: Images, matches: CalendarDays, players: Users, statistics: Plus, updates: RefreshCw, review: BookOpenCheck, support: LifeBuoy, activity: Activity, settings: Settings2 } satisfies Record<AdminNavIcon, typeof Activity>;
 
 export function AdminShell({ children, email }: { children: ReactNode; email: string }) {
   const pathname = usePathname();

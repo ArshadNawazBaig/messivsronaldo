@@ -10,6 +10,7 @@ To rotate the password, run `npm run admin:setup -- --reset` and restart. The se
 
 - **Overview:** real counts of published articles, drafts, match records and open support reports; recent statistics activity and player totals.
 - **Posts & articles:** write and manage articles.
+- **Media library** lets you upload images to Cloudinary, search by filename and reuse them across articles. Images have public links as soon as they are uploaded.
 - **Match records:** search by opponent, competition, team or date; filter by player and date; edit, remove and paginate records.
 - **Players:** inspect published career totals and open each player's match records or statistics entry form.
 - **Add statistics:** publish a sourced match and its verified scoring breakdown. Related totals are recalculated together.
@@ -25,7 +26,7 @@ Admin pages share the same heading, card padding, form controls and responsive s
 
 ## Daily operation
 
-For articles, open **Posts & articles** from the admin navigation, or go directly to `/admin/blog`. Write in the visual editor, add images with direct HTTPS links, save drafts, preview and publish. Existing articles can be edited, unpublished or moved to recoverable Trash. See [the blog editor guide](docs/blog-editor.md) for the publishing workflow and storage details.
+For articles, open **Posts & articles** from the admin navigation, or go directly to `/admin/blog`. Write in the visual editor, select images from **Media library** or use direct HTTPS links, save drafts, preview and publish. Existing articles can be edited, unpublished or moved to recoverable Trash. See [the blog editor guide](docs/blog-editor.md) for the publishing workflow and storage details.
 
 1. Sign in and open **Settings**. Paste your API-Football API-Sports key and click **Connect API-Football**. The server checks player profiles against their birth dates and verifies Inter Miami, Al Nassr, Argentina, and Portugal by name, country, and club/national-team status. Al Nassr uses a `Nassr` search so spaces and hyphens do not prevent discovery; the server checks the returned country locally because API-Football forbids combining `search` and `country`. Failed or ambiguous identity checks do not save the connection.
 2. Railway runs the daily update **around 1 PM Pakistan time (08:00 UTC)**. Configure the private `CRON_SECRET` as described in [Railway deployment](RAILWAY_DEPLOYMENT.md). The dashboard shows the schedule and latest run status. The job checks the previous two UTC dates for late results, retries unresolved fixtures, and checks older dates after the baseline. It reconciles goal events with the final score and cross-checks assists against events. Each batch covers up to seven dates and stops after four minutes, quota exhaustion or a provider outage. Postponed, unfinished or disputed fixtures stay queued.

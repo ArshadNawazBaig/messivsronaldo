@@ -629,8 +629,8 @@ Vercel's paid built-in anomaly alerts were not enabled on this Hobby project.
 otherwise `DATABASE_URL`, and requires `pg_dump` matching the server major version
 or newer (production is PostgreSQL 18). Set `PG_BIN` if the binaries are outside
 PATH. An optional output filename is accepted after `--`; existing files are
-never overwritten. Backups include article images and encrypted provider
-settings. Retain `ADMIN_SESSION_SECRET` separately to decrypt those settings.
+never overwritten. Backups include legacy image bytes, article image URLs and encrypted provider
+settings. Keep separate copies of files hosted on Cloudinary or other image hosts. Retain `ADMIN_SESSION_SECRET` separately to decrypt those settings.
 
 To test recovery, use a **new isolated database**, remove its empty default
 `public` schema without CASCADE, then run `pg_restore --no-owner --no-acl

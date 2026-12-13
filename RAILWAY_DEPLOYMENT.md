@@ -321,6 +321,11 @@ Use the saved production values for `DATABASE_URL`, `ADMIN_EMAIL`,
 `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, and
 `HEALTHCHECK_SECRET`. Preserve the session secret exactly: stored football API
 credentials are encrypted with it. Do not print or commit any private values.
+The web service uses `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and
+`CLOUDINARY_API_SECRET` for the [admin media library](docs/blog-editor.md#media-library).
+Keep the credentials server-side and scoped to the web service. Article backups
+contain Cloudinary URLs. Keep separate copies of the original images.
+
 Railway's web and cron services share a newly generated `CRON_SECRET`.
 The existing Vercel secret is retained for rollback; its scheduler is disabled.
 Copy the current public publisher/editor/AdSense/Search Console configuration

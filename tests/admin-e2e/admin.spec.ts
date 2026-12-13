@@ -12,7 +12,7 @@ async function navigate(page:Page,name:string) {
 }
 test("admin pages are private and every endpoint requires authorization",async({request})=>{
   const page=await request.get("/admin");expect(await page.text()).toContain("noindex");expect(await page.text()).not.toContain("Synthetic test opponent");
-  for(const route of ["dahsboard","dashboard","players","matches","statistics","updates","activity","settings","review","blog","support"]) {
+  for(const route of ["dahsboard","dashboard","players","matches","statistics","updates","activity","settings","review","blog","media","support"]) {
     const response=await request.get(`/admin/${route}`);const html=await response.text();
     expect(response.status(),route).toBe(200);expect(html,route).toContain("Sign in to dashboard");expect(html,route).not.toContain("admin@example.com");
     expect(response.headers()["cache-control"],route).toContain("no-store");
@@ -40,7 +40,7 @@ test("login, dashboard navigation, dark mode and logout work on desktop and mobi
   await expect(page.getByRole("heading",{name:"Automatic daily updates"})).toBeVisible();
   await expect(page.getByText(/Daily around 1 PM Pakistan time/)).toBeVisible();
   const cookie=(await context.cookies()).find(c=>c.name==="rivalry-admin")!;expect(cookie.httpOnly).toBe(true);expect(cookie.sameSite).toBe("Strict");
-  for(const name of ["Overview","Posts & articles","Data updates","Match records","Players","Add statistics","Content review","Support inbox","Activity log","Settings"]) {
+  for(const name of ["Overview","Posts & articles","Media library","Data updates","Match records","Players","Add statistics","Content review","Support inbox","Activity log","Settings"]) {
     await navigate(page,name);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),{message:`${name} fits after route layout settles`}).toBe(true);
     const audit=await new AxeBuilder({page}).analyze();expect(audit.violations.map(v=>v.id),name).toEqual([]);

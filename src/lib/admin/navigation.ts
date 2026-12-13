@@ -3,6 +3,7 @@ export const adminNavigation = [
   { label: "Workspace", items: [
     { href: adminHome, label: "Overview", description: "Your publication at a glance", icon: "overview" },
     { href: "/admin/blog", label: "Posts & articles", description: "Write, edit and publish articles", icon: "content" },
+    { href: "/admin/media", label: "Media library", description: "Upload and reuse article images", icon: "media" },
     { href: "/admin/matches", label: "Match records", description: "Search and correct published matches", icon: "matches" },
     { href: "/admin/players", label: "Players", description: "Player totals and individual match records", icon: "players" },
     { href: "/admin/statistics", label: "Add statistics", description: "Enter a verified match and scoring breakdown", icon: "statistics" },
