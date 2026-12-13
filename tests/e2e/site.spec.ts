@@ -238,6 +238,22 @@ test("the homepage passes automated accessibility checks under both system color
     expect(results.violations).toEqual([]);
   }
 });
+test("menu labels fit their column on the first frame a group opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  // Measure before a late icon can move the labels out of the narrow icon column.
+  const labels = await page.locator("#nav-trigger-years").evaluate(async (trigger: HTMLButtonElement) => {
+    trigger.click();
+    await new Promise(requestAnimationFrame);
+    return Array.from(document.querySelectorAll("#nav-panel-years a > span"), label => ({
+      text: label.textContent,
+      fits: label.clientWidth > 0 && label.scrollWidth <= label.clientWidth + 1,
+    }));
+  });
+  expect(labels.length).toBeGreaterThan(0);
+  expect(labels.filter(label => !label.fits)).toEqual([]);
+});
+
 test("website navigation opens from the top and supports keyboard navigation", async ({ page }) => {
   await page.goto("/");
   const navigation = page.getByRole("navigation", { name: "Main navigation", exact: true });

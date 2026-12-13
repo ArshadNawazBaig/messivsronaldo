@@ -5,7 +5,6 @@ import { PlayerImage } from "@/components/player-image";
 import { Check, Vote } from "lucide-react";
 import Link from "./public-link";
 import { players } from "@/lib/football";
-import { startingVotes } from "@/lib/voting/totals";
 import type { VotePlayer, VoteState } from "@/lib/voting/model";
 import styles from "./fan-vote.module.css";
 
@@ -69,13 +68,11 @@ export function FanVote() {
   const messiShare = state ? state.totals.messi / total * 100 : 50;
   const share = (player: VotePlayer) => new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format((player === "messi" ? messiShare : 100 - messiShare) / 100);
   return <section className={styles.poll} aria-label="Fan vote" data-fan-vote>
-    <p className={styles.disclosure}>{`Starting totals set by the publisher: Messi ${number(startingVotes.messi)}, Ronaldo ${number(startingVotes.ronaldo)}. These are not visitor votes; new votes are added separately.`}</p>
     <div className={styles.cards}>
       {(["messi", "ronaldo"] as const).map(player => <article className={`${styles.card} ${styles[player]}`} key={player} data-vote-player={player}>
         <div className={styles.identity}><PlayerImage artwork={player} alt="" width={players[player].imageWidth} height={players[player].imageHeight} sizes="100px"/><div><span className="section-kicker">{player === "messi" ? "ARGENTINA" : "PORTUGAL"}</span><h2>{players[player].name}</h2></div></div>
         <strong className={styles.count} data-vote-total={player}>{state ? number(state.totals[player]) : "—"}</strong>
-        <span className={styles.totalLabel}>Total including starting votes</span>
-        <p className={styles.breakdown}>{`Starting: ${number(startingVotes[player])} · Visitor votes: ${state ? number(state.visitors[player]) : "—"}`}</p>
+        <span className={styles.totalLabel}>Total votes</span>
         <button type="button" className={styles.voteButton} disabled={loading || saving || !state || !!state.choice} onClick={() => void vote(player)} data-vote-button={player}>
           {state?.choice === player ? <Check size={18} aria-hidden="true"/> : <Vote size={18} aria-hidden="true"/>}
           {state?.choice === player ? "Your vote" : player === "messi" ? "Vote for Messi" : "Vote for Ronaldo"}
@@ -87,10 +84,10 @@ export function FanVote() {
     </div>
     {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" className="action-button" onClick={() => { setLoading(true); setReload(value => value + 1); }} disabled={saving || loading}>Try again</button></div>}
     {state && <section className={styles.results} aria-labelledby="vote-results-title">
-      <div className={styles.resultHeading}><h2 id="vote-results-title">Poll results</h2><span>{`${number(state.visitors.messi + state.visitors.ronaldo)} visitor votes added`}</span></div>
+      <h2 id="vote-results-title">Poll results</h2>
       <div className={styles.shares}><span>Messi <strong>{share("messi")}</strong></span><span>Ronaldo <strong>{share("ronaldo")}</strong></span></div>
       <div className={styles.bar} aria-hidden="true"><span style={{ width: `${messiShare}%` }}/><span style={{ width: `${100 - messiShare}%` }}/></div>
-      <p>Percentages include the publisher’s starting totals. Results update when you vote or return to this page.</p>
+      <p>Totals and percentages include the publisher’s initial counts. Results update when you vote or return to this page.</p>
     </section>}
     <div className={styles.notes}><h2>How voting works</h2><p>One vote per browser while its voting cookie is kept. Clearing site data or using another browser can allow another vote. No account is required.</p><p>This is an informal fan poll, not a representative survey or a measure of either player’s ability.</p><Link href="/cookies#fan-voting">Voting cookie and privacy</Link><noscript><p>Enable JavaScript to load the results and cast your vote.</p></noscript></div>
   </section>;

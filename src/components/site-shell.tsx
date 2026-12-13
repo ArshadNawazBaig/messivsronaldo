@@ -6,11 +6,11 @@ import { honoursNavigation } from "@/lib/awards";
 import { toolLinks } from "@/lib/tools";
 import Link from "@/components/public-link";
 import { AppImage } from "@/components/app-image";
+import { NavigationIcon } from "./ui/navigation-icon";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUp, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Globe2, Menu, Search, Shield, Swords, X } from "lucide-react";
 const SiteSearch = dynamic(() => import("./site-search").then(mod => mod.SiteSearch), { ssr: false });
-const NavigationIcon = dynamic(() => import("./ui/navigation-icon").then(mod => mod.NavigationIcon), { ssr: false });
 
 const comparisonItems = [
     { href: "/", label: "Overview" },

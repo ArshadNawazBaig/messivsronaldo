@@ -15,6 +15,10 @@ test("one final vote survives reloads, other tabs and direct duplicate requests"
   expect(saved.visitors.messi).toBe(before.visitors.messi + 1);
   expect(saved.totals.messi).toBe(4021 + saved.visitors.messi);
   expect(saved.totals.ronaldo).toBe(3810 + saved.visitors.ronaldo);
+  await expect(page.locator("main")).not.toContainText(/starting totals|starting:|visitor votes/i);
+  for (const player of ["messi", "ronaldo"]) {
+    await expect(page.locator(`[data-vote-total="${player}"]`)).toHaveText(saved.totals[player].toLocaleString("en-US"));
+  }
   const repeat = await context.request.post("/api/vote", { headers: { origin: baseURL! }, data: { player: "ronaldo" } });
   expect(repeat.status()).toBe(200);
   expect(await repeat.json()).toEqual({ ...saved, accepted: false });
