@@ -1,4 +1,19 @@
-# Data register — 21 September 2026
+# Data register — 13 December 2026
+
+Dataset `2026.12.13.1` combines the September baseline in `src/data/football.json` with 23 verified appearances in `src/data/reviewed-matches.json`. The latest match was on 12 December. Each record links to its match evidence. The review date and last match date are separate.
+
+| Scope | Messi | Ronaldo | Evidence |
+| --- | --- | --- | --- |
+| Career goals / assists / appearances / minutes | 937 / 428 / 1,187 / 97,681 | 989 / 262 / 1,349 / 110,339 | [Career totals](https://www.messivsronaldo.app/) |
+| Club goals / international goals | 811 / 126 | 843 / 146 | [Messi match history](https://www.messivsronaldo.app/match-histories/messi-match-history/), [Ronaldo match history](https://www.messivsronaldo.app/match-histories/ronaldo-match-history/) |
+| Hat-tricks / direct free kicks / penalties scored / taken | 62 / 76 / 115 / 150 | 67 / 65 / 185 / 223 | [Scoring breakdowns](https://www.messivsronaldo.app/) |
+| 2026 goals / assists / appearances / minutes | 41 / 21 / 50 / 4,238 | 32 / 2 / 48 / 3,964 | [Calendar year](https://www.messivsronaldo.app/calendar-year-stats/2026/) |
+| 2026/27 club goals / assists / appearances / minutes | 17 / 8 / 22 / 1,826 | 13 / 1 / 18 / 1,490 | [Aligned season](https://www.messivsronaldo.app/club-stats/2026-2027/) |
+| Ballon d’Or wins | 8 | 5 | [UEFA’s 2026 result](https://www.uefa.com/uefachampionsleague/news/02aa-21ec47378e70-b29defb43769-1000--harry-kane-wins-2026-mens-ballon-d-or/) |
+
+The [Inter Miami report](https://www.intermiamicf.com/news/match-recap-inter-miami-cf-secures-1-2-comeback-victory-on-the-road-over-new-england-revolution) and [Al Shabab match report](https://as.com/futbol/internacional/brillante-cristiano-y-989-goles-f202612-n/) confirm each player’s most recent goal and assist. The latter match adds a goal, an assist, a game and 90 minutes to the earlier club and league tables. The [Spanish league split](https://www.messivsronaldo.app/club-stats/messi-vs-ronaldo-in-spain/) now assigns one earlier Ronaldo goal to his left foot instead of his right. All enclosing scopes reflect that correction.
+
+## Baseline — 21 September 2026
 
 Dataset `2026.09.21.1`, stored in `src/data/football.json`. This release replaces the previous end-of-2024 snapshot. It is a dated, reviewed dataset, not an automatic live feed.
 
@@ -58,13 +73,13 @@ years to synthesize a season, or mix this review's counts into the older baselin
 
 ## Honours
 
-[Trophy register](https://www.messivsronaldo.app/honours-and-achievements/) reviewed September 21, 2026. The interface separates domestic league titles, the Supporters' Shield, MLS Cup, conference championship, senior national-team trophies, youth/Olympic awards and participation exceptions. These different achievements are not presented as interchangeable measures. The 2026 Ballon d'Or has not yet been awarded at this cutoff; the award chart ends with the latest completed edition, 2025.
+[Trophy register](https://www.messivsronaldo.app/honours-and-achievements/) reviewed December 13, 2026. The interface separates domestic league titles, the Supporters' Shield, MLS Cup, conference championship, senior national-team trophies, youth/Olympic awards and participation exceptions. These different achievements are not presented as interchangeable measures. The 2026 Ballon d'Or has not yet been awarded at this cutoff; the award chart ends with the latest completed edition, 2025.
 
 ## Validation and maintenance
 
 Unit tests check career = club + country; every year's same-scope aggregation; all 25 years against career goals, assists, appearances and minutes; club-by-club totals; scoring partitions; conversion formulas; source references; and UEFA's distinct assist definition.
 
-After future matches, update `src/data/football.json` from reviewed evidence, update its `asOf`, `reviewedAt` and `version`, reconcile the year and club rows, and update the source register and any editorial milestone text. Run `npm test`, lint, production build and browser tests before publishing. Changing only the date would misrepresent freshness.
+Add reviewed matches after the baseline to `src/data/reviewed-matches.json` and update `reviewedAt` and `version` in `src/data/football.json`. Advance `asOf` only when rolling the entire baseline forward. Remove any newly incorporated records from the reviewed file during that rollover. The public read merges stored admin records by fixture so reimporting a reviewed game counts it once. An explicit correction takes precedence and removing it restores the reviewed result. Review the separate club season against the same match IDs and exclude internationals.
 
 A supported provider integration with suitable coverage and publication rights is still needed for automatic ongoing updates. No such integration or commercial data permission is implied by this source register.
 

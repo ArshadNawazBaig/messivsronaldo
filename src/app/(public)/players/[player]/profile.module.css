@@ -1,28 +1,32 @@
 .page {
   --profile-accent: var(--messi);
+  --portrait-center: 17%;
   --profile-button: #047d80;
   --stripe: linear-gradient(112deg, #096065, var(--profile-button) 58%, #0a555c);
 }
 .page[data-player='ronaldo'] {
   --profile-accent: var(--ronaldo);
+  --portrait-center: 83%;
   --profile-button: #d6195c;
   --stripe: linear-gradient(112deg, #b01350, var(--profile-button) 45%, #80143b);
 }
-.page .otherPlayer, .nationality, .page .compareButton {
+.nationality, .page .compareButton {
   display:flex;
   align-items:center;
   gap:10px;
 }
-.page .otherPlayer {width:fit-content; margin-inline-start:auto; padding-block:10px; color:var(--muted); font-size:12px}
-.page .otherPlayer:hover {color:var(--text)}
 .hero {container-type: inline-size; overflow: clip}
 .heroStage {
   position:relative; isolation:isolate;
   display:flex; align-items:center; justify-content:space-between;
   padding:12px 0 22px;
-  background:radial-gradient(ellipse at 83% 60%,color-mix(in srgb,var(--profile-accent) 12%, transparent), transparent 62%);
+  background:radial-gradient(ellipse at var(--portrait-center) 60%,color-mix(in srgb,var(--profile-accent) 12%, transparent), transparent 62%);
 }
-.heroCopy {text-align:left}
+.page[data-player='messi'] .heroStage {flex-direction:row-reverse}
+.page[data-player='messi'] .heroCopy {text-align:right}
+.page[data-player='messi'] .nationality {justify-content:flex-end}
+.page[data-player='messi'] .compareButton {margin-inline-start:auto}
+.page[data-player='messi'] .portrait span {left:87%;right:auto}
 .portrait {position:relative; width:min(28%,206px); flex:none}
 .portrait:before { content:""; position:absolute; inset:-5% -50%; background:radial-gradient(circle,#9cb7ca42 .8px,transparent 1px) 0 0/7px 7px;mask-image:radial-gradient(ellipse,black,transparent 69%);z-index:-1}
 .portrait span {position:absolute;right:91%;top:0;font:italic 800 min(28cqw,270px)/1 var(--font-score); color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--profile-accent) 28%, transparent);letter-spacing:-.05em;z-index:-1}
@@ -56,7 +60,6 @@
 .summaryStats dt {font-size:11px;line-height:1.4;letter-spacing:.08em;font-weight:650;text-transform:uppercase}
 .summaryStats dd {order:-1;margin:0;font:820 clamp(24px,6cqw,54px)/1 var(--font-score);letter-spacing:-.03em}
 @media(max-width:720px) {
-  .page .otherPlayer {font-size:11px}
   .heroStage {padding:18px 0 24px;gap:4%}
   .portrait {width:38%}
   .portrait span {display:none}

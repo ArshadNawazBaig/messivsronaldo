@@ -55,7 +55,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...playerEntity(player, siteUrl), mainEntityOfPage: { "@id": `${siteUrl}/players/${player}#webpage` }, birthDate: p.born, nationality: { "@type": "Country", name: p.country }, image: `${siteUrl}${portrait.src}`, url: `${siteUrl}/players/${player}` }) }} />
 
     <PageContext path={`/players/${player}`} title={p.name} players={[player]} mainEntityId={`${siteUrl}/players/${player}#person`} breadcrumbs={[{ path: "/", name: "Overview" }, { path: `/players/${player}`, name: p.name }]} />
-    <Link className={styles.otherPlayer} href={`/players/${player === "messi" ? "ronaldo" : "messi"}`}>{other.name}<ArrowRight size={14} aria-hidden="true" /></Link>
 
     <header className={styles.hero} id="page-introduction">
       <div className={styles.heroStage}>
