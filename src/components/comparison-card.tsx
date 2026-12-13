@@ -10,12 +10,14 @@ import {
   displayModes,
   formatStat,
   hasFullCoverage,
+  withComparisonPrecision,
 } from "@/lib/comparison-display";
 import { players, type GoalMode, type Metric, type Pair, type PlayerId, type ScopeId } from "@/lib/football";
 import type { StatImage } from "@/lib/stat-image";
 import { StatImageButton } from "./admin-stat-export";
 import { AppImage } from "./app-image";
 import { useFootballData } from "./data-provider";
+import { ComparisonMetrics, StatLeader } from "./comparison-metrics";
 import { StatsSheet } from "./stats-sheet";
 import Link from "./public-link";
 import styles from "./comparison-card.module.css";
@@ -49,10 +51,11 @@ function StatLine({ metric, label, incomplete }: { metric: Metric; label: string
     </span>
   );
   return (
-    <div className={styles.metric}>
+    <div className={styles.metric} data-stat={metric.id}>
       <strong>
         <span className="sr-only">Messi </span>
         {formatStat(messi, metric.decimals)}
+        <StatLeader metric={metric} player="messi" />
       </strong>
       {bar("messi")}
       <span className={styles.metricName}>
@@ -62,50 +65,9 @@ function StatLine({ metric, label, incomplete }: { metric: Metric; label: string
       {bar("ronaldo")}
       <strong>
         <span className="sr-only">Ronaldo </span>
+        <StatLeader metric={metric} player="ronaldo" />
         {formatStat(ronaldo, metric.decimals)}
       </strong>
-    </div>
-  );
-}
-
-export function MetricCoverage({ metric }: { metric: Metric }) {
-  const label = coverageLabel(metric.coverage);
-  return label ? <small className="metric-coverage">{label}</small> : null;
-}
-
-function DetailTable({ metrics, mode }: { metrics: Metric[]; mode: GoalMode }) {
-  return (
-    <div className={styles.table}>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Messi</th>
-            <th scope="col">{displayModes[mode]}</th>
-            <th scope="col">Ronaldo</th>
-          </tr>
-        </thead>
-        <tbody>
-          {metrics.map((metric) => (
-            <tr key={metric.id}>
-              <td className="metric-number">
-                {formatStat(metric.values.messi, metric.decimals)}
-                {metric.unit}
-              </td>
-              <th scope="row">
-                {metric.label}
-                <MetricCoverage metric={metric} />
-              </th>
-              <td className="metric-number">
-                {formatStat(metric.values.ronaldo, metric.decimals)}
-                {metric.unit}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Link href="/methodology">
-        Counting rules <ChevronRight size={14} />
-      </Link>
     </div>
   );
 }
@@ -198,7 +160,7 @@ export function ComparisonCard({
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const { scopes, baselineDate } = useFootballData();
   const scope = scopes[scopeId];
-  const metrics = comparisonMetrics(scope, mode, baselineDate);
+  const metrics = comparisonMetrics(scope, mode, baselineDate).map(withComparisonPrecision);
   const [title, subtitle] = titles[scopeId];
   const [info, setInfo] = useState(false);
   const rate = mode !== "total";
@@ -216,16 +178,15 @@ export function ComparisonCard({
   const block = (player: PlayerId, key: "goals" | "assists" | "appearances") => {
     const apps = key === "appearances";
     const label = apps ? "Apps" : key === "goals" ? "Goals" : "Assists";
-    const value = apps
-      ? scope.appearances[player]
-      : metrics.find((metric) => metric.id === key)?.values[player];
+    const metric = apps ? undefined : metrics.find(item => item.id === key);
+    const value = apps ? scope.appearances[player] : metric?.values[player];
+    const number = formatStat(value ?? null, metric?.decimals);
     const units = rate && !apps;
     const compact = key === "assists" ? "Ast" : "Goals";
     return (
       <div key={player + key} className={styles[key]} data-stat={key} data-player={player}>
-        <b className={key === "goals" && value != null && value >= 1000 ? styles.fourDigits : undefined}>
-          {formatStat(value ?? null, units ? 2 : 0)}
-        </b>
+        {metric && <StatLeader metric={metric} player={player} />}
+        <b className={number.length >= 5 ? styles.longNumber : undefined}>{number}</b>
         <span className="sr-only">
           {players[player].short} {apps ? "appearances" : label}
           {units ? " per " + suffix : ""}
@@ -264,7 +225,14 @@ export function ComparisonCard({
       ))}
     </div>
   );
-  const table = children ?? <DetailTable metrics={metrics} mode={mode} />;
+  const table = children ?? (
+    <div className={styles.table}>
+      <ComparisonMetrics scope={scope} mode={mode} cards />
+      <Link href="/methodology">
+        Counting rules <ChevronRight size={14} />
+      </Link>
+    </div>
+  );
   const buttonLabel = <>All stats <ChevronRight size={16} aria-hidden="true" /></>;
   const buttonStyle = `football-hover ${styles.detailButton}`;
   return (

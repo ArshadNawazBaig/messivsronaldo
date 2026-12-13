@@ -44,6 +44,8 @@
   box-shadow: 0 4px 12px #0000000c;
 }
 .card {
+  --messi-score: linear-gradient(103deg, #075056 0%, #086c70 28%, #008f94 63%, #00b3b5 100%);
+  --ronaldo-score: linear-gradient(103deg, #f52272 0%, #d81760 40%, #aa174f 73%, #781337 100%);
   padding: 24px 28px 20px;
 }
 .cardHead,
@@ -123,12 +125,12 @@
   width: calc(50% + 9px);
   inset: 0 auto 0 0;
   clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
-  background: linear-gradient(103deg, #075056 0%, #086c70 28%, #008f94 63%, #00b3b5 100%);
+  background: var(--messi-score);
 }
 .figures:after {
   inset: 0 0 0 auto;
   clip-path: polygon(24px 0, 100% 0, 100% 100%, 0% 100%);
-  background: linear-gradient(103deg, #f52272 0%, #d81760 40%, #aa174f 73%, #781337 100%);
+  background: var(--ronaldo-score);
 }
 .figures > div {
   position: relative;
@@ -182,18 +184,35 @@
   letter-spacing: 0.112em;
   line-height: 1.25;
 }
+.figures :global(.leader-mark),
+.metric :global(.leader-mark) {
+  color: var(--accent);
+}
+.figures :global(.leader-mark) {
+  position: absolute;
+  top: clamp(3px, 1cqw, 8px);
+  right: clamp(2px, .75cqw, 7px);
+  filter: drop-shadow(0 1px 1px #0005);
+}
+.figures [data-stat] :global(.leader-mark) svg {
+  width: clamp(10px, 2cqw, 16px);
+  height: auto;
+}
 .breakdown {
   margin: 15px 0;
 }
 .metric {
   display: grid;
   align-items: center;
-  grid-template-columns: 62px 1fr 182px 1fr 62px;
+  grid-template-columns: 65px 1fr 182px 1fr 65px;
   gap: 14px;
   text-align: center;
   height: 36px;
 }
 .metric strong {
+  display: flex;
+  align-items: center;
+  gap: .28em;
   font-family: var(--font-score), sans-serif;
   font-size: 17px;
   font-weight: 800;
@@ -202,7 +221,14 @@
   font-variant-numeric: tabular-nums;
 }
 .metric strong:last-child {
-  text-align: right;
+  justify-content: flex-end;
+}
+.metric strong :global(.leader-mark) {
+  font-size: inherit;
+}
+.metric strong :global(.leader-mark) svg {
+  width: .78em;
+  height: auto;
 }
 .metricName {
   font-size: 13.5px;
@@ -369,7 +395,7 @@
     padding: 21px 22px 18px;
   }
   .metric {
-    grid-template-columns: 55px 1fr 150px 1fr 55px;
+    grid-template-columns: 65px 1fr 150px 1fr 65px;
   }
   .countdown {
     gap: 25px;
@@ -413,9 +439,17 @@
     grid-template-columns: 15fr 15fr 20fr 20fr 15fr 15fr;
   }
   .figures > div {
-    height: clamp(69px, 13.3vw, 90px);
+    height: auto;
+    min-height: 70px;
+    padding-top: clamp(21px, 4.25cqw, 29px);
     gap: 5px;
     padding-bottom: 13px;
+  }
+  .figures :global(.leader-mark) {
+    top: clamp(5px, 1cqw, 7px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
   }
   .figures > div:before {
     transform: skewX(-10deg);
@@ -448,7 +482,7 @@
     margin: 11px 0;
   }
   .metric {
-    grid-template-columns: 45px 1fr 134px 1fr 45px;
+    grid-template-columns: 57px 1fr 134px 1fr 57px;
     gap: 8px;
     height: 32px;
   }
@@ -543,7 +577,6 @@
   .figures > div {
     padding-bottom: clamp(10px, 2.78vw, 14px);
     gap: 6px;
-    height: clamp(60px, 16.75vw, 83px);
   }
   .figures:before,
   .figures:after {
@@ -588,7 +621,7 @@
     margin: 9px 0;
   }
   .metric {
-    grid-template-columns: 40px 1fr 115px 1fr 40px;
+    grid-template-columns: 54px 1fr 115px 1fr 54px;
     gap: 6px;
     height: 31px;
   }
@@ -675,7 +708,7 @@
     letter-spacing: 0.01em;
   }
   .metric {
-    grid-template-columns: 35px 1fr 104px 1fr 35px;
+    grid-template-columns: 49px 1fr 104px 1fr 49px;
     gap: 5px;
   }
   .metric strong {
@@ -726,9 +759,6 @@
 .figures span {
   white-space: nowrap;
 }
-.figures .goals b.fourDigits {
-  font-size: min(6.55cqw, 58px);
-}
 .figures .smallLabel {
   display: none;
 }
@@ -745,6 +775,12 @@
   .figures .goals:has(.smallLabel) b {
     font-size: 7.5cqw;
   }
+  .figures .assists b.longNumber {
+    font-size: 4.75cqw;
+  }
+}
+.figures .goals b.longNumber {
+  font-size: min(5.95cqw, 53px);
 }
 .details summary {
   list-style: none;
@@ -766,41 +802,8 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.table {
-  margin-top: 20px;
-}
-.tools + .table {
-  margin-top: 10px;
-}
-.table table {
-  border-collapse: collapse;
-  width: 100%;
-  table-layout: fixed;
-  text-align: center;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.table th,
-.table td {
-  padding: 9px 4px;
-  border-bottom: 1px solid var(--border);
-}
-.table th:nth-child(2) {
-  width: 54%;
-  font-weight: 500;
-}
-.table thead th {
-  font-weight: 700;
-}
-.table tr > :first-child {
-  color: var(--messi);
-}
-.table tr > :last-child {
-  color: var(--ronaldo);
-}
-.table small {
-  display: block;
-  color: var(--muted);
+.details .table {
+  margin-top: 12px;
 }
 .table a {
   display: inline-flex;
@@ -808,11 +811,6 @@
   gap: 4px;
   margin-top: 18px;
   font-size: 13px;
-}
-@media (max-width: 580px) {
-  .table table {
-    font-size: 12px;
-  }
 }
 
 .focusScore {

@@ -27,7 +27,30 @@ test("the first card follows the selected competition and preserves appearances 
   await expect(page.getByRole("button", { name: "Options", exact: true })).toBeVisible();
 });
 
-test("the stacked comparisons have independent units and full-screen tables", async ({ page, request }) => {
+test("comparison card stars follow the selected units and mark both players on ties", async ({ page }) => {
+  await page.goto("/");
+  const career = primaryCard(page);
+  const stars = (id: string) => career.locator(`[data-stat="${id}"]`).getByRole("img");
+  await expect(stars("goals")).toHaveAccessibleName(/Ronaldo leads goals/);
+  await expect(stars("assists")).toHaveAccessibleName(/Messi leads assists/);
+  await expect(stars("appearances")).toHaveCount(0);
+  await expect(stars("contributions")).toHaveAccessibleName(/Messi leads goals \+ assists/);
+  await expect(stars("non-penalty-goals")).toHaveAccessibleName(/Messi leads non-penalty goals/);
+  await expect(stars("hatTricks")).toHaveAccessibleName(/Ronaldo leads hat-tricks/);
+
+  await career.getByRole("button", { name: "Per 90" }).click();
+  await expect(stars("goals")).toHaveAccessibleName(/Messi leads goals/);
+  await expect(stars("hatTricks")).toHaveAccessibleName(/Messi leads hat-tricks/);
+  const worldCup = page.locator('[data-comparison-card="world-cup"]');
+  await expect(worldCup.getByRole("img", { name: /is tied for hat-tricks/ })).toHaveCount(2);
+
+  const meetings = page.locator('[data-comparison-card="head-to-head"]');
+  await meetings.getByRole("button", { name: "Per 90" }).click();
+  await expect(meetings.locator('[data-stat="goals"] b')).toHaveText(["0.630", "0.629"]);
+  await expect(meetings.locator('[data-stat="goals"][data-player="messi"]').getByRole("img")).toBeVisible();
+});
+
+test("the stacked comparisons have independent units and full-screen stats", async ({ page, request }) => {
   const { comparison } = await (await request.get("/api/comparison/club")).json();
   await page.goto("/");
   const career = primaryCard(page);
@@ -42,15 +65,58 @@ test("the stacked comparisons have independent units and full-screen tables", as
   const trigger = club.getByRole("button", { name: "All stats for Club career" });
   await trigger.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Club career stats" });
-  await expect(sheet.getByRole("columnheader", { name: "Per 90" })).toBeVisible();
+  const values = sheet.locator('[data-metric="goals"] .metric-number');
+  await expect(sheet.getByRole("button", { name: "Per 90" })).toHaveAttribute("aria-pressed", "true");
+  await expect(values).toHaveText(["messi", "ronaldo"].map(id => (90 * comparison.goals[id] / comparison.minutes[id]).toFixed(2)));
   await expect(career.getByRole("table")).toBeHidden();
   await sheet.getByRole("button", { name: "Totals" }).click();
-  await expect(sheet.getByRole("columnheader", { name: "Totals" })).toBeVisible();
+  await expect(values).toHaveText([String(comparison.goals.messi), String(comparison.goals.ronaldo)]);
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(trigger).toBeFocused();
   await expect(club.locator('[data-stat="goals"] b')).toHaveText([String(comparison.goals.messi), String(comparison.goals.ronaldo)]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("stats cards keep paired values, names and leader stars together at each screen size", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const sheet = await showStats(page);
+  await page.evaluate(() => document.fonts.ready);
+  const cards = sheet.locator("tr[data-metric]");
+  const firstEight = await cards.evaluateAll(rows => rows.slice(0, 8).map(row => row.getAttribute("data-metric")));
+  expect(firstEight).toEqual([
+    "goals", "assists", "appearances", "minutes",
+    "goals-per-game", "minutes-per-goal", "minutes-per-contribution", "hatTricks",
+  ]);
+  const card = (id: string) => sheet.locator(`[data-metric="${id}"]`);
+  await expect(card("goals").getByRole("img", { name: /Ronaldo leads goals/ })).toBeVisible();
+  await expect(card("assists").getByRole("img", { name: /Messi leads assists/ })).toBeVisible();
+  await expect(card("minutes").getByRole("img")).toHaveCount(0);
+  await expect(card("appearances").getByRole("img")).toHaveCount(0);
+  const interval = card("minutes-per-contribution");
+  await expect(interval.locator(".metric-number")).toHaveText(["71.6", "88.2"]);
+  await expect(interval.getByRole("img", { name: /Messi leads .*lower is better/ })).toBeVisible();
+  for (const [width, columns] of [[320, 2], [390, 2], [768, 3], [1280, 4]]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await cards.evaluateAll(rows => {
+      const top = rows[0].getBoundingClientRect().top;
+      return {
+        columns: rows.filter(row => row.getBoundingClientRect().top === top).length,
+        fits: rows.every(row => {
+          const cells = [...row.querySelectorAll("td")];
+          const [left, right] = cells.map(cell => cell.getBoundingClientRect());
+          return left.right <= right.left && left.top === right.top && left.left >= 0 && right.right <= innerWidth &&
+            cells.every((cell, i) => cell.textContent?.includes(i === 0 ? "Messi" : "Ronaldo") &&
+              cell.scrollWidth <= cell.clientWidth + 1);
+        }),
+      };
+    });
+    expect(layout, String(width)).toEqual({ columns, fits: true });
+  }
+  await sheet.getByRole("button", { name: "Goal types & set pieces" }).click();
+  await expect(interval).toHaveCount(0);
+  await expect(card("hatTricks")).toBeVisible();
 });
 
 test("All stats fills the viewport, scrolls independently and returns to its trigger", async ({ page }) => {
@@ -70,7 +136,7 @@ test("All stats fills the viewport, scrolls independently and returns to its tri
     const area = sheet.getByRole("region", { name: "Statistics", exact: true });
     await area.evaluate(el => { el.scrollTop = el.scrollHeight; });
     expect(await area.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-    await expect(area.getByRole("columnheader").first()).toBeInViewport();
+    await expect(area.locator("tr[data-metric]").last()).toBeInViewport();
     await expect(sheet.getByText("Share on Social", { exact: true })).toBeInViewport();
     await close.click();
     await expect(sheet).toBeHidden();
@@ -195,13 +261,11 @@ test("scores, secondary totals, details and inline digits share the numeric font
   expect(scoreFamily).toMatch(/^["']?Exo 2["']?,/);
   await expect(card.locator("strong").first()).toHaveCSS("font-family", scoreFamily);
   await expect(card.locator("#statistics")).toHaveCSS("border-top-width", "0px");
-  const table = card.locator(".stats-table");
-  const column = table.getByRole("columnheader", { name: /^career$/i });
-  await expect(column).toHaveCSS("text-align", "center");
+  const table = card.getByRole("table");
   await expect(table.getByRole("rowheader").first()).toHaveCSS("text-align", "center");
   const primaryNumber = table.locator(".metric-number").first();
   await expect(primaryNumber).toHaveCSS("font-family", scoreFamily);
-  await expect(primaryNumber).toHaveCSS("font-size", await page.evaluate(() => innerWidth <= 580 ? "12px" : "14px"));
+  expect(await primaryNumber.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(21);
   const typography = await primaryNumber.evaluate(el => {
     const properties = ["font-family", "font-weight", "font-size", "line-height", "letter-spacing"];
     return Object.fromEntries(properties.map(property => [property, getComputedStyle(el).getPropertyValue(property)]));
@@ -209,7 +273,7 @@ test("scores, secondary totals, details and inline digits share the numeric font
   await page.getByRole("button", { name: "Close statistics" }).click();
   const clubCard = page.locator('[data-comparison-card="club"]');
   await clubCard.getByRole("button", { name: "All stats for Club career" }).click();
-  const clubNumber = clubCard.locator("tbody td").first();
+  const clubNumber = clubCard.locator(".metric-number").first();
   await expect(clubNumber).toBeVisible();
   for (const [property, value] of Object.entries(typography)) {
     await expect(clubNumber).toHaveCSS(property, value);

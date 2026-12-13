@@ -3,8 +3,9 @@ import { StatImageButton } from "@/components/admin-stat-export";
 import { useFootballData } from "@/components/data-provider";
 import { GoalRace } from "./goal-race";
 import { comparisonFocus, type FocusMetric } from "@/lib/comparison-focus";
-import { AdditionalCard, ComparisonCard, FeaturedStat, MetricCoverage } from "./comparison-card";
-import { comparisonHash, comparisonMetrics, coverageLabel, displayModes, formatStat } from "@/lib/comparison-display";
+import { AdditionalCard, ComparisonCard, FeaturedStat } from "./comparison-card";
+import { ComparisonMetrics } from "./comparison-metrics";
+import { comparisonHash, coverageLabel } from "@/lib/comparison-display";
 
 import { ComparisonChart } from "@/components/record-charts";
 import { PenaltyCoverage } from "@/components/penalty-coverage";
@@ -20,17 +21,13 @@ import {
   Globe2,
   Info,
   ShieldCheck,
-  Star,
 } from "lucide-react";
 import {
   getGoalValues,
   isScope,
-  players,
   scopeIds,
   type GoalMode,
   type MetricGroup,
-  type Metric,
-  type PlayerId,
   type ScopeId,
 } from "@/lib/football";
 
@@ -170,12 +167,6 @@ export function Comparison({
       </div>
     </div>
   );
-  const tableMetrics = comparisonMetrics(scope, mode, baselineDate)
-    .filter(
-      (m) =>
-        (group === "all" || m.group === group) && (!onlyDifferences || m.values.messi !== m.values.ronaldo)
-    )
-    .sort((a, b) => Number(b.id === focusMetric) - Number(a.id === focusMetric));
   const heading = focus ? focus.label : `${scope.shortLabel} statistics`;
   const shareHash = comparisonHash(scopeId, mode, group, onlyDifferences);
   const renderStats = (inSheet: boolean) => (
@@ -207,97 +198,14 @@ export function Comparison({
           </button>
         ))}
       </div>
-      {mode !== "total" && (
-        <p className="rate-explanation">
-          {displayModes[mode]} rates use the full sample. Categories with incomplete match coverage are
-          omitted.
-        </p>
-      )}
-      <div className="comparison-legend">
-        <span>
-          <Star size={13} fill="currentColor" aria-hidden="true" />
-          Leads this stat
-        </span>
-        <span>Both starred = tied</span>
-        {mode === "total" && <span>Lower minutes per goal is better</span>}
-      </div>
-      <div className="stats-table-wrap">
-        <table className="stats-table">
-          <caption className="sr-only">{`${scope.label}: Messi versus Ronaldo. Our methodology explains the counting rules.`}</caption>
-          <thead>
-            <tr>
-              <th className="messi-text" scope="col">
-                <span className="legend-dot messi-dot" />
-                LIONEL MESSI
-              </th>
-              <th scope="col">{mode !== "total" ? displayModes[mode] : scope.shortLabel.toUpperCase()}</th>
-              <th className="ronaldo-text" scope="col">
-                CRISTIANO RONALDO
-                <span className="legend-dot ronaldo-dot" />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {!tableMetrics.length && (
-              <tr>
-                <td colSpan={3}>
-                  {onlyDifferences
-                    ? "No differences to show. Try including tied statistics."
-                    : mode !== "total"
-                    ? "There is no complete sample for these rates. Select Totals to see the available records."
-                    : "No records are available for this category."}
-                </td>
-              </tr>
-            )}
-            {tableMetrics.map((m) => {
-              const max = Math.max(m.values.messi, m.values.ronaldo) || 1;
-              return (
-                <tr key={m.id}>
-                  <td>
-                    <div className="metric-number messi-text">
-                      {formatStat(m.values.messi, m.decimals)}
-                      {m.unit}
-                      <StatLeader metric={m} player="messi" />
-                    </div>
-                    <div className="stat-track">
-                      <span className="messi-bar" style={{ width: `${(m.values.messi / max) * 100}%` }} />
-                    </div>
-                  </td>
-                  <th scope="row">
-                    <span className="metric-label">
-                      {m.label}
-                      <MetricCoverage metric={m} />
-                    </span>
-                    <StatImageButton
-                      stat={{
-                        title: mode !== "total" ? m.label + " · " + displayModes[mode] : m.label,
-                        context: scope.label,
-                        values: m.values,
-                        decimals: m.decimals,
-                        unit: m.unit,
-                        lowerIsBetter: m.lowerIsBetter,
-                        date:
-                          m.updatedThrough ?? (m.group === "scoring" ? baselineDate : scope.updatedThrough),
-                        note: m.coverage ?? scope.period,
-                      }}
-                    />
-                  </th>
-                  <td>
-                    <div className="metric-number ronaldo-text">
-                      <StatLeader metric={m} player="ronaldo" />
-                      {formatStat(m.values.ronaldo, m.decimals)}
-                      {m.unit}
-                    </div>
-                    <div className="stat-track">
-                      <span className="ronaldo-bar" style={{ width: `${(m.values.ronaldo / max) * 100}%` }} />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ComparisonMetrics
+        scope={scope}
+        mode={mode}
+        cards={inSheet}
+        group={group}
+        onlyDifferences={onlyDifferences}
+        focusMetric={focusMetric}
+      />
       <div className="stats-footnote">
         <span>
           <ShieldCheck size={14} />
@@ -429,24 +337,6 @@ export function Comparison({
         </>
       )}
     </section>
-  );
-}
-function StatLeader({ metric, player }: { metric: Metric; player: PlayerId }) {
-  const other = player === "messi" ? "ronaldo" : "messi";
-  const value = metric.values[player];
-  const otherValue = metric.values[other];
-  const tied = value === otherValue;
-  const leads = metric.lowerIsBetter ? value < otherValue : value > otherValue;
-  if (!tied && !leads) return null;
-  const description = `${players[player].short} ${
-    tied ? "is tied for" : "leads"
-  } ${metric.label.toLowerCase()}${
-    tied ? "" : metric.lowerIsBetter ? " (lower is better)" : " (higher value)"
-  }`;
-  return (
-    <span className="leader-mark" role="img" aria-label={description} title={description}>
-      <Star size={14} fill="currentColor" strokeWidth={1.6} aria-hidden="true" />
-    </span>
   );
 }
 export function ExploreCards() {

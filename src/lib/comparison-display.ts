@@ -49,6 +49,55 @@ export function comparisonMetrics(scope: Scope, mode: GoalMode, baselineDate: st
     }));
 }
 
+const featuredSheetMetrics = [
+  "goals", "assists", "appearances", "minutes",
+  "goals-per-game", "minutes-per-goal", "minutes-per-contribution", "hatTricks",
+];
+
+export function withComparisonPrecision(metric: Metric): Metric {
+  const { messi, ronaldo } = metric.values;
+  if (!metric.decimals || messi === ronaldo) return metric;
+  // A single leader star should not sit beside two apparently identical rates.
+  let decimals = metric.decimals;
+  while (decimals < 4 && formatStat(messi, decimals) === formatStat(ronaldo, decimals)) decimals++;
+  return decimals === metric.decimals ? metric : { ...metric, decimals };
+}
+
+// The sheet leads with the same eight comparisons wherever the data permits.
+// Use the unrounded totals, never the already normalized per-game or per-90 values.
+export function sheetMetrics(metrics: Metric[]): Metric[] {
+  const minutes = metrics.find(metric => metric.id === "minutes");
+  if (!minutes) return metrics.map(withComparisonPrecision);
+  const contributions = metrics.find(metric => metric.id === "contributions");
+  const rows = metrics.map(metric =>
+    metric.id === "goals-per-game" ? { ...metric, label: "Goals per game" } : metric
+  );
+  if (
+    contributions && contributions.values.messi > 0 && contributions.values.ronaldo > 0 &&
+    minutes.values.messi > 0 && minutes.values.ronaldo > 0
+  ) {
+    rows.push({
+      id: "minutes-per-contribution",
+      label: "Mins per goal/assist",
+      values: {
+        messi: minutes.values.messi / contributions.values.messi,
+        ronaldo: minutes.values.ronaldo / contributions.values.ronaldo,
+      },
+      source: [...new Set([...minutes.source, ...contributions.source])],
+      explanation: "Minutes played divided by the sum of goals and assists.",
+      group: "overview",
+      decimals: 1,
+      derived: true,
+      lowerIsBetter: true,
+    });
+  }
+  const rank = (metric: Metric) => {
+    const index = featuredSheetMetrics.indexOf(metric.id);
+    return index === -1 ? featuredSheetMetrics.length : index;
+  };
+  return rows.sort((a, b) => rank(a) - rank(b)).map(withComparisonPrecision);
+}
+
 export const displayModes = { total: "Totals", "per-90": "Per 90", "per-game": "Per game" };
 
 export function formatStat(value: number | null, decimals = 0) {

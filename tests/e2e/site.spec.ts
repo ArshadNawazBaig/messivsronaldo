@@ -133,7 +133,7 @@ test("comparison changes, plain statistic labels, and share state survive reload
   await expect(goals.first()).toHaveText("129");
   await expect(goals.last()).toHaveText("140");
   await expect(page.getByRole("rowheader", { name: "Assists", exact: true })).toBeVisible();
-  await expect(page.locator(".stats-table tbody button")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: /stats$/i }).locator("tbody button")).toHaveCount(0);
   await expect(page.locator(".source-dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Options", exact: true }).click();
   await page.getByRole("radio", { name: "Goals per appearance", exact: true }).check();

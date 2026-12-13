@@ -5,10 +5,44 @@ import {
   comparisonMetrics,
   coverageLabel,
   formatStat,
+  sheetMetrics,
 } from "../src/lib/comparison-display";
 import { scopes, snapshotDate } from "../src/lib/data";
 
 const { career } = scopes;
+
+test("the sheet shows extra precision only for distinct rates that look tied", () => {
+  const rate = { ...career.metrics[0], decimals: 2 };
+  const rows = sheetMetrics([
+    { ...rate, values: { messi: 0.053, ronaldo: 0.049 } },
+    { ...rate, values: { messi: 0.053, ronaldo: 0.053 } },
+    { ...rate, values: { messi: 0.792, ronaldo: 0.733 } },
+  ]);
+  assert.deepEqual(rows.map(row => row.decimals), [3, 2, 2]);
+});
+
+test("the sheet derives minutes per contribution from each player's totals without changing the source", () => {
+  const totals = structuredClone(career.metrics);
+  const minutes = totals.find(row => row.id === "minutes")!;
+  const contributions = totals.find(row => row.id === "contributions")!;
+  minutes.values = { messi: 900, ronaldo: 1210 };
+  contributions.values = { messi: 14, ronaldo: 15 };
+  const source = structuredClone(totals);
+  const interval = (rows: typeof totals) => sheetMetrics(rows).find(row => row.id === "minutes-per-contribution");
+  const metric = interval(totals)!;
+  assert.equal(metric.lowerIsBetter, true);
+  assert.deepEqual(metric.values, { messi: 900 / 14, ronaldo: 1210 / 15 });
+  assert.equal(formatStat(metric.values.messi, metric.decimals), "64.3");
+  assert.deepEqual(totals, source);
+  contributions.values.messi = 0;
+  assert.equal(interval(totals), undefined);
+  contributions.values.messi = 14;
+  minutes.values.ronaldo = 0;
+  assert.equal(interval(totals), undefined);
+  for (const mode of ["per-game", "per-90"] as const) {
+    assert.equal(interval(comparisonMetrics(career, mode, snapshotDate)), undefined);
+  }
+});
 
 test("coverage labels flag missing records without repeating update dates", () => {
   assert.equal(coverageLabel(), undefined);
