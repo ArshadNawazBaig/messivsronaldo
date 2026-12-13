@@ -63,7 +63,7 @@ test("comparison artwork supports stat exploration, custom order and a matching 
   const explorer = dialog.getByRole("button", { name: "Explore poster statistics" });
   await explorer.focus();
   await page.keyboard.press("Enter");
-  await expect(dialog.getByRole("status", { name: "Goals", exact: true })).toContainText("48 more for Ronaldo");
+  await expect(dialog.getByRole("status", { name: "Goals", exact: true })).toContainText("51 more for Ronaldo");
   await page.keyboard.press("ArrowDown");
   await expect(dialog.getByRole("status", { name: "Games played", exact: true })).toContainText("Games played");
   await expect(dialog.getByRole("img")).toHaveAttribute("src", imageUrl!);

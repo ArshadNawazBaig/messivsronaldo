@@ -1445,65 +1445,6 @@ dialog::backdrop {
   right: 15px;
   top: 15px;
 }
-.search-dialog {
-  max-width: 590px;
-  width: calc(100% - 32px);
-  margin-top: 15vh;
-}
-.dialog-search-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 15px 18px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-}
-.dialog-search-row input {
-  background: transparent;
-  border: 0;
-  outline: none !important;
-  width: 100%;
-  font-size: 14px;
-  color: var(--text);
-  padding: 10px 0;
-}
-.search-results {
-  padding: 8px;
-  max-height: 50vh;
-  overflow: auto;
-}
-.search-results > a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px;
-  border-radius: 6px;
-  font-size: 13px;
-}
-.search-results > a > svg {
-  color: var(--muted);
-}
-.search-results > a > svg:last-child {
-  margin-left: auto;
-}
-.search-results > a:hover {
-  background: var(--panel-raised);
-  color: var(--accent);
-}
-.search-dialog-footer {
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  font-size: 10px;
-  color: var(--subtle);
-}
-.no-results {
-  padding: 30px 15px;
-  font-size: 12px;
-  color: var(--muted);
-}
 .inner-page {
   min-height: 70vh;
   padding-top: 47px;
@@ -2859,23 +2800,6 @@ dialog::backdrop {
   .primary-button {
     font-size: 11px;
   }
-  .search-dialog {
-    margin-top: 9vh;
-  }
-  .dialog-search-row {
-    padding: 12px;
-    gap: 10px;
-  }
-  .dialog-search-row input {
-    font-size: 12px;
-  }
-  .search-results > a {
-    font-size: 12px;
-  }
-  .search-dialog-footer {
-    font-size: 8px;
-    padding: 13px;
-  }
   .error-page > span {
     font-size: 80px;
   }
@@ -2893,23 +2817,6 @@ dialog::backdrop {
     transition: none !important;
     animation: none !important;
   }
-}
-.season-controls {
-  padding: 17px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.season-select {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--muted);
-  margin-left: auto;
-}
-.season-controls > .checkbox-label {
-  font-size: 11px;
 }
 .era-summary {
   display: grid;
@@ -2992,19 +2899,6 @@ dialog::backdrop {
   margin-top: 0;
 }
 @media (max-width: 540px) {
-  .season-controls {
-    gap: 13px;
-    padding: 15px;
-  }
-  .season-select {
-    margin-left: 0;
-    flex-basis: 100%;
-    order: 2;
-  }
-  .season-controls > .checkbox-label {
-    font-size: 9px;
-    margin-left: auto;
-  }
   .era-summary {
     gap: 12px;
   }
@@ -3111,24 +3005,6 @@ dialog::backdrop {
 }
 .current-tile strong span + span {
   margin-left: 18px;
-}
-.year-controls {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-.year-controls label {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--muted);
-}
-.year-controls .scope-tabs {
-  flex: 1;
 }
 .year-table-wrap {
   overflow-x: auto;
@@ -3296,16 +3172,6 @@ dialog::backdrop {
   }
   .club-columns {
     grid-template-columns: 1fr;
-  }
-  .year-controls {
-    padding: 14px;
-  }
-  .year-controls .scope-tabs {
-    flex-basis: 100%;
-    overflow: auto;
-  }
-  .year-controls label {
-    flex: 1;
   }
   .year-table th,
   .year-table td {
@@ -3552,36 +3418,11 @@ dialog::backdrop {
 .filter-panel .select-trigger {
   min-width: 220px;
 }
-.year-controls {
-  align-items: flex-end;
-  gap: 16px;
-}
-.year-controls .scope-tabs {
-  align-self: center;
-  min-width: 250px;
-}
 .select-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-}
-.year-controls .select-field {
-  flex: 0 1 215px;
-}
-.year-controls .select-field label {
-  display: block;
-  flex: none;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-}
-.year-controls > .checkbox-label {
-  min-height: 44px;
-  flex: 0 0 auto;
-}
-.season-select {
-  min-width: 210px;
 }
 @keyframes select-reveal {
   from {
@@ -3595,12 +3436,6 @@ dialog::backdrop {
   .comparison-toolbar .extra-scope {
     flex: 1 1 200px;
   }
-  .year-controls .scope-tabs {
-    flex-basis: 100%;
-  }
-  .year-controls .select-field {
-    flex: 1 1 200px;
-  }
 }
 @media (max-width: 600px) {
   .select-trigger {
@@ -3611,24 +3446,11 @@ dialog::backdrop {
     font-size: 10px;
     gap: 6px;
   }
-  .year-controls {
-    gap: 14px;
-  }
-  .year-controls .select-field {
-    flex: 1 1 100%;
-  }
-  .year-controls > .checkbox-label {
-    min-height: 30px;
-  }
   .select-option {
     min-height: 44px;
     font-size: 13px;
   }
   .filter-panel .select-trigger {
-    min-width: 0;
-  }
-  .season-select {
-    width: 100%;
     min-width: 0;
   }
 }

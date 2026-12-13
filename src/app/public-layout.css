@@ -103,7 +103,6 @@
 .site-body .award-chart .chart-container { padding: 16px 0 var(--panel-space); }
 .site-body .award-chart .chart-container svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .site-body .page-container :is(.honour-player,.source-register-card,.club-card,.correction-form,.methodology-status,.notice-card,.legacy-card) { padding-block: var(--panel-space); }
-.site-body .page-container :is(.season-controls,.year-controls) { padding-block: 14px; background: transparent; }
 .site-body :is(.club-columns,.honours-summary,.sources-grid,.story-grid) { gap: 18px; }
 /* Separate the stacked cards; profile pages retain their own multi-column grid. */
 .site-body :where(.club-column) { display: grid; align-content: start; gap: 24px; }

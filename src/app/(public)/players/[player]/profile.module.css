@@ -1,10 +1,12 @@
 .page {
   --profile-accent: var(--messi);
-  --stripe: linear-gradient(112deg, #096065, #047d80 58%, #0a555c);
+  --profile-button: #047d80;
+  --stripe: linear-gradient(112deg, #096065, var(--profile-button) 58%, #0a555c);
 }
 .page[data-player='ronaldo'] {
   --profile-accent: var(--ronaldo);
-  --stripe: linear-gradient(112deg, #b01350, #d6195c 45%, #80143b);
+  --profile-button: #d6195c;
+  --stripe: linear-gradient(112deg, #b01350, var(--profile-button) 45%, #80143b);
 }
 .page .otherPlayer, .nationality, .page .compareButton {
   display:flex;
@@ -16,22 +18,35 @@
 .hero {container-type: inline-size; overflow: clip}
 .heroStage {
   position:relative; isolation:isolate;
-  display:flex; align-items:center; justify-content:center;
-  gap:clamp(24px,9cqw,90px);
-  padding:12px 18px 22px;
-  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--profile-accent) 9%, transparent), transparent 70%);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 0 22px;
+  background:radial-gradient(ellipse at 83% 60%,color-mix(in srgb,var(--profile-accent) 12%, transparent), transparent 62%);
 }
+.heroCopy {text-align:left}
 .portrait {position:relative; width:min(28%,206px); flex:none}
 .portrait:before { content:""; position:absolute; inset:-5% -50%; background:radial-gradient(circle,#9cb7ca42 .8px,transparent 1px) 0 0/7px 7px;mask-image:radial-gradient(ellipse,black,transparent 69%);z-index:-1}
-.portrait span {position:absolute;right:72%;top:0;font:italic 800 min(28cqw,270px)/1 var(--font-score); color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--profile-accent) 28%, transparent);letter-spacing:-.05em;z-index:-1}
-.page[data-player='ronaldo'] .portrait {order:1}
-.page[data-player='ronaldo'] .portrait span {left:79%;right:auto}
+.portrait span {position:absolute;right:91%;top:0;font:italic 800 min(28cqw,270px)/1 var(--font-score); color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb, var(--profile-accent) 28%, transparent);letter-spacing:-.05em;z-index:-1}
 .portrait img {width:100%;height:auto;display:block;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--profile-accent) 10%, transparent))}
 .nationality {font-size:11px; font-weight:700; letter-spacing:.07em;color:var(--muted)}
 .page .hero .name {margin:12px 0 0;font:italic 800 clamp(48px,9.6cqw,94px)/.94 var(--font-headline),sans-serif;text-transform:uppercase; letter-spacing:-.02em; color:var(--text)}
 .name > span {display:block;font-size:55%;color:var(--profile-accent)}
 .biography {text-wrap:balance; margin:12px 0 0; color:var(--muted);font-size:13px;line-height:1.55}
-.page .compareButton {width:fit-content;margin-top:18px}
+.page .compareButton {
+  width:fit-content;
+  min-height:44px;
+  margin-top:18px;
+  padding-inline:18px;
+  border-color:transparent;
+  background:var(--profile-button);
+  color:white;
+  font-weight:700;
+}
+.page .compareButton > svg {color:inherit}
+.page .compareButton:hover {
+  background:color-mix(in srgb,var(--profile-button) 86%,black);
+  border-color:transparent;
+}
+.page .compareButton:focus-visible {outline-color:var(--profile-accent)}
 .careerSummary {padding:20px 26px 24px; border-radius:16px; background:var(--panel);border:1px solid var(--border)}
 .summaryLabel {display:flex; justify-content:space-between;align-items:center; gap:10px;margin-bottom:14px}
 .summaryLabel h2 {font-size:var(--section-heading-size);line-height:1.15}
@@ -42,14 +57,14 @@
 .summaryStats dd {order:-1;margin:0;font:820 clamp(24px,6cqw,54px)/1 var(--font-score);letter-spacing:-.03em}
 @media(max-width:720px) {
   .page .otherPlayer {font-size:11px}
-  .heroStage {padding:18px 0 24px;gap:6%}
-  .portrait {width:34%}
+  .heroStage {padding:18px 0 24px;gap:4%}
+  .portrait {width:38%}
   .portrait span {display:none}
   .nationality {font-size:9px;gap:6px}
-  .heroCopy {width:55%}
+  .heroCopy {width:58%}
   .page .hero .name {font-size:13.7cqw}
   .biography {font-size:11px; margin-top:8px}
-  .page .compareButton {font-size:clamp(10px,3cqw,12px);padding:8px;min-height:36px;gap:6px;margin-top:12px}
+  .page .compareButton {font-size:clamp(11px,3.35cqw,12px);padding:9px 12px;min-height:42px;gap:6px;margin-top:12px}
   .careerSummary {padding:14px 12px;border-radius:14px}
   .summaryLabel {margin-bottom:10px}
   .summaryStats > div {padding:13px 0}

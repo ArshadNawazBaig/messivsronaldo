@@ -10,8 +10,11 @@ const fields = Object.keys(scoringFields) as ScoringField[];
 // The admin ledger can contain the same fixture under a different provider ID.
 // Miami evening kickoffs may land on the following UTC day in the provider feed.
 function sameMatch(a: MatchRecord, b: MatchRecord) {
-  return a.id === b.id || (a.player === b.player && (a.date === b.date ||
-    (a.team === "Inter Miami" && Date.parse(b.date) - Date.parse(a.date) === 86_400_000)));
+  if (a.id === b.id) return true;
+  if (a.player !== b.player) return false;
+  if (a.date === b.date) return true;
+  return a.team === "Inter Miami" && b.team === a.team &&
+    a.opponent === b.opponent && Date.parse(b.date) - Date.parse(a.date) === 86_400_000;
 }
 
 function applyCorrection(reviewed: MatchRecord, stored: MatchRecord): MatchRecord {

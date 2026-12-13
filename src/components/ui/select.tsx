@@ -6,6 +6,7 @@ export interface SelectOption {
     value: string;
     label: string;
     badge?: string;
+    triggerLabel?: string;
     disabled?: boolean;
 }
 interface SelectProps {
@@ -50,7 +51,7 @@ export function Select({ id, name, disabled, label, menuLabel, value, onValueCha
     return <SelectPrimitive.Root name={name} disabled={disabled} value={value} onValueChange={onValueChange}>
     <SelectPrimitive.Trigger id={id} className={`select-trigger ${className}`} aria-label={label}>
       {Icon && <Icon size={16} className="select-leading-icon" aria-hidden="true"/>}
-      <span className="select-value"><SelectPrimitive.Value>{selected?.label}</SelectPrimitive.Value></span>
+      <span className="select-value"><SelectPrimitive.Value>{selected?.triggerLabel ?? selected?.label}</SelectPrimitive.Value></span>
       <SelectPrimitive.Icon className="select-chevron"><ChevronDown size={15} aria-hidden="true"/></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
     <SelectPrimitive.Portal container={portalContainer}>

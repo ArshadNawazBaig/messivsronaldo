@@ -1,4 +1,5 @@
 "use client";
+import { SiteSearch } from "./site-search";
 import { SocialLinks } from "./social-links";
 import { NavigationIcon } from "./ui/navigation-icon";
 import { useFootballData } from "@/components/data-provider";
@@ -193,7 +194,7 @@ function SiteHeader({ pathname, onSearch }: {
             </li>;
         })}
         </ul>
-        <div className="mobile-profile-links"><Link href="/players/messi" onClick={closeNavigation}>Lionel Messi <ArrowUpRight size={14}/></Link><Link href="/players/ronaldo" onClick={closeNavigation}>Cristiano Ronaldo <ArrowUpRight size={14}/></Link></div>
+        <div className="mobile-profile-links"><Link data-heading href="/players/messi" onClick={closeNavigation}>Lionel Messi <ArrowUpRight size={14}/></Link><Link data-heading href="/players/ronaldo" onClick={closeNavigation}>Cristiano Ronaldo <ArrowUpRight size={14}/></Link></div>
       </nav>
     </div>
   </header>;
@@ -204,13 +205,7 @@ export function SiteShell({ children, articleLinks }: {
 }) {
     const { lastUpdatedLabel, lastUpdatedAt } = useFootballData();
     const pathname = usePathname();
-    const allSearchItems = [...searchItems, ...articleLinks];
-    const [query, setQuery] = useState("");
     const [searchOpen, setSearchOpen] = useState(false);
-    const dialog = useRef<HTMLDialogElement>(null);
-    useEffect(() => {
-        if (searchOpen) dialog.current?.showModal();
-    }, [searchOpen]);
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
             if ((event.metaKey || event.ctrlKey) && event.key === "k") {
@@ -236,9 +231,6 @@ export function SiteShell({ children, articleLinks }: {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} The Rivalry. An independent football project.</span><Link className="footer-update" href="/updates"><span>Last updated <time dateTime={lastUpdatedAt}>{lastUpdatedLabel}</time></span><ArrowUpRight size={13} aria-hidden="true"/></Link></div>
       </footer>
     </div>
-    <dialog ref={dialog} className="search-dialog" onClose={() => setSearchOpen(false)} onClick={event => {
-            if (event.target === event.currentTarget)
-                dialog.current?.close();
-        }}>{searchOpen && <div className="search-dialog-inner"><div className="dialog-search-row"><Search size={21}/><input autoComplete="off" placeholder="Players, competitions, stories…" aria-label="Search pages" value={query} onChange={event => setQuery(event.target.value)}/><button className="icon-button" aria-label="Close search" onClick={() => dialog.current?.close()}><X size={19}/></button></div><div className="search-results">{allSearchItems.filter(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(({ href, label }) => <Link href={href} key={href} onClick={() => { dialog.current?.close(); setQuery(""); }}><NavigationIcon href={href} size={19} aria-hidden="true"/><span>{label}</span><ArrowUpRight size={15}/></Link>)}{!allSearchItems.some(item => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())) && <p className="no-results">No matches. Try “goals”, “Messi” or “sources”.</p>}</div><div className="search-dialog-footer">Search players, competitions and articles.<kbd>ESC to close</kbd></div></div>}</dialog>
+    {searchOpen && <SiteSearch items={[...searchItems, ...articleLinks]} onClose={() => setSearchOpen(false)} />}
   </>;
 }

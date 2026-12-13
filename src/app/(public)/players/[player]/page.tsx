@@ -59,15 +59,15 @@ export default async function PlayerPage({ params }: { params: Promise<{ player:
 
     <header className={styles.hero} id="page-introduction">
       <div className={styles.heroStage}>
-        <div className={styles.portrait}>
-          <span aria-hidden="true">{p.number}</span>
-          <Image src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" quality={85} sizes="(max-width: 620px) 34vw, 206px" />
-        </div>
         <div className={styles.heroCopy}>
           <div className={styles.nationality}><span className={`country-flag ${player}`} aria-hidden="true" />{`${p.countryCode} · PLAYER PROFILE`}</div>
           <h1 className={styles.name}><span>{player === "messi" ? "Lionel" : "Cristiano"} </span>{p.short}</h1>
           <p className={styles.biography}>{p.tagline}</p>
           <Link className={`action-button ${styles.compareButton}`} href="/compare">{`Compare with ${other.short}`}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <div className={styles.portrait}>
+          <span aria-hidden="true">{p.number}</span>
+          <Image src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="eager" fetchPriority="high" quality={85} sizes="(max-width: 720px) 38vw, 206px" />
         </div>
       </div>
       <div className={styles.careerSummary}>

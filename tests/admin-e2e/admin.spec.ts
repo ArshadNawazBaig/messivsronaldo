@@ -143,7 +143,7 @@ test("verified free-kick corrections publish through the editor and undo restore
   await visitor.route("**/api/data-version", route => route.continue());
   await visitor.goto("/free-kicks");
   await expect(visitor.locator(".stats-table tbody tr").first()).toContainText("76");
-  await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveText("Earlier records only");
+  await expect(visitor.locator(".stats-table tbody tr").first().locator(".metric-coverage")).toHaveText("Partial coverage");
   await navigate(page,"Match records");
   await page.getByRole("button",{name:"Edit messi match on 2026-09-22"}).click();
   await expect(page.getByLabel("Direct free-kick goals",{exact:true})).toHaveValue("");

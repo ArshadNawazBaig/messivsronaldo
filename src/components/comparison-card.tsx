@@ -118,14 +118,16 @@ function PlayerNames() {
 
 export function FeaturedStat({
   stat,
+  heading,
   scopeId,
   details,
 }: {
   stat: StatImage;
+  heading?: ReactNode;
   scopeId?: ScopeId;
   details?: { appearances: Pair; minutes?: Pair };
 }) {
-  const title = scopeId ? titles[scopeId][0] : stat.context;
+  const title = heading ?? (scopeId ? titles[scopeId][0] : stat.context);
   return (
     <section className={`${styles.card} ${styles.focusCard}`} aria-label={stat.title}>
       <div className={styles.heading}>

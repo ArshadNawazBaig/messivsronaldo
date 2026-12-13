@@ -88,6 +88,7 @@ test("admin writes, formats, uploads, previews, publishes, edits and deletes an 
   expect(await (await visitor.request.get("/sitemap.xml")).text()).toContain(`/insights/${slug}`);
   await publicPage.goto("/insights"); await expect(publicPage.locator(`.editorial-card[href="/insights/${slug}"]`)).toBeVisible();
   await publicPage.getByRole("button", { name: /Search the site/ }).click();
+  await publicPage.getByRole("textbox", { name: "Search pages" }).fill(title);
   await expect(publicPage.locator(`dialog a[href="/insights/${slug}"]`)).toBeVisible();
   await page.getByLabel("Article title", { exact: true }).fill(`${title} revised`);
   await page.getByRole("button", { name: "Save draft", exact: true }).click();

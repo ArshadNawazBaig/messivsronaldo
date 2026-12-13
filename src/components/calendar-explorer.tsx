@@ -46,8 +46,27 @@ export function CalendarExplorer({ selected = "all" }: {
     const yearRange = `${calendarYears[0].year}–${calendarYears.at(-1)!.year}`;
     const period = selected === "all" ? `All years · ${yearRange}` : selected;
     const fmt = (v: number | null) => v === null ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: rate ? 2 : 0, maximumFractionDigits: rate ? 2 : 0 });
-    return <section aria-label="Calendar year explorer"><div className="year-controls panel"><div className="scope-tabs" role="group" aria-label="Calendar scope">{Object.entries(scopeNames).map(([key, label]) => <button key={key} aria-pressed={scope === key} className={scope === key ? "selected" : ""} onClick={() => update(key as YearScope, metric, rate)}>{label}</button>)}</div><div className="select-field"><label htmlFor="calendar-year">Year</label><Select id="calendar-year" label="Calendar year" menuLabel="Choose a calendar year" value={selected} icon={CalendarDays} onValueChange={value => router.push(`${value === "all" ? "/seasons" : `/seasons/${value}`}${hash()}`)} options={[{ value: "all", label: `All years · ${yearRange}` }, ...[...calendarYears].reverse().map(y => ({ value: String(y.year), label: String(y.year), badge: y.year === currentYear ? "In progress" : undefined }))]}/></div><div className="select-field"><label htmlFor="calendar-statistic">Statistic</label><Select id="calendar-statistic" label="Calendar statistic" menuLabel="Choose a statistic" value={metric} icon={BarChart3} onValueChange={value => update(scope, value as YearMetric, rate)} options={Object.entries(metricNames).map(([value, label]) => ({ value, label }))}/></div><label className="checkbox-label"><input type="checkbox" checked={rate} disabled={metric === "minutes" || metric === "appearances"} onChange={event => update(scope, metric, event.target.checked)}/>Per 90 minutes</label></div>
-    <div className="calendar-matchup"><FeaturedStat stat={{
+    return <section aria-label="Calendar year explorer">
+    <div className="period-controls year-controls">
+      <div className="period-scope" role="group" aria-label="Calendar scope">
+        {Object.entries(scopeNames).map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={scope === key} onClick={() => update(key as YearScope, metric, rate)}>{label}</button>
+        )}
+      </div>
+      <Select id="calendar-year" label="Calendar year" menuLabel="Choose a calendar year" value={selected} icon={CalendarDays}
+        onValueChange={value => router.push(`${value === "all" ? "/seasons" : `/seasons/${value}`}${hash()}`)}
+        options={[{ value: "all", label: `All years · ${yearRange}`, triggerLabel: "All years" },
+          ...[...calendarYears].reverse().map(y => ({ value: String(y.year), label: String(y.year), badge: y.year === currentYear ? "In progress" : undefined }))]} />
+      <Select id="calendar-statistic" label="Calendar statistic" menuLabel="Choose a statistic" value={metric} icon={BarChart3}
+        onValueChange={value => update(scope, value as YearMetric, rate)}
+        options={Object.entries(metricNames).map(([value, label]) => ({ value, label }))} />
+      <label className="checkbox-label period-rate">
+        <input type="checkbox" checked={rate} disabled={metric === "minutes" || metric === "appearances"}
+          onChange={event => update(scope, metric, event.target.checked)} />
+        Per 90 minutes
+      </label>
+    </div>
+    <div className="calendar-matchup"><FeaturedStat heading={<><span>{period}</span> · <span>{scopeNames[scope]}</span></>} stat={{
         values: { messi: value(totals, "messi"), ronaldo: value(totals, "ronaldo") }, decimals: rate ? 2 : 0,
         title: metricNames[metric] + (rate ? " per 90 minutes" : ""), context: `${period} · ${scopeNames[scope]}`, date: snapshotDate, note: `Calendar years · ${currentYear} is year to date.`
     }} details={totals} /></div>

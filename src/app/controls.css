@@ -56,11 +56,13 @@
   width: 38px;
   padding: 0;
   place-content: center;
+  align-items: center;
 }
 .rivalry-tools button:not(.rivalry-menu) svg,
 .rivalry-tools .mobile-years svg {
-  margin: auto;
+  display: block;
   width: 18px;
+  height: 18px;
 }
 
 @media (hover: hover) {
@@ -151,4 +153,143 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --control-transition: none; }
+}
+
+/* Calendar years and shared seasons use the same set of controls. */
+.calendar-matchup h2 > span { white-space: nowrap; }
+.period-controls {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.year-controls { grid-template-columns: minmax(325px, 2.1fr) minmax(140px, .9fr) minmax(172px, 1fr) auto; }
+.season-controls { grid-template-columns: 1.4fr 1fr auto; }
+.period-scope {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--rivalry-control);
+}
+.period-scope button {
+  flex: 1 0 auto;
+  color: var(--rivalry-link);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 8px;
+  transition: var(--control-transition);
+}
+.period-scope button:hover {
+  color: var(--text);
+  background: var(--control-face);
+}
+.period-scope button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--control-active);
+  box-shadow: inset 0 0 0 1px var(--control-active-edge);
+}
+.period-scope button:focus-visible { outline-offset: 1px; }
+.period-controls .select-trigger {
+  min-height: 44px;
+  font-size: 12.5px;
+  gap: 8px;
+}
+.period-controls .select-chevron {
+  padding: 0;
+  border: 0;
+}
+.period-controls .select-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.period-rate {
+  position: relative;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 18px 4px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--rivalry-secondary);
+  white-space: nowrap;
+}
+.period-rate::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  height: 24px;
+  border-left: 1px solid var(--border);
+}
+.period-rate input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  cursor: inherit;
+  width: 36px;
+  height: 21px;
+  padding: 2px;
+  margin: 0;
+  border: 1px solid #535f71;
+  border-radius: 99px;
+  background-color: #354153;
+  transition: var(--control-transition);
+}
+.period-rate input::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 160ms ease;
+}
+.period-rate input:checked {
+  background-color: var(--accent);
+  border-color: transparent;
+}
+.period-rate input:checked::before {
+  transform: translateX(15px);
+  background: var(--rivalry-control);
+}
+.period-rate:has(:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.period-rate input:disabled { opacity: .5; }
+.period-rate input:focus-visible { outline-offset: 3px; }
+.period-rate:hover input:enabled { border-color: var(--rivalry-link); }
+@media (max-width: 930px) {
+  .year-controls { grid-template-columns: 1fr 1.1fr auto; }
+  .year-controls .period-scope { grid-column: 1 / -1; }
+}
+@media (max-width: 740px) {
+  .season-controls { grid-template-columns: 1fr auto; }
+  .season-controls .period-scope { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .period-controls { gap: 10px; padding: 11px 11px 4px; border-radius: 14px; }
+  .year-controls { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+  .season-controls { grid-template-columns: minmax(0,1fr); }
+  .period-scope button { padding-inline: 5px; font-size: clamp(10.5px, 3vw, 12px); min-height: 38px; }
+  .period-controls .select-trigger { padding-inline: 10px; font-size: 12px; gap: 6px; }
+  .period-rate { grid-column: 1 / -1; flex-direction: row-reverse; justify-content: space-between; padding: 0 3px; margin-top: -5px; }
+  .period-rate::before { display:none; }
+}
+@media (max-width: 390px) {
+  .period-controls .select-trigger { font-size: 11.5px; padding-inline: 8px; gap: 5px; }
+}
+@media (max-width: 359px) {
+  .period-controls .select-leading-icon { display: none; }
+}
+@media (forced-colors: active) {
+  .period-rate input { appearance: auto; }
+  .period-rate input::before { display: none; }
+  .period-scope button[aria-pressed=true] { outline: 1px solid Highlight; }
 }

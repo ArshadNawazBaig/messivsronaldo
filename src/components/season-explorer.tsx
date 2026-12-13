@@ -32,7 +32,21 @@ export function SeasonExplorer({ selected = "all" }: {
     const total = seasonTotals(rows, competition);
     const name = competition === "league" ? "La Liga" : "Champions League";
     const max = Math.max(...rows.flatMap(row => (["messi", "ronaldo"] as const).map(p => rate ? row[competition][p].goals / row[competition][p].appearances : row[competition][p].goals)));
-    return <section className="season-explorer"><div className="season-controls panel"><div className="scope-tabs" role="group" aria-label="Season competition"><button aria-pressed={competition === "league"} className={competition === "league" ? "selected" : ""} onClick={() => update("league", rate)}>La Liga</button><button aria-pressed={competition === "ucl"} className={competition === "ucl" ? "selected" : ""} onClick={() => update("ucl", rate)}>Champions League</button></div><div className="season-select"><Select id="season-picker" label="Season" menuLabel="Shared Spanish seasons" value={selected} icon={CalendarDays} onValueChange={value => router.push(`${value === "all" ? "/seasons" : `/seasons/${value}`}#competition=${competition}&rate=${rate ? "1" : "0"}`)} options={[{ value: "all", label: "All years & seasons" }, ...seasons.map(s => ({ value: s.slug, label: s.label }))]}/></div><label className="checkbox-label"><input type="checkbox" checked={rate} onChange={event => update(competition, event.target.checked)}/>Per appearance</label></div><div className="calendar-matchup"><FeaturedStat stat={{
+    return <section className="season-explorer">
+    <div className="period-controls season-controls">
+      <div className="period-scope" role="group" aria-label="Season competition">
+        <button type="button" aria-pressed={competition === "league"} onClick={() => update("league", rate)}>La Liga</button>
+        <button type="button" aria-pressed={competition === "ucl"} onClick={() => update("ucl", rate)}>Champions League</button>
+      </div>
+      <Select id="season-picker" label="Season" menuLabel="Shared Spanish seasons" value={selected} icon={CalendarDays}
+        onValueChange={value => router.push(`${value === "all" ? "/seasons" : `/seasons/${value}`}#competition=${competition}&rate=${rate ? "1" : "0"}`)}
+        options={[{ value: "all", label: "All years & seasons" }, ...seasons.map(s => ({ value: s.slug, label: s.label }))]} />
+      <label className="checkbox-label period-rate">
+        <input type="checkbox" checked={rate} onChange={event => update(competition, event.target.checked)} />
+        Per appearance
+      </label>
+    </div>
+    <div className="calendar-matchup"><FeaturedStat stat={{
         values: {
             messi: rate ? (total.messi.appearances ? total.messi.goals / total.messi.appearances : null) : total.messi.goals,
             ronaldo: rate ? (total.ronaldo.appearances ? total.ronaldo.goals / total.ronaldo.appearances : null) : total.ronaldo.goals,
