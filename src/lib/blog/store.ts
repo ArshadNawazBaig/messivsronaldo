@@ -62,7 +62,7 @@ export async function writePost(input: unknown, db?: Database.Database): Promise
   if (command.action === "save" || command.action === "publish") {
     const imagePaths = [...documentImages(post.draft.body), ...(post.draft.image ? [post.draft.image.path] : [])];
     for (const path of new Set(imagePaths.filter(path => path.startsWith("/media/blog/")))) {
-      if (await readMediaSize(path.split("/").at(-1)!, db) === null) throw new AdminError("An image is missing. Upload it again before saving.");
+      if (await readMediaSize(path.split("/").at(-1)!, db) === null) throw new AdminError("An image is missing. Replace it with a direct image link or remove it before saving.");
     }
     post.draftChanged = true;
   }

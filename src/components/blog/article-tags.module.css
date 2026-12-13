@@ -1,0 +1,35 @@
+.tags { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.tags:has(strong) { margin-block: 24px; }
+.tags strong { color: var(--muted); font-size: 13px; }
+.tags ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; min-width: 0; }
+.tags li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 2px 12px;
+  border-radius: var(--pill-radius);
+  border: 1px solid var(--border);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.tags li:has(button) { padding-right: 3px; }
+.tags button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tags button:is(:hover, :focus-visible) { background: var(--bg); color: var(--text); }

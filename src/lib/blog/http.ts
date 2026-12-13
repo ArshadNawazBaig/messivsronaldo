@@ -9,11 +9,11 @@ export function blogFailure(error: unknown) {
   return Response.json({ error: message }, { status, headers: privateHeaders });
 }
 export async function limitedBody(request: Request, limit: number): Promise<Buffer> {
-  if (Number(request.headers.get("content-length")) > limit) throw new AdminError("The upload is too large.", 413);
+  if (Number(request.headers.get("content-length")) > limit) throw new AdminError("The request is too large.", 413);
   const reader = request.body?.getReader(); const chunks: Uint8Array[] = []; let size = 0;
   if (reader) while (true) {
     const chunk = await reader.read(); if (chunk.done) break;
-    size += chunk.value.byteLength; if (size > limit) { await reader.cancel(); throw new AdminError("The upload is too large.", 413); }
+    size += chunk.value.byteLength; if (size > limit) { await reader.cancel(); throw new AdminError("The request is too large.", 413); }
     chunks.push(chunk.value);
   }
   return Buffer.concat(chunks);

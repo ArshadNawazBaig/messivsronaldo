@@ -100,6 +100,34 @@ test("rich text rejects executable content, malformed documents and missing publ
   } finally { db.close(); }
 });
 
+test("article tags are optional, deduplicated and preserved through publishing", () => {
+  const article = articles[0];
+  const seeded = seedDraft({ ...article, tags: ["World Cup"] });
+  assert.deepEqual(seeded.tags, ["World Cup"]);
+  assert.ok(draftSchema.safeParse(draft()).success);
+  const withTags = draftSchema.parse({ ...seeded, tags: ["  World   Cup ", "world cup", "Messi, Ronaldo", "", "#Messi"] });
+  assert.deepEqual(withTags.tags, ["World Cup", "Messi", "Ronaldo"]);
+  assert.equal(draftSchema.safeParse({ ...seeded, tags: ["x".repeat(65)] }).success, false);
+  assert.equal(draftSchema.safeParse({ ...seeded, tags: Array.from({ length: 31 }, (_, i) => String(i)) }).success, false);
+});
+
+test("cover and inline images accept direct HTTPS links and keep local paths restricted", () => {
+  const withImages = (path: string) => ({
+    ...draft(), image: { path, alt: "Cover" },
+    body: { type: "doc", content: [{ type: "image", attrs: { src: path, alt: "Inline", title: "Photo credit" } }] },
+  });
+  for (const path of ["https://img.example.com/photo.jpg", "https://cdn.example.com/asset?id=123&size=1024", "/images/brand/rivalry-duo.png", "/media/blog/00000000-0000-0000-0000-000000000000.webp"]) {
+    const result = draftSchema.parse(withImages(path));
+    assert.equal(result.image?.path, path);
+    assert.deepEqual(result.body.content?.[0].attrs, { src: path, alt: "Inline", title: "Photo credit" });
+  }
+  for (const path of ["https://", "https:///image", "http://img.example.com/a", "//img.example.com/photo", "data:image/png;base64,AAA", "javascript:alert(1)", "blob:https://img.example.com/a", "https://user:pass@img.example.com/photo", "https://bad host/img", "https://img.example.com\\x", "https://img.example.com/\nfile", "/images/../private.png", "/admin/image", "https://img.example.com/" + "x".repeat(4096)]) {
+    const { image, body } = withImages(path);
+    assert.equal(draftSchema.safeParse({ ...draft(), image }).success, false);
+    assert.throws(() => cleanDocument(body), /HTTPS image URL/);
+  }
+});
+
 test("media persists independently and is public only when referenced by a published article", async () => {
   const db = openStore(":memory:");
   try {

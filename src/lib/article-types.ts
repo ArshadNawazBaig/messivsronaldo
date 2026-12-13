@@ -19,6 +19,7 @@ export type Article = {
   players?: readonly PlayerId[];
   citations?: readonly ArticleCitation[];
   summary?: string; tables?: readonly ArticleTable[];
+  tags?: readonly string[];
   relatedSlugs?: readonly string[];
   image?: { path: string; alt: string; caption?: string };
   body?: RichNode;

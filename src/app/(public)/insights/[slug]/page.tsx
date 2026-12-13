@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { getPublishedArticles } from "@/lib/blog/server";
 import { RichBody } from "@/components/blog/rich-body";
+import { ArticleTags } from "@/components/blog/article-tags";
 import { articleHeadings } from "@/lib/blog/headings";
 import { jsonLd, missingPageMetadata, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
 import { socialImagePath } from "@/lib/social-image";
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) return missingPageMetadata;
   const metadata = await pageMetadata(article.title, article.description, `/insights/${slug}`);
   const images = article.image ? [{ url: article.image.path, alt: article.image.alt }] : undefined;
-  return { ...metadata, openGraph: { ...metadata.openGraph, type: "article", publishedTime: article.published ?? "2026-09-21", modifiedTime: article.updated ?? "2026-09-21", ...(images && { images }) }, twitter: { ...metadata.twitter, ...(images && { images }) } };
+  const tags = article.tags?.length ? [...article.tags] : undefined;
+  return { ...metadata, keywords: tags, openGraph: { ...metadata.openGraph, type: "article", tags, publishedTime: article.published ?? "2026-09-21", modifiedTime: article.updated ?? "2026-09-21", ...(images && { images }) }, twitter: { ...metadata.twitter, ...(images && { images }) } };
 }
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -47,14 +49,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     : [...article.sections.map((section, index) => ({ id: `section-${index}`, title: section.heading })), ...(article.tables ?? []).map((table, index) => ({ id: `table-${index}`, title: table.caption }))];
   return <article className="page-container inner-page article-page">
     <PageContext path={`/insights/${slug}`} title={article.title} description={article.description} players={article.players} mainEntityId="#article" breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/insights", name: "The reading room" }, { path: `/insights/${slug}`, name: article.title }]} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, keywords: article.tags?.length ? article.tags : undefined, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
     <div className="article-byline"><Link href="/about">The Rivalry</Link><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
     {article.summary && <aside id="article-summary" className={styles.summary} aria-labelledby="article-answer"><h2 id="article-answer">At a glance</h2><p>{article.summary}</p></aside>}
     {recordLink && <p className={styles.tableNote} data-article-record-link><Link href={recordLink.path}>{recordLink.title} <ArrowUpRight size={14} aria-hidden="true"/></Link></p>}
     {slug === "messi-2012-vs-ronaldo-2013-goals" && <PeakYearStudy />}
     {openingTable && article.body && <div id="article-opening-table"><RichBody internalLinksOnly body={article.body} endIndex={1}/></div>}
-    {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><Image src={article.image.path} alt={article.image.alt} fill sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px" unoptimized={article.image.path.startsWith("/media/blog/")} />{/* CMS media is already compressed; retain its publication visibility checks. */}</div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
+    {article.image && <figure className={styles.hero}><div className={styles.heroFrame}><Image src={article.image.path} alt={article.image.alt} fill sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 80px), 1200px" referrerPolicy="no-referrer" unoptimized={!article.image.path.startsWith("/images/")} /></div>{article.image.caption && <figcaption>{article.image.caption}</figcaption>}</figure>}
     {contents.length > 0 && <nav className={styles.contents} aria-label="In this article"><strong>In this article</strong><ul>{contents.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ul></nav>}
     <div className={`prose panel ${article.summary ? styles.body : ""}`}>{article.body && <RichBody internalLinksOnly body={article.body} startIndex={openingTable ? 1 : 0}/>} {article.sections.map((section, index) => <section key={section.heading}><h2 id={`section-${index}`}>{section.heading}</h2>{section.text.split(/\n\s*\n/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</section>)}
     </div>
@@ -62,6 +64,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     {chartData && <ComparisonChart scope={chartData.scopes.career} metric={chartMetric}/>}
     {article.relatedSlugs && <AwardChart full/>}
     {article.tables?.map((table, index) => <section className={styles.tableSection} key={table.caption}><h2 id={`table-${index}`}>{table.caption}</h2><div className={styles.tableWrap} role="region" aria-labelledby={`table-${index}`} tabIndex={0}><table><caption className="sr-only">{table.caption}</caption><thead><tr>{table.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody>{table.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.cells.map((cell, cellIndex) => cellIndex === 0 ? <th key={cellIndex} scope="row">{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div>{table.note && <p className={styles.tableNote}>{table.note}</p>}</section>)}
+    <ArticleTags tags={article.tags} />
     <Link href={article.preset ? "/scoring-calculator" : recordLink?.path ?? (article.relatedSlugs ? "/ballon-dor" : "/compare")} className="primary-button">{article.preset ? "Open the calculator" : recordLink?.title ?? (article.relatedSlugs ? "Messi vs Ronaldo: Ballon d’Or history" : "Compare the statistics ")}<ArrowUpRight size={16}/></Link>
     <RelatedReading path={`/insights/${slug}`} />
   </article>;

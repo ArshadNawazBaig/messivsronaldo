@@ -21,7 +21,7 @@
 .libraryNote > svg { flex-shrink: 0; margin-top: 2px; }
 .libraryNote strong { font-weight: 600; color: var(--text); }
 .noResults { padding: 24px 16px; margin: 0; color: var(--muted); text-align: center; font-size: 12px; }
-.composer { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; scroll-margin-top: 96px; }
+.composer { container-type: inline-size; min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; scroll-margin-top: 96px; }
 .composerTop { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: var(--admin-card-padding); border-bottom: 1px solid var(--border-subtle); }
 .composerHeading { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
 .editorIdentity { display: flex; align-items: center; gap: 11px; min-width: 0; }
@@ -35,7 +35,8 @@
 .publishBar > a { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
 .publishHelp { padding: 16px var(--admin-card-padding); margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; background: var(--studio-tint); border-bottom: 1px solid var(--border-subtle); }
 .composer > :global(.admin-message) { margin: 16px var(--admin-card-padding); }
-.document { padding: var(--admin-card-padding); }
+.composition { display: grid; grid-template-columns: minmax(0, 1fr); }
+.document { min-width: 0; padding: var(--admin-card-padding); }
 .fields, .sources, .editorControls, .insertPanel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .fields { display: grid; gap: 20px; }
 .fields input, .fields textarea, .sources input { width: 100%; }
@@ -90,13 +91,26 @@
 .editor :global(.tiptap) th { background: var(--studio-tint); text-align: start; }
 .editor :global(.tiptap) pre { overflow: auto; padding: 16px; background: var(--studio-tint); }
 .editor :global(.tiptap) hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
-.articleSettings { padding: var(--admin-card-padding); border-top: 1px solid var(--border); background: var(--studio-tint); }
-.settingsHeading { margin-bottom: 24px; }
-.settingsHeading h3 { margin: 0 0 6px; font-size: 14px; }
-.settingsHeading p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.6; }
-.settingsGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.metaGrid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.articleSettings { min-width: 0; padding: var(--admin-card-padding); border-top: 1px solid var(--border); background: var(--studio-tint); }
+.articleSettings .settingsHeading { margin: 0 0 20px; font-size: 19px; line-height: 1.15; }
+.settingsGrid, .metaGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .metaGrid small { font-weight: 400; overflow-wrap: anywhere; }
+.tagField { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.tagInput { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+.tagInput button { align-self: stretch; }
+.tagField small { font-weight: 400; }
+@container (min-width: 680px) {
+  .composition { grid-template-columns: minmax(0, 1fr) clamp(282px, 33%, 380px); }
+  .articleSettings { border-top: 0; border-inline-start: 1px solid var(--border); padding: 24px 20px; }
+  .articleSettings .fields, .metaGrid { gap: 16px; }
+  .articleSettings .cover { padding: 14px; }
+}
+@container (min-width: 680px) and (max-width: 1080px) {
+  .document { padding-inline: 18px; }
+  .toolbar { gap: 2px; }
+  .toolbar button { flex-basis: 31px; width: 31px; }
+  .editor :global(.tiptap) { padding: 18px; }
+}
 .cover { display: grid; gap: 14px; padding: 20px; border: 1px dashed var(--border); background: var(--panel); border-radius: 9px; }
 .cover > button { justify-self: start; }
 .cover > strong { font-size: 12px; font-weight: 600; }
@@ -104,11 +118,17 @@
 .coverPreview img { max-width: 100%; max-height: 200px; display: block; border-radius: 6px; }
 .insertPanel { border: 1px solid var(--border); border-radius: 8px; padding: var(--admin-card-padding); background: var(--panel); margin: 18px 0; }
 .editor > .insertPanel { margin: 0; border-radius: 0; }
+.settingsGrid > .insertPanel { min-width: 0; margin: 0; padding: 14px; }
+.insertPanel > fieldset > :global(.admin-help) { margin: 0 0 16px; line-height: 1.6; }
+.linkPreview { display: grid; place-items: center; padding: 10px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--studio-tint); color: var(--muted); font-size: 12px; }
+.linkPreview img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 5px; }
 .insertPanel legend { font-size: 15px; font-weight: 650; margin-bottom: 8px; }
 .insertPanel :global(.admin-field) { margin-bottom: 14px; }
-.workspace .sources { border-top: 1px solid var(--border); margin: 26px 0 0; padding-top: 20px; }
-.sources legend { font-weight: 600; font-size: 13px; padding-top: 24px; }
-.sourceRow { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 10px; align-items: end; margin: 16px 0; }
+.workspace .sources { margin: 20px 0 0; }
+.sources legend { font-weight: 600; font-size: 13px; padding: 0; }
+.sources > p { margin: 6px 0 12px; }
+.sourceRow { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin: 16px 0; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.sourceRow > button { justify-self: start; }
 .dangerZone { border-top: 1px solid var(--border); padding: 20px var(--admin-card-padding); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .dangerZone:empty { display: none; }
 .dangerZone button { color: var(--ronaldo); }
@@ -123,8 +143,6 @@
 .empty :is(h2,h3,p) { margin: 0; }
 .empty p { color: var(--muted); font-size: 13px; line-height: 1.7; }
 @media(max-width:1100px) {
-  .settingsGrid,.sourceRow { grid-template-columns: minmax(0,1fr); }
-  .sourceRow > button { justify-self: start; }
   .composerTop { flex-wrap: wrap; }
 }
 @media(max-width:900px) {

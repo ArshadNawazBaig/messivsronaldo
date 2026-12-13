@@ -1,8 +1,20 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
+import { randomUUID } from "node:crypto";
+import { openStore } from "../../src/lib/admin/store";
+import { saveMedia } from "../../src/lib/blog/store";
 test.use({ actionTimeout: 15_000 });
 const origin = "http://localhost:3002";
+const coverUrl = "https://images.example.test/cover?id=7&width=1200";
+const inlineUrl = "https://images.example.test/story.png";
+async function mockImages(page: Page) {
+  const body = await sharp({ create: { width: 240, height: 140, channels: 3, background: "#668a32" } }).png().toBuffer();
+  await page.route("https://images.example.test/**", route => {
+    expect(route.request().headers().referer).toBeUndefined();
+    return route.fulfill({ contentType: "image/png", body });
+  });
+}
 async function signIn(page: Page) {
   await page.goto("/admin/blog"); await page.getByLabel("Email address", {exact:true}).fill("admin@example.com");
   await page.getByLabel("Admin password").fill("integration-test-password-only");
@@ -11,19 +23,19 @@ async function signIn(page: Page) {
   await expect(page.getByRole("button", { name: "New article", exact: true }).first()).toBeEnabled();
   await expect(page.getByRole("combobox", { name: "Article language" })).toHaveCount(0);
 }
-test("blog APIs protect drafts and uploads with authentication, origin checks and size limits", async ({ request, page }) => {
+test("blog API protects drafts, enforces limits and no longer accepts file uploads", async ({ request, page }) => {
   expect((await request.get("/api/admin/blog")).status()).toBe(401);
-  for (const route of ["/api/admin/blog", "/api/admin/blog/images"]) expect((await request.post(route, { headers: { origin }, data: {} })).status()).toBe(401);
+  expect((await request.post("/api/admin/blog", { headers: { origin }, data: {} })).status()).toBe(401);
   await signIn(page);
-  for (const route of ["/api/admin/blog", "/api/admin/blog/images"]) expect((await page.request.post(route, { headers: { origin: "https://attacker.example" }, data: {} })).status()).toBe(403);
-  expect((await page.request.post("/api/admin/blog/images", { headers: { origin, "content-type": "image/svg+xml" }, data: "<svg/>" })).status()).toBe(415);
-  expect((await page.request.post("/api/admin/blog/images", { headers: { origin, "content-type": "image/png" }, data: "not a real PNG" })).status()).toBe(422);
+  expect((await page.request.post("/api/admin/blog", { headers: { origin: "https://attacker.example" }, data: {} })).status()).toBe(403);
+  const retired = await page.request.post("/api/admin/blog/images", { headers: { origin, "content-type": "image/png" }, data: "unused" });
+  expect([404, 405]).toContain(retired.status());
   expect((await page.request.post("/api/admin/blog", { headers: { origin, "content-type": "application/json" }, data: "x".repeat(750_001) })).status()).toBe(413);
   expect((await page.request.get("/api/admin/blog?locale=xx")).status()).toBe(400);
   expect((await page.request.get("/api/admin/blog")).headers()["cache-control"]).toBe("private, no-store");
 });
 
-test("admin writes, formats, uploads, previews, publishes, edits and deletes an article", async ({ page, browser }, info) => {
+test("admin writes, formats, links a cover, previews, publishes, edits and deletes an article", async ({ page, browser }, info) => {
   test.setTimeout(120_000);
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await signIn(page);
@@ -46,45 +58,82 @@ test("admin writes, formats, uploads, previews, publishes, edits and deletes an 
   }
   await page.getByLabel("URL slug", { exact: true }).fill(slug);
   await page.getByLabel("Excerpt / search description").fill("An isolated article for the editor test.");
+  const settings = page.getByRole("region", { name: "Article settings" });
+  const titleBox = (await page.getByLabel("Article title", { exact: true }).boundingBox())!;
+  const sidebar = (await settings.boundingBox())!;
+  if (info.project.name === "desktop") {
+    expect(sidebar.x).toBeGreaterThan(titleBox.x + titleBox.width);
+    expect(Math.abs(sidebar.y - titleBox.y)).toBeLessThan(60);
+  } else {
+    const area = (await page.getByRole("textbox", { name: "Article body", exact: true }).boundingBox())!;
+    expect(sidebar.y).toBeGreaterThan(area.y + area.height);
+  }
+  const tagInput = settings.getByLabel("Tags", { exact: true });
+  await tagInput.fill("World Cup");
+  await tagInput.press("Enter");
+  await tagInput.fill("world cup, Champions League, Match reports");
+  await expect(settings.getByRole("listitem")).toHaveCount(3);
+  await settings.getByRole("button", { name: "Remove tag Match reports" }).click();
+  await tagInput.fill("Analysis");
+  await settings.getByRole("button", { name: "Add tag" }).click();
+  await expect(settings.getByRole("listitem")).toHaveText(["World Cup", "Champions League", "Analysis"]);
   const body = page.getByRole("textbox", { name: "Article body", exact: true });
   await body.fill("Original article body for publishing tests.");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `.artifacts/blog-writing-${info.project.name}.png` });
+  await page.getByRole("region", { name: "Article editor" }).screenshot({ path: info.outputPath("article-settings.png") });
   await body.press("ControlOrMeta+a"); await page.getByRole("button", { name: "Bold", exact: true }).click();
   await page.getByRole("button", { name: "Add or edit link" }).click();
   await page.getByLabel("Link URL", { exact: true }).fill("https://example.com/evidence"); await page.getByRole("button", { name: "Apply link" }).click();
+  await mockImages(page);
   await page.getByRole("button", { name: "Add cover image" }).click();
-  const image = await sharp({ create: { width: 240, height: 140, channels: 3, background: "#668a32" } }).png().toBuffer();
-  await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "test-cover.png", mimeType: "image/png", buffer: image });
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await page.getByLabel("Image URL", { exact: true }).fill(coverUrl);
   await page.getByLabel("Image description (alt text)", { exact: true }).fill("Synthetic green cover image");
   await page.getByLabel("Caption / photo credit (optional)").fill("Synthetic test image");
-  await page.getByRole("button", { name: "Upload image", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Image preview" })).toBeVisible();
+  await page.getByRole("group", { name: "Cover image", exact: true }).screenshot({ path: info.outputPath("cover-link.png") });
+  await page.getByRole("button", { name: "Use cover image", exact: true }).click();
   await expect(page.getByLabel("Cover image alt text")).toHaveValue("Synthetic green cover image");
-  const mediaPath = await page.locator('img[alt="Synthetic green cover image"]').getAttribute("src");
+  await expect(page.getByRole("img", { name: "Synthetic green cover image" })).toHaveAttribute("src", coverUrl);
+  await page.getByRole("button", { name: "Replace cover image" }).click();
+  await expect(page.getByLabel("Image URL", { exact: true })).toHaveValue(coverUrl);
+  await page.getByLabel("Image URL", { exact: true }).fill(inlineUrl);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Synthetic green cover image" })).toHaveAttribute("src", coverUrl);
+  await tagInput.fill("Finals");
   await page.getByRole("button", { name: "Preview", exact: true }).click();
+  const expectedTags = ["World Cup", "Champions League", "Analysis", "Finals"];
+  await expect(page.getByRole("list", { name: "Article tags" }).getByRole("listitem")).toHaveText(expectedTags);
   await expect(page.locator("strong").filter({ hasText: "Original article body" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Original article body for publishing tests." })).toHaveAttribute("href", "https://example.com/evidence");
   await page.getByRole("button", { name: "Continue editing" }).click();
   await expect(body).toContainText("Original article body");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByLabel("URL slug", { exact: true })).toBeDisabled();
+  await expect(settings.getByRole("listitem")).toHaveText(expectedTags);
   await expect(page.getByText("Unsaved changes", { exact: true })).toHaveCount(0);
   const visitor = await browser.newContext({ baseURL: origin }); const publicPage = await visitor.newPage();
   expect((await visitor.request.get(`/insights/${slug}`)).status()).toBe(404);
-  expect((await visitor.request.get(mediaPath!)).status()).toBe(404);
-  expect((await page.request.get(mediaPath!)).headers()["content-type"]).toBe("image/webp");
+  await mockImages(publicPage);
   const before = (await (await page.request.get("/api/admin/blog")).json()).posts.find((post: { slug: string }) => post.slug === slug);
   await page.getByRole("button", { name: "Publish article", exact: true }).click();
   await expect(page.getByRole("link", { name: "View live" })).toBeVisible();
   await publicPage.goto(`/insights/${slug}`);
   await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(publicPage.locator("article strong").filter({ hasText: "Original article body" })).toBeVisible();
-  await expect(publicPage.locator("article time")).not.toHaveText("");
+  await expect(publicPage.locator("article time")).toHaveCount(0);
+  await expect(publicPage.locator('meta[property="article:published_time"]')).toHaveAttribute("content", /\d{4}-\d\d-\d\d/);
   await expect(publicPage.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
-  const publicImage = await visitor.request.get(mediaPath!);
-  expect(publicImage.headers()["content-type"]).toBe("image/webp");
-  expect(publicImage.headers()["cache-control"]).toBe("private, no-store");
-  expect(await (await visitor.request.get(mediaPath!)).body()).toEqual(await publicImage.body());
+  const publicImage = publicPage.getByRole("img", { name: "Synthetic green cover image" });
+  await expect(publicImage).toHaveAttribute("src", coverUrl);
+  await publicImage.scrollIntoViewIfNeeded();
+  await expect(publicImage).toHaveJSProperty("naturalWidth", 240);
+  await expect(publicPage.locator("article figcaption")).toHaveText("Synthetic test image");
+  await expect(publicPage.locator('meta[property="og:image"]').first()).toHaveAttribute("content", coverUrl);
+  await expect(publicPage.getByRole("list", { name: "Article tags" }).getByRole("listitem")).toHaveText(expectedTags);
+  expect(await publicPage.locator('meta[property="article:tag"]').evaluateAll(items => items.map(item => item.getAttribute("content")))).toEqual(expectedTags);
+  await expect(publicPage.locator('meta[name="keywords"]')).toHaveAttribute("content", expectedTags.join(","));
   expect(await (await visitor.request.get("/sitemap.xml")).text()).toContain(`/insights/${slug}`);
   await publicPage.goto("/insights"); await expect(publicPage.locator(`.editorial-card[href="/insights/${slug}"]`)).toBeVisible();
   await publicPage.getByRole("button", { name: /Search the site/ }).click();
@@ -105,10 +154,6 @@ test("admin writes, formats, uploads, previews, publishes, edits and deletes an 
   page.once("dialog", dialog => dialog.accept()); await page.getByRole("button", { name: "Move to Trash" }).click();
   await expect(page.getByRole("button", { name: "Restore as draft" })).toBeVisible();
   expect((await visitor.request.get(`/insights/${slug}`)).status()).toBe(404);
-  expect((await visitor.request.get(mediaPath!)).status()).toBe(404);
-  // Cached bytes remain available to the admin, but must not bypass visibility.
-  expect((await page.request.get(mediaPath!)).status()).toBe(200);
-  expect((await visitor.request.get(mediaPath!)).status()).toBe(404);
   expect(await (await visitor.request.get("/sitemap.xml")).text()).not.toContain(`/insights/${slug}`);
   await page.getByRole("button", { name: "Restore as draft" }).click();
   await expect(page.getByRole("button", { name: "Publish article", exact: true })).toBeVisible();
@@ -117,13 +162,15 @@ test("admin writes, formats, uploads, previews, publishes, edits and deletes an 
   await visitor.close(); expect(errors).toEqual([]);
 });
 
-test("inline images, tables, drafts and unsaved changes survive preview", async ({ page }) => {
+test("inline images, tables, drafts and unsaved changes survive preview", async ({ page, request }, info) => {
   test.setTimeout(90_000);
   await signIn(page);
   await expect(page.getByRole("button", { name: "New article", exact: true }).first()).toBeEnabled();
   await page.getByRole("button", { name: "New article", exact: true }).first().click();
   await page.getByLabel("Article title", { exact: true }).fill("Football draft");
-  await page.getByLabel("URL slug", { exact: true }).fill(`draft-${Date.now()}`);
+  const slug = `draft-${Date.now()}`;
+  await page.getByLabel("URL slug", { exact: true }).fill(slug);
+  await page.getByLabel("Excerpt / search description").fill("Inline image publishing test.");
   await page.getByRole("textbox", { name: "Article body", exact: true }).fill("An isolated draft for the article editor.");
   await page.getByRole("button", { name: "Insert table", exact: true }).click();
   await expect(page.locator(".tiptap table")).toHaveCount(1);
@@ -131,11 +178,25 @@ test("inline images, tables, drafts and unsaved changes survive preview", async 
   await page.getByRole("button", { name: "Remove table", exact: true }).click();
   await page.getByRole("textbox", { name: "Article body", exact: true }).press("ControlOrMeta+End");
   await page.getByRole("button", { name: "Insert image", exact: true }).click();
-  const image = await sharp({ create: { width: 60, height: 40, channels: 3, background: "#aabbcc" } }).png().toBuffer();
-  await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "inline.png", mimeType: "image/png", buffer: image });
+  await mockImages(page);
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  const url = page.getByLabel("Image URL", { exact: true });
+  await url.fill("javascript:alert(1)");
+  await page.getByRole("button", { name: "Add image", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "HTTPS image URL" })).toBeVisible();
+  await url.fill(coverUrl);
   await page.getByLabel("Image description (alt text)", { exact: true }).fill("A synthetic inline image");
-  await page.getByRole("button", { name: "Upload image", exact: true }).click();
-  await expect(page.locator(".tiptap img")).toHaveCount(1);
+  await page.getByLabel("Caption / photo credit (optional)").fill("Inline credit");
+  await expect(page.getByRole("img", { name: "Image preview" })).toBeVisible();
+  await page.getByRole("group", { name: "Add an image", exact: true }).screenshot({ path: info.outputPath("inline-link.png") });
+  await page.getByRole("button", { name: "Add image", exact: true }).click();
+  await expect(page.locator(".tiptap img")).toHaveAttribute("src", coverUrl);
+  await page.locator(".tiptap img").click();
+  await page.getByRole("button", { name: /Edit image link/ }).click();
+  await expect(url).toHaveValue(coverUrl);
+  await url.fill(inlineUrl);
+  await page.getByRole("button", { name: "Update image" }).click();
+  await expect(page.locator(".tiptap img")).toHaveAttribute("src", inlineUrl);
   if (await page.getByRole("button",{name:"Open admin navigation"}).isVisible()) await page.getByRole("button",{name:"Open admin navigation"}).click();
   page.once("dialog", dialog => dialog.dismiss()); await page.getByRole("link", { name: "Overview", exact: true }).filter({visible:true}).click();
   if (await page.getByRole("button",{name:"Close admin navigation"}).isVisible()) await page.getByRole("button",{name:"Close admin navigation"}).click();
@@ -144,6 +205,39 @@ test("inline images, tables, drafts and unsaved changes survive preview", async 
   await page.getByRole("button", { name: "Continue editing" }).click(); await expect(page.locator(".tiptap img")).toHaveCount(1);
   await page.getByRole("button", { name: "Save draft", exact: true }).click(); await expect(page.getByText("Unsaved changes", { exact: true })).toHaveCount(0);
   await page.reload(); await page.getByRole("button", { name: /Football draft/ }).first().click();
+  await expect(page.locator(".tiptap img")).toHaveAttribute("src", inlineUrl);
+  await expect(page.locator(".tiptap img")).toHaveAttribute("title", "Inline credit");
   await expect(page.locator(".tiptap img")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Publish article", exact: true }).click();
+  await expect(page.getByRole("link", { name: "View live" })).toBeVisible();
+  const article = await request.get(`/insights/${slug}`);
+  expect(article.ok()).toBe(true);
+  expect(await article.text()).toContain(`src="${inlineUrl}"`);
+  expect(await article.text()).toContain("<figcaption>Inline credit</figcaption>");
+});
+
+test("previously uploaded media stays private until publication and after removal", async ({ page, request }) => {
+  await signIn(page);
+  const db = openStore(".artifacts/admin-integration.sqlite");
+  const bytes = await sharp({ create: { width: 32, height: 32, channels: 3, background: "#668a32" } }).webp().toBuffer();
+  const path = await saveMedia(bytes, db).finally(() => db.close());
+  const id = randomUUID();
+  const draft = {
+    title: "Legacy media", description: "Legacy media test", category: "Test", image: { path, alt: "Legacy cover" },
+    body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Testing old media" }] }] },
+  };
+  for (const [revision, action] of ["save", "publish", "delete"].entries()) {
+    const response = await page.request.post("/api/admin/blog", {
+      headers: { origin }, data: { id, slug: `legacy-${id}`, action, revision, draft },
+    });
+    expect(response.ok()).toBe(true);
+    const publicImage = await request.get(path);
+    expect(publicImage.status()).toBe(action === "publish" ? 200 : 404);
+    if (action === "publish") {
+      expect(publicImage.headers()["cache-control"]).toBe("private, no-store");
+      expect(await publicImage.body()).toEqual(bytes);
+    }
+    expect(await (await page.request.get(path)).body()).toEqual(bytes);
+  }
 });
