@@ -78,11 +78,13 @@ test("the stacked comparisons have independent units and full-screen stats", asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("stats cards keep paired values, names and leader stars together at each screen size", async ({ page }) => {
+test("the stats sheet mirrors values and labels under each player at each screen size", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const sheet = await showStats(page);
   await page.evaluate(() => document.fonts.ready);
+  await expect(sheet.locator(".comparison-legend")).toHaveCount(0);
+  await expect(sheet.getByRole("columnheader")).toHaveText(["Lionel Messi", "Totals", "Cristiano Ronaldo"]);
   const cards = sheet.locator("tr[data-metric]");
   const firstEight = await cards.evaluateAll(rows => rows.slice(0, 8).map(row => row.getAttribute("data-metric")));
   expect(firstEight).toEqual([
@@ -104,9 +106,13 @@ test("stats cards keep paired values, names and leader stars together at each sc
       return {
         columns: rows.filter(row => row.getBoundingClientRect().top === top).length,
         fits: rows.every(row => {
+          const band = row.getBoundingClientRect();
           const cells = [...row.querySelectorAll("td")];
           const [left, right] = cells.map(cell => cell.getBoundingClientRect());
-          return left.right <= right.left && left.top === right.top && left.left >= 0 && right.right <= innerWidth &&
+          const labels = cells.map(cell => cell.querySelector('[aria-hidden="true"]')?.textContent);
+          return labels[0] && labels[0] === labels[1] &&
+            Math.abs((left.left - band.left) - (band.right - right.right)) < 1 &&
+            left.right <= right.left && left.top === right.top && left.left >= 0 && right.right <= innerWidth &&
             cells.every((cell, i) => cell.textContent?.includes(i === 0 ? "Messi" : "Ronaldo") &&
               cell.scrollWidth <= cell.clientWidth + 1);
         }),
