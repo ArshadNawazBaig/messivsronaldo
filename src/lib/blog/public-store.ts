@@ -2,7 +2,16 @@ import type Database from "better-sqlite3";
 import type { Article } from "../article-types";
 import { postgresStore } from "../admin/database";
 import { store } from "../admin/store";
-import type { ArticleSummary, PublishedPost } from "./store";
+import { disabledSeedSlugs, type ArticleSummary, type PublishedPost } from "./store";
+
+// An actual post (including a new article reusing the URL) takes precedence
+// over the exclusion for the original built-in article.
+async function includeSeedExclusions<T>(posts: PublishedPost<T>[], db?: Database.Database) {
+  const excluded = await disabledSeedSlugs(db);
+  for (const post of posts) excluded.delete(post.slug);
+  for (const slug of excluded) posts.push({ locale: "en", slug, deleted: true, published: null });
+  return posts;
+}
 
 // Keep unpublished/deleted overrides so built-in articles do not reappear.
 // Project inside SQL: private drafts never leave Postgres for public reads.
@@ -15,8 +24,8 @@ export async function readPublicPosts(db?: Database.Database): Promise<Published
     : (db ?? store()).prepare(`SELECT locale,slug,json_extract(data,'$.deleted') AS deleted,
         CASE WHEN json_extract(data,'$.deleted') THEN NULL ELSE json_extract(data,'$.published') END AS published
         FROM blog_posts WHERE locale='en' ORDER BY id`).all() as { locale: string; slug: string; deleted: number; published: string | null }[];
-  return rows.map(row => ({ locale: row.locale, slug: row.slug, deleted: !!row.deleted,
-    published: (typeof row.published === "string" ? JSON.parse(row.published) : row.published) as Article | null }));
+  return includeSeedExclusions(rows.map(row => ({ locale: row.locale, slug: row.slug, deleted: !!row.deleted,
+    published: (typeof row.published === "string" ? JSON.parse(row.published) : row.published) as Article | null })), db);
 }
 
 // Navigation only needs titles, slugs and publication order.
@@ -31,9 +40,9 @@ export async function readArticleIndex(db?: Database.Database): Promise<Publishe
         json_extract(data,'$.published.managed') AS managed FROM blog_posts WHERE locale='en' ORDER BY id`).all() as {
           locale: string; slug: string; deleted: number; title: string | null; published_at: string | null; managed: number | null;
         }[];
-  return rows.map(row => ({ locale: row.locale, slug: row.slug, deleted: !!row.deleted,
+  return includeSeedExclusions(rows.map(row => ({ locale: row.locale, slug: row.slug, deleted: !!row.deleted,
     published: row.deleted || row.title === null ? null : { slug: row.slug, title: row.title,
-      ...(row.published_at ? { published: row.published_at } : {}), managed: !!row.managed } }));
+      ...(row.published_at ? { published: row.published_at } : {}), managed: !!row.managed } })), db);
 }
 
 // Return a boolean instead of downloading every article body to check one image.

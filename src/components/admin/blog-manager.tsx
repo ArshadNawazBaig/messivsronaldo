@@ -17,11 +17,16 @@ function status(post: BlogPost) { return post.deleted ? "Trash" : post.published
 function newPost(): BlogPost {
   return { id: crypto.randomUUID(), locale: "en", slug: "", revision: 0, draft: { title: "", description: "", category: "Analysis", tags: [], summary: "", body: emptyDocument, image: null, citations: [] }, published: null, deleted: false, draftChanged: false, createdAt: "", updatedAt: "" };
 }
+function confirmDelete(post: BlogPost) {
+  const warning = post.published ? "This removes the live article and its saved draft." : "This removes the saved draft.";
+  return window.confirm(`Permanently delete “${post.draft.title || post.slug}”? ${warning} This cannot be undone.`);
+}
 export default function BlogManager() {
   const [posts, setPosts] = useState<BlogPost[]>([]); const [selected, setSelected] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(false);
-  const [query, setQuery] = useState(""); const [filter, setFilter] = useState("all"); const [reload, setReload] = useState(0);
+  const [query, setQuery] = useState(""); const [requestedFilter, setFilter] = useState("all"); const [reload, setReload] = useState(0);
   const [libraryOpen, setLibraryOpen] = useState(true);
+  const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!libraryOpen) document.querySelector<HTMLElement>('section[aria-label="Article editor"]')?.focus({ preventScroll: true });
   }, [libraryOpen, selected?.id]);
@@ -43,7 +48,48 @@ export default function BlogManager() {
     return () => { window.removeEventListener("beforeunload", unload); document.removeEventListener("click", click, true); };
   }, [dirty, busy]);
   function canLeave() { return !busy && (!dirty || window.confirm("Discard unsaved changes to this article?")); }
-  function open(post: BlogPost) { if (canLeave()) { setSelected(post); setDirty(false); setError(""); setLibraryOpen(false); } }
+  function open(post: BlogPost) { if (canLeave()) { setSelected(post); setDirty(false); setError(""); setNotice(""); setLibraryOpen(false); } }
+  function showArticles(value: string) { setFilter(value); setNotice(""); }
+  async function submit(post: BlogPost, action: BlogCommand["action"]) {
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      const { id, revision, slug } = post;
+      const draft = action === "save" || action === "publish" ? post.draft : undefined;
+      const response = await fetch("/api/admin/blog", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, id, revision, slug, draft }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || (action === "delete" ? result?.deleted !== true : !result?.post)) {
+        throw new Error(result?.error || "The article could not be updated. Please try again.");
+      }
+      if (action === "delete") {
+        setPosts(items => items.filter(item => item.id !== id));
+        if (selected?.id === id) setSelected(null);
+        setLibraryOpen(true);
+        setNotice(`Permanently deleted “${post.draft.title || post.slug}”.`);
+        return;
+      }
+      const updated: BlogPost = result.post;
+      setPosts(items => [updated, ...items.filter(item => item.id !== id)]);
+      setSelected(updated);
+      setDirty(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function deleteArticle(post: BlogPost) {
+    if (busy || (dirty && selected?.id === post.id) || !confirmDelete(post)) return;
+    try {
+      await submit(post, "delete");
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  }
+  const hasTrash = posts.some(post => post.deleted);
+  const filter = requestedFilter === "trash" && !hasTrash ? "all" : requestedFilter;
   const shown = posts.filter(post => (filter === "trash" ? post.deleted : !post.deleted && (filter === "all" || filter === "published" && !!post.published || filter === "draft" && (!post.published || post.draftChanged))) && `${post.draft.title} ${post.slug} ${post.draft.tags?.join(" ") ?? ""}`.toLowerCase().includes(query.toLowerCase())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const activePosts = posts.filter(post => !post.deleted);
   const pagination = useTablePagination(shown, `${filter}:${query}`);
@@ -55,24 +101,55 @@ export default function BlogManager() {
         <div className={styles.libraryHeading}><h2><FileText size={17}/> Articles <span>{activePosts.length}</span></h2><button className={`admin-button ${styles.libraryToggle}`} type="button" aria-expanded={libraryOpen} aria-controls={libraryId} onClick={() => setLibraryOpen(value => !value)}>{libraryOpen ? "Hide articles" : "Browse articles"}<ChevronDown size={16}/></button></div>
         <div id={libraryId} className={styles.libraryContent}>
           <div className={styles.libraryFilters}>
-            <label className={`admin-field ${styles.filterField}`}>Show<Select label="Show articles" value={filter} onValueChange={setFilter} options={[{value:"all",label:"All articles"},{value:"published",label:"Published"},{value:"draft",label:"Drafts & changes"},{value:"trash",label:"Trash"}]}/></label>
-            <label className={`admin-field ${styles.searchField}`}>Search articles<span className={styles.search}><Search size={16}/><input aria-label="Search articles" placeholder="Search by title, slug or tag…" value={query} onChange={event => setQuery(event.target.value)}/></span></label>
+            <label className={`admin-field ${styles.filterField}`}>Show<Select label="Show articles" value={filter} onValueChange={showArticles} options={[{value:"all",label:"All articles"},{value:"published",label:"Published"},{value:"draft",label:"Drafts & changes"},...(hasTrash ? [{value:"trash",label:"Trash"}] : [])]}/></label>
+            <label className={`admin-field ${styles.searchField}`}>Search articles<span className={styles.search}><Search size={16}/><input aria-label="Search articles" placeholder="Search by title, slug or tag…" value={query} onChange={event => { setQuery(event.target.value); setNotice(""); }}/></span></label>
           </div>
           <div className={styles.libraryCount}><span>{shown.length} {shown.length === 1 ? "article" : "articles"}</span><span>{activePosts.filter(post => !!post.published).length} published</span></div>
           {loading && <p role="status" className="admin-help">Loading articles…</p>}
-          {error && <div role="alert"><p className="admin-message error">{error}</p><button className="admin-button" onClick={() => { setLoading(true); setError(""); setReload(value => value + 1); }}>Retry</button></div>}
-          {!loading && !error && <><div className="admin-table-wrap" role="region" aria-label="Article records" tabIndex={0}><table className="admin-table"><caption className="sr-only">Articles</caption><thead><tr><th scope="col">Article</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated (UTC)</th><th scope="col">Manage</th></tr></thead><tbody>{pagination.rows.map(post => <tr key={post.id} data-selected={selected?.id === post.id}><th scope="row" className="admin-cell-text"><button type="button" className="admin-row-link" disabled={busy} onClick={() => open(post)}>{post.draft.title || "Untitled article"}</button><small>{post.slug}</small></th><td>{post.draft.category}</td><td><span className="admin-status">{status(post)}</span></td><td><time dateTime={post.updatedAt}>{post.updatedAt.slice(0, 10)}</time></td><td><button type="button" className="admin-button" disabled={busy} onClick={() => open(post)} aria-label={`Edit ${post.draft.title || "untitled article"}`}><Pencil size={13}/> Edit</button></td></tr>)}</tbody></table></div><AdminPagination label="Articles" {...pagination} disabled={busy}/></>}
+          {notice && <div role="status" className="admin-message success">{notice}</div>}
+          {error && <div role="alert"><p className="admin-message error">{error}</p><button className="admin-button" disabled={busy} onClick={() => { setLoading(true); setError(""); setReload(value => value + 1); }}>Reload articles</button></div>}
+          {!loading && (!error || posts.length > 0) && <>
+            <div className="admin-table-wrap" role="region" aria-label="Article records" tabIndex={0}>
+              <table className="admin-table">
+                <caption className="sr-only">Articles</caption>
+                <thead><tr><th scope="col">Article</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated (UTC)</th><th scope="col">Manage</th></tr></thead>
+                <tbody>{pagination.rows.map(post => {
+                  const isSelected = selected?.id === post.id;
+                  const unsaved = isSelected && dirty;
+                  return <tr key={post.id} data-selected={isSelected}>
+                    <th scope="row" className="admin-cell-text">
+                      <button type="button" className="admin-row-link" disabled={busy} onClick={() => open(post)}>{post.draft.title || "Untitled article"}</button>
+                      <small>{post.slug}</small>
+                    </th>
+                    <td>{post.draft.category}</td>
+                    <td><span className="admin-status">{status(post)}</span></td>
+                    <td><time dateTime={post.updatedAt}>{post.updatedAt.slice(0, 10)}</time></td>
+                    <td>
+                      <div className={styles.rowActions}>
+                        <button type="button" className="admin-button" disabled={busy} onClick={() => open(post)} aria-label={`Edit ${post.draft.title || "untitled article"}`}><Pencil size={13}/> Edit</button>
+                        <button type="button" className={`admin-button ${styles.deleteButton}`} disabled={busy || unsaved} onClick={() => deleteArticle(post)} aria-label={`Delete ${post.draft.title || post.slug}`}><Trash2 size={14}/> Delete</button>
+                      </div>
+                      {unsaved && <small>Save changes before deleting.</small>}
+                    </td>
+                  </tr>;
+                })}</tbody>
+              </table>
+            </div>
+            <AdminPagination label="Articles" {...pagination} disabled={busy}/>
+          </>}
           {!loading && !error && !shown.length && <p className={styles.noResults}>No articles match this view.</p>}
         </div>
       </aside>
-      {selected && <ArticleEditor key={`${selected.id}:${selected.revision}`} post={selected} onDirty={setDirty} onBusy={setBusy} onSaved={post => { setPosts(items => [post, ...items.filter(item => item.id !== post.id)]); setSelected(post); setDirty(false); }} onReload={() => { if (canLeave()) { setSelected(null); setDirty(false); setLoading(true); setReload(value => value + 1); } }}/>}
+      {selected && <ArticleEditor key={`${selected.id}:${selected.revision}`} post={selected} busy={busy} onDirty={setDirty}
+        onSave={submit}
+        onReload={() => { if (canLeave()) { setSelected(null); setDirty(false); setLoading(true); setReload(value => value + 1); } }}/>}
     </div>
   </div>;
 }
 
-function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: BlogPost; onDirty: (dirty: boolean) => void; onBusy: (busy: boolean) => void; onSaved: (post: BlogPost) => void; onReload: () => void }) {
+function ArticleEditor({ post, busy, onDirty, onSave, onReload }: { post: BlogPost; busy: boolean; onDirty: (dirty: boolean) => void; onSave: (post: BlogPost, action: BlogCommand["action"]) => Promise<void>; onReload: () => void }) {
   const [draft, setDraft] = useState<BlogDraft>(post.draft); const [slug, setSlug] = useState(post.slug); const [customSlug, setCustomSlug] = useState(!!post.slug);
-  const [preview, setPreview] = useState(false); const [editingCover, setEditingCover] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false); const [editingCover, setEditingCover] = useState(false); const [error, setError] = useState("");
   const [changed, setChanged] = useState(false);
   const [tagText, setTagText] = useState("");
   const tagInputId = useId();
@@ -91,14 +168,12 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
   }
   async function save(action: BlogCommand["action"]) {
     if (busy) return;
-    const confirmations = { delete: "Move this article to Trash? It will immediately disappear from the website. You can restore its draft later.", unpublish: "Unpublish this article? It will be removed from the website and kept as a draft." };
-    if ((action === "delete" || action === "unpublish") && !window.confirm(confirmations[action])) return;
-    setBusy(true); onBusy(true); setError("");
+    if (action === "delete" && !confirmDelete(post)) return;
+    if (action === "unpublish" && !window.confirm("Unpublish this article? It will be removed from the website and kept as a draft.")) return;
+    setError("");
     try {
-      const response = await fetch("/api/admin/blog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, id: post.id, revision: post.revision, slug, ...(["save", "publish"].includes(action) ? { draft: { ...draft, tags: allTags } } : {}) }) });
-      const result = await response.json(); if (!response.ok) throw new Error(result.error || "The article could not be saved.");
-      onSaved(result.post);
-    } catch (error) { setError((error as Error).message); } finally { setBusy(false); onBusy(false); }
+      await onSave({ ...post, slug, draft: { ...draft, tags: allTags } }, action);
+    } catch (error) { setError((error as Error).message); }
   }
   const wordCount = articleWordCount(documentText(draft.body));
   return <section className={styles.composer} tabIndex={-1} aria-label="Article editor" aria-busy={busy}>
@@ -107,7 +182,12 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
       {!post.deleted && <div className={styles.publishBar}><div className={styles.actions}><button className="admin-button" disabled={busy} onClick={() => save("save")}><Save size={16}/> Save draft</button><button className="admin-button primary" disabled={busy} onClick={() => save("publish")}><Send size={16}/>{post.published ? "Publish changes" : "Publish article"}</button><button className="admin-button" disabled={busy} aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? <Pencil size={16}/> : <Eye size={16}/>} {preview ? "Continue editing" : "Preview"}</button></div>{post.published && <a className="admin-text-button" href={`/insights/${post.slug}`} target="_blank" rel="noopener noreferrer">View live</a>}</div>}
     </div>
     {error && <div className="admin-message error" role="alert">{error}<button type="button" className="admin-text-button" onClick={onReload}>Reload articles</button></div>}
-    {post.deleted ? <div className={styles.empty}><Trash2 size={32}/><h3>{draft.title}</h3><p>This article is no longer published. Restore it to continue editing.</p><button className="admin-button" disabled={busy} onClick={() => save("restore")}><Undo2 size={16}/> Restore as draft</button></div> : <>
+    {post.deleted ? <div className={styles.empty}><Trash2 size={32}/><h3>{draft.title}</h3><p>This article was moved to Trash. Restore it to continue editing or delete it permanently.</p>
+      <div className={styles.actions}>
+        <button className="admin-button" disabled={busy} onClick={() => save("restore")}><Undo2 size={16}/> Restore as draft</button>
+        <button className={`admin-button ${styles.deleteButton}`} disabled={busy} onClick={() => save("delete")}><Trash2 size={15}/> Delete permanently</button>
+      </div>
+    </div> : <>
       <p className={styles.publishHelp}>{post.published ? "Saving a draft keeps the current article live. Publish changes when your edit is ready." : "Drafts are private. Publishing adds this article to the website and sitemap."}</p>
       {preview ? <div className={styles.preview}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><ArticleImage src={draft.image.path} alt={draft.image.alt} />{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/><ArticleTags tags={allTags} />{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div className={styles.composition}>
         <div className={styles.document}>
@@ -169,7 +249,7 @@ function ArticleEditor({ post, onDirty, onBusy, onSaved, onReload }: { post: Blo
         <fieldset disabled={busy} className={styles.sources}><legend>Sources & further reading</legend><p className="admin-help">Keep reference links with the article for review.</p>{draft.citations.map((source, index) => <div className={styles.sourceRow} key={index}><label className="admin-field">Source title<input value={source.title} maxLength={200} onChange={event => change("citations", draft.citations.map((item, position) => position === index ? { ...item, title: event.target.value } : item))}/></label><label className="admin-field">Source URL<input type="url" maxLength={2000} value={source.url} placeholder="https://…" onChange={event => change("citations", draft.citations.map((item, position) => position === index ? { ...item, url: event.target.value } : item))}/></label><button className="admin-button" aria-label={`Remove source ${index + 1}`} onClick={() => change("citations", draft.citations.filter((_, position) => position !== index))}><Trash2 size={15}/></button></div>)}<button className="admin-button" disabled={draft.citations.length >= 100} onClick={() => change("citations", [...draft.citations, { title: "", url: "" }])}><Plus size={15}/> Add source</button></fieldset>
         </section>
       </div>}
-      <div className={styles.dangerZone}>{post.published && <button className="admin-button" disabled={busy || changed} onClick={() => save("unpublish")}>Unpublish article</button>}{(post.createdAt || post.id.startsWith("seed:")) && <button className="admin-button" disabled={busy || changed} onClick={() => save("delete")}><Trash2 size={15}/> Move to Trash</button>}{changed && post.createdAt && <span className="admin-help">Save changes before unpublishing or deleting.</span>}</div>
+      <div className={styles.dangerZone}>{post.published && <button className="admin-button" disabled={busy || changed} onClick={() => save("unpublish")}>Unpublish article</button>}{(post.createdAt || post.id.startsWith("seed:")) && <button className="admin-button" disabled={busy || changed} onClick={() => save("delete")}><Trash2 size={15}/> Delete permanently</button>}{changed && post.createdAt && <span className="admin-help">Save changes before unpublishing or deleting.</span>}</div>
     </>}
   </section>;
 }

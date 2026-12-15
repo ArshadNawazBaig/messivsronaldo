@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import type { ISql } from "postgres";
 import { randomUUID } from "node:crypto";
 import { postgresStore } from "../admin/database";
 import { store } from "../admin/store";
@@ -6,7 +7,7 @@ import { AdminError } from "../admin/model";
 import { articles } from "../articles";
 import { sources } from "../data";
 import type { Article } from "../article-types";
-import { commandSchema, documentImages, publishedArticle, seedDraft, validatePublication, type BlogPost } from "./model";
+import { commandSchema, documentImages, publishedArticle, seedDraft, validatePublication, type BlogCommand, type BlogPost } from "./model";
 
 export type ArticleSummary = Pick<Article, "slug" | "title" | "published" | "managed">;
 export type PublishedPost<T = Article> = { locale: string; slug: string; deleted: boolean; published: T | null };
@@ -17,6 +18,25 @@ export async function readPosts(db?: Database.Database): Promise<BlogPost[]> {
     : (db ?? store()).prepare("SELECT data FROM blog_posts WHERE locale='en' ORDER BY id").all() as { data: string }[];
   return rows.map(row => JSON.parse(row.data));
 }
+
+// A built-in article is supplied by the app until its first edit or deletion.
+// Only the slug is needed to stop that fallback after the saved row is gone.
+const seedPrefix = "blog-seed:en:";
+export async function disabledSeedSlugs(db?: Database.Database) {
+  const pg = db ? null : await postgresStore();
+  const pattern = seedPrefix + "%";
+  const rows = pg ? await pg`SELECT key FROM settings WHERE key LIKE ${pattern} AND value='deleted'`
+    : (db ?? store()).prepare("SELECT key FROM settings WHERE key LIKE ? AND value='deleted'").all(pattern) as { key: string }[];
+  return new Set<string>(rows.map(row => row.key.slice(seedPrefix.length)));
+}
+
+export async function readAdminPosts(db?: Database.Database) {
+  const posts = await readPosts(db);
+  const excluded = await disabledSeedSlugs(db);
+  for (const post of posts) excluded.add(post.slug);
+  return [...posts, ...articles.filter(article => !excluded.has(article.slug)).map(seedPost)];
+}
+
 export function seedPost(article: Article): BlogPost {
   const draft = seedDraft(article);
   draft.citations = [...article.sourceIds.map(id => ({ title: sources[id].title, url: sources[id].url })), ...draft.citations];
@@ -39,14 +59,65 @@ export function mergePublished(posts: readonly PublishedPost[], seeds: readonly 
 export function mergeArticleIndex(posts: readonly PublishedPost<ArticleSummary>[]): ArticleSummary[] {
   return mergePublishedEntries(posts, articles.map(({ slug, title, published, managed }) => ({ slug, title, published, managed })));
 }
-export async function writePost(input: unknown, db?: Database.Database): Promise<BlogPost> {
+async function persistPost(command: BlogCommand, post: BlogPost | null, saved: boolean, db?: Database.Database) {
+  const { id, locale, slug, revision } = command;
+  const pg = db ? null : await postgresStore();
+  const data = JSON.stringify(post);
+  const conflict = () => new AdminError("The article changed or its URL is already in use. Reload before trying again.", 409);
+  // The unique setting serializes competing first edits/deletes of an article
+  // that has no database row yet. Older overrides need the setting on delete.
+  const updateSeed = id.startsWith("seed:") && (!saved || !post);
+  const state = post ? "edited" : "deleted";
+  const key = seedPrefix + slug;
+  if (pg) {
+    const write = async (sql: ISql) => {
+      if (updateSeed) {
+        const claimed = await sql`INSERT INTO settings (key,value) VALUES (${key},${state})
+          ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE ${saved} RETURNING key`;
+        if (!claimed.length) throw conflict();
+      }
+      if (!post && !saved) return; // Untouched built-in article.
+      const rows = !post
+        ? await sql`DELETE FROM blog_posts WHERE id=${id} AND locale=${locale} AND slug=${slug} AND revision=${revision} RETURNING id`
+        : saved
+          ? await sql`UPDATE blog_posts SET revision=${post.revision},data=${data} WHERE id=${id} AND revision=${revision} RETURNING id`
+          : await sql`INSERT INTO blog_posts (id,locale,slug,revision,data) VALUES (${id},${locale},${slug},${post.revision},${data}) ON CONFLICT DO NOTHING RETURNING id`;
+      if (!rows.length) throw conflict();
+    };
+    if (updateSeed) await pg.begin(write);
+    else await write(pg);
+  } else {
+    const sqlite = db ?? store();
+    const write = () => {
+      if (updateSeed) {
+        const claimed = sqlite.prepare(`INSERT INTO settings (key,value) VALUES (?,?)
+          ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE ?`).run(key, state, Number(saved));
+        if (!claimed.changes) throw conflict();
+      }
+      if (!post && !saved) return;
+      const result = !post
+        ? sqlite.prepare("DELETE FROM blog_posts WHERE id=? AND locale=? AND slug=? AND revision=?").run(id, locale, slug, revision)
+        : saved
+          ? sqlite.prepare("UPDATE blog_posts SET revision=?,data=? WHERE id=? AND revision=?").run(post.revision, data, id, revision)
+          : sqlite.prepare("INSERT OR IGNORE INTO blog_posts (id,locale,slug,revision,data) VALUES (?,?,?,?,?)").run(id, locale, slug, post.revision, data);
+      if (!result.changes) throw conflict();
+    };
+    if (updateSeed) sqlite.transaction(write).immediate();
+    else write();
+  }
+}
+
+export function writePost<T extends { action: Exclude<BlogCommand["action"], "delete"> }>(input: T, db?: Database.Database): Promise<BlogPost>;
+export function writePost(input: unknown, db?: Database.Database): Promise<BlogPost | null>;
+export async function writePost(input: unknown, db?: Database.Database): Promise<BlogPost | null> {
   const command = commandSchema.parse(input);
   const pg = db ? null : await postgresStore();
   const savedRow = pg ? (await pg`SELECT data FROM blog_posts WHERE id=${command.id}`)[0]
     : (db ?? store()).prepare("SELECT data FROM blog_posts WHERE id=?").get(command.id) as { data: string } | undefined;
   const saved: BlogPost | undefined = savedRow ? JSON.parse(savedRow.data) : undefined;
-  const original = articles.find(article => article.slug === command.slug);
-  if (original && command.id !== `seed:${command.locale}:${command.slug}`) throw new AdminError("That URL belongs to an existing article. Open it from the article list.", 409);
+  const builtIn = articles.find(article => article.slug === command.slug);
+  const original = command.id === `seed:${command.locale}:${command.slug}` ? builtIn : undefined;
+  if (builtIn && !original && !saved && !(await disabledSeedSlugs(db)).has(command.slug)) throw new AdminError("That URL belongs to an existing article. Open it from the article list.", 409);
   if (!original && !/^[a-f0-9-]{36}$/.test(command.id)) throw new AdminError("Invalid article ID.");
   const prior = saved ?? (original ? seedPost(original) : undefined);
   if ((prior?.revision ?? 0) !== command.revision) throw new AdminError("This article changed in another session. Reload it before saving again.", 409);
@@ -55,6 +126,12 @@ export async function writePost(input: unknown, db?: Database.Database): Promise
     : (db ?? store()).prepare("SELECT EXISTS(SELECT 1 FROM blog_posts WHERE locale=? AND slug=? AND id<>?) AS found").get(command.locale, command.slug, command.id) as { found: number };
   if (conflicting.found) throw new AdminError("An article already uses this URL, including articles in Trash.", 409);
   if (!prior && !["save", "publish"].includes(command.action)) throw new AdminError("Save the article first.");
+  if (command.action === "delete") {
+    await persistPost(command, null, !!saved, db);
+    return null;
+  }
+  // Only drafts left in Trash by older versions can be restored.
+  if (command.action === "restore" && !prior?.deleted) throw new AdminError("This article is not in Trash.", 409);
   if (prior?.deleted && command.action !== "restore") throw new AdminError("Restore this article from Trash before editing it.");
   if (["save", "publish"].includes(command.action) && !command.draft) throw new AdminError("Article content is required.");
   const now = new Date().toISOString();
@@ -70,21 +147,9 @@ export async function writePost(input: unknown, db?: Database.Database): Promise
     try { validatePublication(post.draft); } catch (error) { throw new AdminError((error as Error).message, 422); }
     post.published = publishedArticle(post, now, original); post.draftChanged = false;
   }
-  if (command.action === "delete" || command.action === "unpublish" || command.action === "restore") { post.published = null; post.deleted = command.action === "delete"; post.draftChanged = true; }
-  try {
-    let count: number;
-    if (pg) {
-      const rows = saved
-        ? await pg`UPDATE blog_posts SET revision=${post.revision},data=${JSON.stringify(post)} WHERE id=${post.id} AND revision=${command.revision} RETURNING id`
-        : await pg`INSERT INTO blog_posts (id,locale,slug,revision,data) VALUES (${post.id},${post.locale},${post.slug},${post.revision},${JSON.stringify(post)}) ON CONFLICT DO NOTHING RETURNING id`;
-      count = rows.length;
-    } else {
-      const sqlite = db ?? store();
-      count = saved ? sqlite.prepare("UPDATE blog_posts SET revision=?,data=? WHERE id=? AND revision=?").run(post.revision, JSON.stringify(post), post.id, command.revision).changes
-        : sqlite.prepare("INSERT OR IGNORE INTO blog_posts (id,locale,slug,revision,data) VALUES (?,?,?,?,?)").run(post.id, post.locale, post.slug, post.revision, JSON.stringify(post)).changes;
-    }
-    if (!count) throw new AdminError("The article changed or its URL is already in use. Reload before trying again.", 409);
-  } catch (error) { if (error instanceof AdminError) throw error; throw new AdminError("The article could not be saved. Your changes are still in the editor.", 503); }
+  if (command.action === "unpublish" || command.action === "restore") { post.published = null; post.deleted = false; post.draftChanged = true; }
+  try { await persistPost(command, post, !!saved, db); }
+  catch (error) { if (error instanceof AdminError) throw error; throw new AdminError("The article could not be saved. Your changes are still in the editor.", 503); }
   return post;
 }
 export async function saveMedia(data: Buffer, db?: Database.Database) {

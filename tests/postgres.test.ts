@@ -95,7 +95,7 @@ test("Postgres persists publications, serializes competing writers, and protects
     const path = await saveMedia(image);
     const mediaId = path.split("/").at(-1)!;
     const command = { id: randomUUID(), locale: "en", slug: "postgres-blog-test", revision: 0, action: "save", draft: { title: "Postgres article", description: "Synthetic test only.", category: "Test", summary: "", citations: [], image: { path, alt: "Synthetic image" }, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Synthetic article body." }] }] } } };
-    let post = await writePost(command);
+    let post = await writePost({ ...command, action: "save" });
     await db.closeDatabase();
     assert.deepEqual(await readMedia(mediaId), image);
     assert.equal(mediaIsPublic(mediaId, await readPosts()), false);
@@ -108,10 +108,11 @@ test("Postgres persists publications, serializes competing writers, and protects
     post = (await readPosts())[0];
     assert.equal(post.published?.title, command.draft.title);
     await assert.rejects(writePost({ ...command, id: randomUUID() }), /already uses/);
-    post = await writePost({ ...command, action: "delete", revision: post.revision });
+    assert.equal(await writePost({ ...command, action: "delete", revision: post.revision }), null);
+    await db.closeDatabase();
+    assert.deepEqual(await readPosts(), []);
     assert.equal(mediaIsPublic(mediaId, await readPosts()), false);
-    post = await writePost({ ...command, action: "restore", revision: post.revision });
-    assert.equal(post.deleted, false); assert.equal(post.published, null);
+    await assert.rejects(writePost({ ...command, action: "restore", revision: post.revision }), /another session/);
     await checkPublicBlogReads();
     const issue = { category: "privacy", details: "Synthetic support report for database verification." };
     const supportId = await submitSupport(issue, "postgres-reader");

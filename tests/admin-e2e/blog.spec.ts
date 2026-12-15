@@ -151,15 +151,84 @@ test("admin writes, formats, links a cover, previews, publishes, edits and delet
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const audit = await new AxeBuilder({ page }).include('[aria-label="Article editor"]').analyze(); expect(audit.violations.map(item => item.id)).toEqual([]);
   await page.screenshot({ path: `.artifacts/blog-editor-${info.project.name}.png`, fullPage: true });
-  page.once("dialog", dialog => dialog.accept()); await page.getByRole("button", { name: "Move to Trash" }).click();
-  await expect(page.getByRole("button", { name: "Restore as draft" })).toBeVisible();
+  page.once("dialog", dialog => dialog.accept()); await page.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(page.getByText(`Permanently deleted “${title} revised”.`)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Article editor" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Restore as draft" })).toHaveCount(0);
   expect((await visitor.request.get(`/insights/${slug}`)).status()).toBe(404);
   expect(await (await visitor.request.get("/sitemap.xml")).text()).not.toContain(`/insights/${slug}`);
-  await page.getByRole("button", { name: "Restore as draft" }).click();
-  await expect(page.getByRole("button", { name: "Publish article", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Article title", { exact: true })).toHaveValue(`${title} revised`);
-  expect((await visitor.request.get(`/insights/${slug}`)).status()).toBe(404);
   await visitor.close(); expect(errors).toEqual([]);
+});
+
+test("the article list confirms permanent deletion and releases the article URL", async ({ page, request }, info) => {
+  await signIn(page);
+  const id = randomUUID();
+  const slug = `delete-${id}`;
+  const title = `Article list deletion ${info.project.name}`;
+  const draft = {
+    title, description: "A temporary article.", category: "Test",
+    body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Temporary content" }] }] },
+  };
+  const published = await page.request.post("/api/admin/blog", { headers: { origin }, data: { id, slug, action: "publish", revision: 0, draft } });
+  expect(published.ok()).toBe(true);
+  await page.reload();
+  await page.getByRole("textbox", { name: "Search articles" }).fill(slug);
+  const row = page.getByRole("row").filter({ hasText: slug });
+  const remove = row.getByRole("button", { name: `Delete ${title}`, exact: true });
+  await expect(remove).toBeVisible();
+  const records = page.getByRole("region", { name: "Article records" });
+  expect(await records.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  let prompt = "";
+  page.once("dialog", dialog => { prompt = dialog.message(); return dialog.dismiss(); });
+  await remove.click();
+  expect(prompt).toContain(title);
+  expect(prompt).toContain("cannot be undone");
+  await expect(row).toContainText("Published");
+  expect((await request.get(`/insights/${slug}`)).status()).toBe(200);
+
+  page.once("dialog", dialog => dialog.accept());
+  await remove.click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Articles pagination" })).toContainText("0 results");
+  expect((await request.get(`/insights/${slug}`)).status()).toBe(404);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "New article", exact: true })).toBeEnabled();
+  await page.getByRole("textbox", { name: "Search articles" }).fill(slug);
+  await expect(row).toHaveCount(0);
+  const library = await (await page.request.get("/api/admin/blog")).json();
+  expect(library.posts.some((post: { slug: string }) => post.slug === slug)).toBe(false);
+  const restore = await page.request.post("/api/admin/blog", { headers: { origin }, data: { action: "restore", id, slug, revision: 1 } });
+  expect(restore.status()).toBe(409);
+  const replacement = await page.request.post("/api/admin/blog", { headers: { origin }, data: {
+    action: "save", id: randomUUID(), slug, revision: 0, draft: { ...draft, title: "Replacement draft" },
+  } });
+  expect(replacement.ok()).toBe(true);
+  expect((await request.get(`/insights/${slug}`)).status()).toBe(404);
+});
+
+test("list deletion protects unsaved changes and closes the selected draft after deletion", async ({ page }, info) => {
+  await signIn(page);
+  const title = `Draft to delete ${info.project.name}`;
+  const input = page.getByLabel("Article title", { exact: true });
+  await page.getByRole("button", { name: "New article", exact: true }).click();
+  await input.fill(title);
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByLabel("URL slug", { exact: true })).toBeDisabled();
+  await input.fill(`${title} revised`);
+  await page.getByRole("button", { name: "Browse articles" }).click();
+  await expect(page.getByRole("button", { name: `Delete ${title}`, exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  const remove = page.getByRole("button", { name: `Delete ${title} revised`, exact: true });
+  await page.route("**/api/admin/blog", route => route.fulfill({ status: 503, json: { error: "Please try again." } }), { times: 1 });
+  page.once("dialog", dialog => dialog.accept());
+  await remove.click();
+  await expect(page.getByRole("complementary", { name: "Article library" }).getByRole("alert")).toContainText("Please try again.");
+  await expect(remove).toBeEnabled();
+  await expect(input).toHaveValue(`${title} revised`);
+  page.once("dialog", dialog => dialog.accept());
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Article editor" })).toHaveCount(0);
 });
 
 test("a broken image shows the fallback and editing the original URL restores the preview", async ({ page }) => {

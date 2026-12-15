@@ -7,7 +7,7 @@
 .libraryHeading h2 > svg { color: var(--muted); }
 .libraryHeading h2 > span { display: inline-flex; justify-content: center; align-items: center; min-width: 24px; height: 24px; padding: 0 6px; font-size: 11px; background: var(--panel-raised); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; }
 .libraryToggle[aria-expanded=true] svg { transform: rotate(180deg); }
-.libraryContent { margin-top: 20px; }
+.libraryContent { margin-top: 20px; container-type: inline-size; }
 .library[data-expanded=false] .libraryContent { display: none; }
 .libraryFilters { display: grid; grid-template-columns: minmax(150px,180px) minmax(150px,180px) minmax(170px,1fr); gap: 16px; align-items: end; }
 .filterField,.searchField { min-width: 0; }
@@ -17,6 +17,22 @@
 .search input::placeholder { color: var(--subtle); }
 .search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .libraryCount { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; margin: 16px 0; }
+.libraryContent :global(.admin-message) { overflow-wrap: anywhere; }
+.libraryContent thead th, .libraryContent time { white-space: nowrap; }
+.rowActions { display: flex; gap: 8px; width: max-content; }
+.workspace .deleteButton { color: var(--ronaldo); }
+/* Keep the article and its actions in view together on narrow screens. */
+@container (max-width: 720px) {
+  .libraryContent table, .libraryContent tbody { display: block; }
+  .libraryContent thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .libraryContent tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 16px 0; border-top: 1px solid var(--border-subtle); }
+  .library .libraryContent tbody tr > :is(th, td) { padding: 0; border: 0; }
+  .library .libraryContent tbody th[scope=row] { grid-column: 1 / -1; min-width: 0; max-width: none; }
+  .libraryContent tbody td { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; text-align: end; }
+  .libraryContent tbody td:nth-child(2) { text-align: start; }
+  .libraryContent tbody td:last-child { grid-area: 3 / 1; text-align: start; }
+  .libraryContent time::before { content: "Updated"; display: block; }
+}
 .libraryNote { display: flex; gap: 8px; font-size: 12px; line-height: 1.7; color: var(--muted); margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
 .libraryNote > svg { flex-shrink: 0; margin-top: 2px; }
 .libraryNote strong { font-weight: 600; color: var(--text); }
