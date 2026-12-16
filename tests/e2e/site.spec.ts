@@ -36,6 +36,25 @@ test("header, footer and menu follow the main content edges", async ({ page }) =
   }
 });
 
+test("Blog stays in the top bar and links articles back to the reading room", async ({ page, isMobile }) => {
+  await page.setViewportSize({ width: isMobile ? 320 : 761, height: 800 });
+  await page.goto("/insights/why-assist-totals-differ");
+  const bar = page.locator(".rivalry-bar");
+  const blog = bar.getByRole("link", { name: "Blog", exact: true });
+  await expect(blog).toHaveAttribute("href", "/insights");
+  await expect(blog).toHaveAttribute("aria-current", "location");
+  await expect(blog).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => document.fonts.ready);
+  const bounds = (await bar.boundingBox())!;
+  const link = (await blog.boundingBox())!;
+  expect(link.y + link.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+  expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await blog.click();
+  await expect(page).toHaveURL(/\/insights$/);
+  await expect(blog).toHaveAttribute("aria-current", "page");
+  await expect(page.locator('main a[href="/insights/why-assist-totals-differ"]').first()).toBeVisible();
+});
+
 test("mobile shortcuts and More stay flush with the bottom on scroll and resize", async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile, "The desktop links are in the header.");
   if (browserName === "chromium") {

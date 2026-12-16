@@ -14,6 +14,7 @@
 .rivalry-shortcuts,
 .rivalry-shortcuts a,
 .rivalry-tools,
+.rivalry-blog,
 .rivalry-tools button,
 .rivalry-menu-title {
   display: flex;
@@ -72,7 +73,7 @@
   justify-content: center;
   color: var(--text);
 }
-.rivalry-tools .rivalry-menu {
+.rivalry-tools :is(.rivalry-menu, .rivalry-blog) {
   background: var(--control-face);
   gap: 8px;
   border: 1px solid var(--control-edge);
@@ -87,8 +88,13 @@
 .rivalry-tools .rivalry-menu svg {
   width: 18px;
 }
+.rivalry-tools .rivalry-blog[aria-current] {
+  background: var(--control-active);
+  color: var(--accent);
+  border-color: var(--control-active-edge);
+}
 @media (min-width: 761px) {
-  .rivalry-tools .rivalry-menu:hover { border-color: #516077; background-color: #252f3e; }
+  .rivalry-tools :is(.rivalry-menu, .rivalry-blog):hover { border-color: #516077; background-color: #252f3e; }
   .rivalry-tools .rivalry-menu[aria-expanded=true] {
     background: var(--control-active);
     color: var(--accent);
@@ -270,6 +276,10 @@
   .rivalry-tools {
     gap: 7px;
   }
+  .rivalry-tools .rivalry-blog {
+    padding-inline: 11px;
+    gap: 6px;
+  }
   /* Keep the bar and More flush with the screen. Only their contents need the inset. */
   .rivalry-shortcuts,
   .rivalry-tools .rivalry-menu {
@@ -327,6 +337,9 @@
     inset: auto var(--page-gutter) calc(var(--rivalry-bottom) + 8px) auto;
     max-height: calc(100dvh - var(--rivalry-bottom) - env(safe-area-inset-top, 0px) - 22px);
   }
+}
+@media (max-width: 369px) {
+  .rivalry-blog svg { display: none; }
 }
 
 .comparison-feed {

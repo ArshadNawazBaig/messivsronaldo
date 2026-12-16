@@ -136,6 +136,10 @@ function SiteHeader({ pathname, onSearch }: {
         <Link className="archive-link" href="/honours" aria-current={pathname === "/honours" ? "page" : undefined} onClick={closeNavigation}>Honours</Link>
       </nav>
       <div className="rivalry-tools">
+        <Link className="rivalry-blog football-hover" href="/insights" onClick={closeNavigation}
+          aria-current={pathname === "/insights" ? "page" : isActivePath(pathname, "/insights") ? "location" : undefined}>
+          <NavigationIcon href="/insights" size={17} aria-hidden="true"/>Blog
+        </Link>
         <Link className="mobile-years" href="/seasons" aria-label="Stats by year" onClick={closeNavigation}><CalendarDays size={20}/></Link>
         <button onClick={() => { closeNavigation(); onSearch(); }} aria-label="Search the site"><Search size={20} aria-hidden="true"/></button>
         <button className="rivalry-menu" ref={menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(!menuOpen); setOpenGroup(null); }}>
