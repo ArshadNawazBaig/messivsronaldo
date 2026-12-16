@@ -1,13 +1,13 @@
-import type { NextConfig } from "next";
-import { contentPages } from "./src/lib/content-pages";
-import { players } from "./src/lib/football";
-import { canonicalHostRedirects } from "./src/lib/site-config";
+// @ts-check
+// next start reads the compiled route manifest. Load TypeScript and the page
+// catalogs only when Next builds the manifest or runs the development server.
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   poweredByHeader: false,
   // Railway keeps a single server alive. Keep the disk-backed ISR cache, but
   // retain fewer duplicate page/data responses in the Node process.
-  cacheMaxMemorySize: 8 * 1024 * 1024,
+  cacheMaxMemorySize: 2 * 1024 * 1024,
   experimental: {
     globalNotFound: true,
     // Load infrequently visited admin/image routes when requested.
@@ -34,9 +34,13 @@ const nextConfig: NextConfig = {
     qualities: [75, 85],
   },
   async rewrites() {
+    const { require: loadTs } = await import("tsx/cjs/api");
+    const { contentPages } = loadTs("./src/lib/content-pages.ts", import.meta.url);
+    const { players } = loadTs("./src/lib/football.ts", import.meta.url);
     // Resolve real files and static routes first. Unknown fixed slugs should
     // use the small global 404 without rendering the statistics layout.
-    const unknown = (pages: object) => `:slug((?!(?:${Object.keys(pages).join("|")})/?$)[^/]+)`;
+    /** @param {object} pages */
+    const unknown = (pages) => `:slug((?!(?:${Object.keys(pages).join("|")})/?$)[^/]+)`;
     return { afterFiles: [
       { source: "/favicon.ico", destination: "/icon.svg" },
       { source: `/${unknown(contentPages)}`, destination: "/_not-found" },
@@ -44,6 +48,8 @@ const nextConfig: NextConfig = {
     ] };
   },
   async redirects() {
+    const { require: loadTs } = await import("tsx/cjs/api");
+    const { canonicalHostRedirects } = loadTs("./src/lib/site-config.ts", import.meta.url);
     return canonicalHostRedirects(process.env);
   },
   async headers() {
