@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <div className="article-byline">
       <Link href="/about">The Rivalry</Link>
       <span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span>
-      <ArticleShare title={article.title} url={articleUrl} media={socialImage} />
+      <ArticleShare title={article.title} url={articleUrl} media={socialImage} cover={article.image?.path} />
     </div>
     <div className={styles.reading}>
       <div className={styles.intro}>

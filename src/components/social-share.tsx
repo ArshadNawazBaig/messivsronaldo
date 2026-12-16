@@ -6,7 +6,7 @@ import { faInstagram } from "@fortawesome/free-brands-svg-icons/faInstagram";
 import { faXTwitter } from "@fortawesome/free-brands-svg-icons/faXTwitter";
 import { faPinterestP } from "@fortawesome/free-brands-svg-icons/faPinterestP";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons/faWhatsapp";
-import { X } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import styles from "./social-share.module.css";
 
 export type ShareTarget = { url: string; title: string; media: string };
@@ -22,7 +22,11 @@ export async function copyShareLink(url: string): Promise<CopyResult> {
 }
 
 export function canShareOnDevice(data: ShareData) {
-  return typeof navigator !== "undefined" && !!navigator.share && (!navigator.canShare || navigator.canShare(data));
+  try {
+    return typeof navigator !== "undefined" && !!navigator.share && (navigator.canShare?.(data) ?? !data.files);
+  } catch {
+    return false;
+  }
 }
 
 export async function shareOnDevice(data: ShareData) {
@@ -60,37 +64,47 @@ function ShareLink({ network, icon, className, href }: {
   );
 }
 
-export function InstagramDirect({ url, linkLabel, copied }: { url: string; linkLabel: string; copied: boolean }) {
+export function InstagramDirect({ url, linkLabel, status, onCopy }: {
+  url: string;
+  linkLabel: string;
+  status: CopyResult | null;
+  onCopy?: () => void;
+}) {
   return (
     <>
-      <p role="status">{copied ? "Link copied. Paste it in an Instagram message." : "Copy this link and paste it in an Instagram message."}</p>
-      <input autoFocus={!copied} readOnly aria-label={linkLabel} value={url} onFocus={event => event.currentTarget.select()} />
+      <p role="status">{status === "copied" ? "Link copied. Choose a chat on Instagram and paste the link." : "Copy this link, then paste it into an Instagram chat."}</p>
+      <div className={styles.linkField}>
+        <input key={status === "manual" ? "manual" : "link"} autoFocus={status === "manual"} readOnly aria-label={linkLabel} value={url} onFocus={event => event.currentTarget.select()} />
+        {onCopy && (
+          <button type="button" className="action-button" aria-label="Copy link" title="Copy link" onClick={onCopy}>
+            {status === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+          </button>
+        )}
+      </div>
       <a className="football-hover" href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer">
-        Open Instagram
+        <BrandIcon icon={faInstagram} />Open Instagram
       </a>
     </>
   );
 }
 
-type InstagramOptions = { onInstagramFallback?: (result: CopyResult) => void };
-function InstagramShare({ url, title, onInstagramFallback }: { url: string; title: string } & InstagramOptions) {
+type InstagramOptions = { onInstagram?: () => void };
+function InstagramShare({ url, title, onInstagram }: { url: string; title: string } & InstagramOptions) {
   const [status, setStatus] = useState<CopyResult | null>(null);
 
   async function share() {
     // Instagram has no web composer for a prefilled URL. Offer Direct when
     // the device cannot open its own share sheet.
     if (await shareOnDevice({ title, url })) return;
-    const result = await copyShareLink(url);
-    if (onInstagramFallback) onInstagramFallback(result);
-    else setStatus(result);
+    setStatus(await copyShareLink(url));
   }
 
   const trigger = (
-    <button type="button" className={`football-hover-compact ${styles.icon} ${styles.instagram}`} aria-label="Share on Instagram" title="Share on Instagram" onClick={share}>
+    <button type="button" className={`football-hover-compact ${styles.icon} ${styles.instagram}`} aria-label="Share on Instagram" title="Share on Instagram" onClick={onInstagram ?? share}>
       <BrandIcon icon={faInstagram} />
     </button>
   );
-  if (onInstagramFallback) return trigger;
+  if (onInstagram) return trigger;
 
   return (
     <Popover.Root open={status !== null} onOpenChange={open => { if (!open) setStatus(null); }}>
@@ -98,19 +112,19 @@ function InstagramShare({ url, title, onInstagramFallback }: { url: string; titl
       <Popover.Portal>
         <Popover.Content className={styles.popover} aria-label="Share on Instagram" sideOffset={10} collisionPadding={14}>
           <Popover.Close className={styles.close} aria-label="Close Instagram sharing"><X size={17} aria-hidden="true" /></Popover.Close>
-          <InstagramDirect url={url} linkLabel="Comparison link" copied={status === "copied"} />
+          <InstagramDirect url={url} linkLabel="Comparison link" status={status} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
   );
 }
 
-export function SocialLinks({ url, title, media, onInstagramFallback }: ShareTarget & InstagramOptions) {
+export function SocialLinks({ url, title, media, onInstagram }: ShareTarget & InstagramOptions) {
   return (
     <div className={styles.icons}>
       <ShareLink network="Facebook" icon={faFacebookF} className={styles.facebook}
         href={`https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`} />
-      <InstagramShare key={url} url={url} title={title} onInstagramFallback={onInstagramFallback} />
+      <InstagramShare key={url} url={url} title={title} onInstagram={onInstagram} />
       <ShareLink network="X (Twitter)" icon={faXTwitter} className={styles.twitter}
         href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`} />
       <ShareLink network="Pinterest" icon={faPinterestP} className={styles.pinterest}

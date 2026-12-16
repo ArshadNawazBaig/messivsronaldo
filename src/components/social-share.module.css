@@ -114,6 +114,27 @@
   font-weight: 600;
 }
 .popover > a:hover { background: var(--panel-raised); }
+.popover > a svg { width: 19px; height: 19px; }
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-block: -8px -4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.back svg { color: var(--accent); }
+.linkField { display: flex; gap: 8px; }
+.linkField input { min-width: 0; }
+.linkField button { flex: none; width: 44px; padding: 0; }
+.article .linkField + a {
+  background: linear-gradient(105deg, #9f2058, #7727a0);
+  border-color: #ffffff2e;
+  color: white;
+  min-height: 44px;
+}
+.article .linkField + a:hover { border-color: #ffffff80; }
 .trigger:global(.action-button) {
   margin-inline-start: auto;
   border-radius: var(--pill-radius);
@@ -129,5 +150,7 @@
 .article strong { font-size: 15px; }
 .article .icons { justify-content: space-between; margin-block: 16px; }
 .actions { display: flex; gap: 8px; }
-.actions button { flex: 1; padding-inline: 6px; }
+.actions :is(button, a) { flex: 1; padding-inline: 6px; }
 .article p { margin: 12px 0 6px; }
+.cover { margin-top: 14px; border-top: 1px solid var(--border); }
+.cover p { margin-bottom: 10px; }
