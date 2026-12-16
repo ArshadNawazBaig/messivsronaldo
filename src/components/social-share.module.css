@@ -100,7 +100,7 @@
   border-radius: 8px;
   color: var(--rivalry-secondary);
 }
-.popover a {
+.popover > a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -113,4 +113,21 @@
   border: 1px solid var(--control-edge);
   font-weight: 600;
 }
-.popover a:hover { background: var(--panel-raised); }
+.popover > a:hover { background: var(--panel-raised); }
+.trigger:global(.action-button) {
+  margin-inline-start: auto;
+  border-radius: var(--pill-radius);
+}
+.trigger[data-state="open"] {
+  border-color: var(--control-active-edge);
+  background: var(--control-active);
+}
+.article {
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+}
+.article strong { font-size: 15px; }
+.article .icons { justify-content: space-between; margin-block: 16px; }
+.actions { display: flex; gap: 8px; }
+.actions button { flex: 1; padding-inline: 6px; }
+.article p { margin: 12px 0 6px; }

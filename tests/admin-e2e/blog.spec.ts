@@ -260,6 +260,28 @@ test("a broken image shows the fallback and editing the original URL restores th
   await expect(image).not.toHaveAttribute("data-image-fallback", "pitch");
 });
 
+test("long articles scroll inside the fixed-height body without moving the formatting toolbar", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "New article", exact: true }).click();
+  const body = page.getByRole("textbox", { name: "Article body" });
+  const toolbar = page.getByRole("group", { name: "Text formatting" });
+  const height = await body.evaluate(element => element.clientHeight);
+  await body.fill("A paragraph in a long match report. ".repeat(150));
+  await expect(body).toHaveJSProperty("clientHeight", height);
+
+  await toolbar.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  await body.evaluate(element => { element.scrollTop = 0; });
+  await expect(toolbar).toBeInViewport({ ratio: 1 });
+  const top = (await toolbar.boundingBox())!.y;
+  const scroll = await body.evaluate(element => {
+    element.scrollTop = element.scrollHeight;
+    return element.scrollTop;
+  });
+  expect(scroll).toBeGreaterThan(0);
+  expect((await toolbar.boundingBox())!.y).toBeCloseTo(top);
+  await expect(toolbar).toBeInViewport({ ratio: 1 });
+});
+
 test("inline images, tables, drafts and unsaved changes survive preview", async ({ page, request }, info) => {
   test.setTimeout(90_000);
   await signIn(page);

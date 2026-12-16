@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { BookOpen } from "lucide-react";
 import { getPublishedArticles } from "@/lib/blog/server";
 import { RichBody } from "@/components/blog/rich-body";
+import { ArticleShare } from "@/components/blog/article-share";
 import { ArticleTags } from "@/components/blog/article-tags";
 import { articleHeadings } from "@/lib/blog/headings";
 import { jsonLd, missingPageMetadata, pageMetadata, publisherOrganization, siteUrl } from "@/lib/site";
@@ -39,6 +40,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const published = article.published ?? "2026-09-21";
   const updated = article.updated ?? published;
   const articleUrl = `${siteUrl}/insights/${slug}`;
+  const socialImage = new URL(article.image?.path ?? socialImagePath, siteUrl).href;
   const organization = publisherOrganization;
   const chartMetric = ({ "why-assist-totals-differ": "assists", "totals-vs-scoring-rates": "goals-per-90", "what-counts-as-a-career-goal": "goals" } as Record<string, string>)[slug];
   const chartData = chartMetric ? await getPublishedData() : undefined;
@@ -49,9 +51,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     : [...article.sections.map((section, index) => ({ id: `section-${index}`, title: section.heading })), ...(article.tables ?? []).map((table, index) => ({ id: `table-${index}`, title: table.caption }))];
   return <article className="page-container inner-page article-page">
     <PageContext path={`/insights/${slug}`} title={article.title} description={article.description} players={article.players} mainEntityId="#article" breadcrumbs={[{ path: "/", name: "Overview" }, { path: "/insights", name: "The reading room" }, { path: `/insights/${slug}`, name: article.title }]} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, keywords: article.tags?.length ? article.tags : undefined, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: new URL(article.image?.path ?? socialImagePath, siteUrl).href, inLanguage: "en" }) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Article", "@id": `${articleUrl}#article`, url: articleUrl, ...(article.players?.length && { about: article.players.map(id => playerEntity(id, siteUrl)) }), headline: article.title, description: article.description, datePublished: published, dateModified: updated, author: organization, publisher: organization, articleSection: article.category, keywords: article.tags?.length ? article.tags : undefined, mainEntityOfPage: { "@id": `${articleUrl}#webpage` }, image: socialImage, inLanguage: "en" }) }}/>
     <PageIntro heading={article.title}><p>{article.description}</p></PageIntro>
-    <div className="article-byline"><Link href="/about">The Rivalry</Link><span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span></div>
+    <div className="article-byline">
+      <Link href="/about">The Rivalry</Link>
+      <span><BookOpen size={13}/>{`${articleReadingMinutes(article)} min read`}</span>
+      <ArticleShare title={article.title} url={articleUrl} media={socialImage} />
+    </div>
     <div className={styles.reading}>
       <div className={styles.intro}>
         {article.summary && (

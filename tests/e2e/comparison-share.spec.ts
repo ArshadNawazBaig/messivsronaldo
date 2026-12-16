@@ -102,9 +102,11 @@ test("Instagram Direct fallback offers the current link even with clipboard acce
   });
   const trigger = page.getByRole("button", { name: "Share on Instagram" });
   const dialog = page.getByRole("dialog", { name: "Share on Instagram" });
-  const url = await sharedComparison(page);
   await trigger.click();
   await expect(dialog.getByRole("status")).toContainText("Link copied");
+  // Read the browser URL once the interactive controls have hydrated.
+  const url = await sharedComparison(page);
+  expect(new URL(url).origin).toBe(new URL(page.url()).origin);
   await expect(page.locator("body")).toHaveAttribute("data-copied", url);
   await expect(dialog.getByRole("link", { name: "Open Instagram" })).toHaveAttribute("href", "https://www.instagram.com/direct/inbox/");
   await page.keyboard.press("Escape");
