@@ -31,6 +31,15 @@ Use `railway metrics --service messivsronaldo --since 24h` to check runtime
 usage, `railway usage projects --project luminous-optimism` for the project
 cost and `railway usage` for the shared workspace bill.
 
+### Daily PitchAPI results
+
+Set the optional private `PITCH_API_KEY` on the `messivsronaldo` web service only.
+The existing `daily-sync` service calls `/api/admin/daily-sync` at 08:00 UTC.
+That request includes the PitchAPI check for the previous UTC date, under
+the existing database lock and daily run guard. The cron service needs no
+additional credentials. No background timer runs in the web process.
+Remove the variable to keep only the existing API-Football update.
+
 ### Page loads and database work
 
 The shared public route renders each tool on the server and splits its

@@ -9,12 +9,23 @@ import { FixtureDateRestriction, type ProviderFetch } from "./provider-client";
 import { dailySyncSchedule, readDailySyncState } from "./daily-sync-state";
 export async function getAdminState(): Promise<AdminState> {
   const [connection, snapshot, runs, daily] = await Promise.all([getConnection(), readSnapshot(), history(), readDailySyncState()]);
-  return {revision:snapshot.revision,records:snapshot.records,history:runs,providerConnected:!!connection,baseline:snapshotDate,today:new Date().toISOString().slice(0,10),connection:connection ? {messi:connection.messi,ronaldo:connection.ronaldo} : null, automaticUpdates:{scheduled:dailySyncConfigured(),schedule:dailySyncSchedule,...daily}};
+  return {revision:snapshot.revision,records:snapshot.records,history:runs,providerConnected:!!connection,pitchConfigured:!!process.env.PITCH_API_KEY?.trim(),baseline:snapshotDate,today:new Date().toISOString().slice(0,10),connection:connection ? {messi:connection.messi,ronaldo:connection.ronaldo} : null, automaticUpdates:{scheduled:dailySyncConfigured(),schedule:dailySyncSchedule,...daily}};
 }
 export function mergeDate(existing: MatchRecord[], incoming: MatchRecord[], date: string, withdrawnIds: string[] = []) {
   const missing = existing.filter(r => r.date === date && !r.locked && r.provider === "api-football" && !incoming.some(n => n.id === r.id) && !withdrawnIds.includes(r.id));
   if (missing.length) throw new AdminError("A previously published match is missing from the provider response. Existing data was retained; review the provider or remove the record manually.", 422);
-  const preserved = existing.filter(r => r.date !== date || r.locked || r.provider === "manual");
+  // A missing fixture on the secondary feed cannot withdraw a PitchAPI result.
+  // When both agree, the regular sync can fill in verified penalty attempts.
+  const preserved = existing.filter(r => {
+    if (r.date !== date || r.locked || r.provider === "manual") return true;
+    if (r.provider !== "pitchapi") return false;
+    const replacement = incoming.find(n => n.player === r.player && n.date === date);
+    if (!replacement) return true;
+    if (replacement.goals !== r.goals || replacement.assists !== r.assists || replacement.category !== r.category) {
+      throw new AdminError("The providers disagree about a published match. Review it before replacing the record.", 422);
+    }
+    return false;
+  });
   const protectedPlayers = new Set(preserved.filter(r => r.date === date).map(r => r.player));
   const fresh = incoming.filter(r => !protectedPlayers.has(r.player));
   if (new Set(fresh.map(r=>r.player)).size !== fresh.length) throw new AdminError("More than one match for a tracked player on this date requires manual review.");

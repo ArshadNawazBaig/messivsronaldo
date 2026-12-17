@@ -21,7 +21,7 @@ export const matchSchema = z.object({
   otherBody: z.number().int().min(0).max(20).optional(),
   appearances: z.literal(1), headToHead: z.boolean().default(false),
   source: z.string().url().max(500).refine(v => new URL(v).protocol === "https:", "An HTTPS evidence URL is required"),
-  provider: z.enum(["api-football", "manual"]), note: z.string().trim().min(5).max(500), locked: z.boolean().default(false),
+  provider: z.enum(["api-football", "pitchapi", "manual"]), note: z.string().trim().min(5).max(500), locked: z.boolean().default(false),
 }).superRefine((record, ctx) => {
   for (const partition of [locationFields, bodyFields]) {
     if (partition.reduce((sum, field) => sum + (record[field] ?? 0), 0) > record.goals) {
@@ -35,7 +35,7 @@ export const matchSchema = z.object({
 export type MatchRecord = z.infer<typeof matchSchema>;
 export interface ProviderConnection { key: string; messi: { player: number; club: number; country: number }; ronaldo: { player: number; club: number; country: number } }
 export interface RunRecord { id: number; at: string; date: string; action: string; status: string; message: string }
-export interface AdminState { revision: number; records: MatchRecord[]; history: RunRecord[]; providerConnected: boolean; baseline: string; today: string; connection: Omit<ProviderConnection, "key"> | null; automaticUpdates: DailySyncState & { scheduled: boolean; schedule: string }; }
+export interface AdminState { revision: number; records: MatchRecord[]; history: RunRecord[]; providerConnected: boolean; pitchConfigured: boolean; baseline: string; today: string; connection: Omit<ProviderConnection, "key"> | null; automaticUpdates: DailySyncState & { scheduled: boolean; schedule: string }; }
 export class AdminError extends Error { constructor(message: string, public status = 400) { super(message); } }
 export function checkDate(date: string, today = new Date().toISOString().slice(0, 10), append = false) {
   if (!dateSchema.safeParse(date).success || date > today || date < "2002-01-01") throw new AdminError("Choose a valid date between 2002 and today (UTC).");

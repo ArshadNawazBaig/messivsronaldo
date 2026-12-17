@@ -40,6 +40,14 @@ Provider errors identify the failing endpoint and include the provider's explana
 
 **Live connection verified:** A locally supplied API-Football key successfully connected through the admin endpoint and is saved encrypted in this workspace's database. The live `2026-09-20` check succeeded on both local servers, returning one tracked match and one verified player record, including league metadata, player statistics and goal events. Since this date is in the baseline, it did not append a match or change public totals. The `2026-09-21` check returned no tracked matches. These checks do not establish full coverage of both players across all competitions; each required competition and season still needs verification. Other installations need their own key. Provider reference: https://www.api-football.com/documentation-v3 and https://www.api-football.com/news/post/how-to-get-started-with-api-football-the-complete-beginners-guide.
 
+## Daily PitchAPI check
+
+Set `PITCH_API_KEY` privately on the Railway web service to include PitchAPI in the existing 1 PM Pakistan time update. Keep the API-Football connection for manual date checks, additional competitions, MLS rounds and older results.
+
+Once per UTC day the job asks PitchAPI for yesterday’s fixtures. It requests the event list and player statistics only for missing, completed Saudi Pro League or World Cup appearances. The job checks goals against the final score and player statistics. MLS results need the round information from API-Football or a manual review. Existing results and protected corrections are preserved.
+
+The daily activity log reports new appearances and any fixtures that need review. Opening a page, restarting the server or repeating the job on the same day makes no extra PitchAPI calls.
+
 ## Counting boundaries
 
 - The historical baseline already includes matches through **2026-09-21**. Fetching that date or an earlier date is a read-only provider check; it never appends those matches to the baseline again. New ledger entries must be after the baseline and no later than today in UTC. The original snapshot is not rewritten by this dashboard.
