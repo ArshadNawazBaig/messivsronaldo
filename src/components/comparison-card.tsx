@@ -106,7 +106,7 @@ export function FeaturedStat({
       <PlayerNames />
       <div className={`${styles.figures} ${styles.focusScore}`} aria-live="polite">
         {sides.map((player) => (
-          <div key={player}>
+          <div key={player} className={styles.figure} data-side={player}>
             <b data-focus-score={player}>{formatStat(stat.values[player], stat.decimals)}</b>
             <span>
               <span className="sr-only">{players[player].short} </span>
@@ -185,7 +185,7 @@ export function ComparisonCard({
     const units = rate && !apps;
     const compact = key === "assists" ? "Ast" : "Goals";
     return (
-      <div key={player + key} className={styles[key]} data-stat={key} data-player={player}>
+      <div key={player + key} className={`${styles.figure} ${styles[key]}`} data-stat={key} data-player={player}>
         {metric && <StatLeader metric={metric} player={player} />}
         <b className={number.length >= 5 ? styles.longNumber : undefined}>{number}</b>
         <span className="sr-only">

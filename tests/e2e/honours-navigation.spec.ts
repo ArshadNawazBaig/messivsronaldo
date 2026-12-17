@@ -1,5 +1,40 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+async function expectHonoursScores(page: Page, messi: string, ronaldo: string) {
+  const messiScore = page.locator('[data-focus-score="messi"]');
+  await expect(messiScore).toHaveText(messi);
+  await expect(page.locator('[data-focus-score="ronaldo"]')).toHaveText(ronaldo);
+  await page.evaluate(() => document.fonts.ready);
+  const { initial, empty, filled } = await messiScore.locator("../..").evaluate(grid => {
+    function position(player: string) {
+      const box = grid.getBoundingClientRect();
+      const score = grid.querySelector(`[data-focus-score="${player}"]`)!;
+      const rect = score.getBoundingClientRect();
+      return { center: (rect.x + rect.width / 2 - box.x) / box.width, top: rect.y - box.y };
+    }
+    const layout = () => ({
+      height: grid.getBoundingClientRect().height,
+      messi: position("messi"),
+      ronaldo: position("ronaldo"),
+    });
+    // Auto ads can insert an empty placement before the first score, then fill it.
+    const initial = layout();
+    const slot = document.createElement("div");
+    slot.className = "google-auto-placed";
+    grid.prepend(slot);
+    const empty = layout();
+    slot.style.height = "90px";
+    const filled = layout();
+    slot.remove();
+    return { initial, empty, filled };
+  });
+  expect(initial.messi.center).toBeCloseTo(0.25);
+  expect(initial.ronaldo.center).toBeCloseTo(0.75);
+  expect(initial.messi.top).toBe(initial.ronaldo.top);
+  expect(empty).toEqual(initial);
+  expect(filled).toEqual({ ...initial, height: initial.height + 90 });
+}
+
 async function expectHonoursTableToFit(table: Locator) {
   await table.evaluate(() => document.fonts.ready);
   const overflow = await table.evaluate(el => {
@@ -46,6 +81,7 @@ test("honours uses the same accessible dropdown behavior as scoring records", as
 test("the trophy cabinet keeps both scores visible and lets readers reveal counting notes", async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/honours");
+  await expectHonoursScores(page, "49", "37");
   const table = page.locator(".trophy-table");
   const toggle = page.getByRole("switch", { name: "Show notes" });
   const note = table.getByText(/Ronaldo's 2016 title is included/);
@@ -74,8 +110,7 @@ test("award pages show scoped records, paired portraits and search metadata", as
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).not.toBeEmpty();
     await expect(page.locator("#page-introduction img")).toHaveCount(2);
-    await expect(page.locator('[data-focus-score="messi"]')).toHaveText(messi);
-    await expect(page.locator('[data-focus-score="ronaldo"]')).toHaveText(ronaldo);
+    await expectHonoursScores(page, messi, ronaldo);
     const table = page.locator(".year-table");
     await expect(table.locator("thead th")).toHaveCount(3);
     await expectHonoursTableToFit(table);

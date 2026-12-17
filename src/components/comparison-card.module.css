@@ -120,6 +120,7 @@
 .figures:before,
 .figures:after {
   position: absolute;
+  grid-row: 1 / 2;
   content: "";
   z-index: -1;
   width: calc(50% + 9px);
@@ -132,7 +133,12 @@
   clip-path: polygon(24px 0, 100% 0, 100% 100%, 0% 100%);
   background: var(--ronaldo-score);
 }
-.figures > div {
+/* Keep the score band on row one even if an auto ad is inserted before it. */
+.figures > :not(.figure) {
+  grid-column: 1 / -1;
+}
+.figure {
+  grid-row: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -143,7 +149,7 @@
   padding-bottom: 16px;
   color: #fff;
 }
-.figures > div:before {
+.figure:before {
   position: absolute;
   content: "";
   inset: 0;
@@ -153,15 +159,15 @@
 .figures > .goals:before {
   background: #ffffff0e;
 }
-.figures > div:nth-child(2):before,
-.figures > div:nth-child(5):before {
+.figures > .assists:before,
+.focusScore > [data-side="ronaldo"]:before {
   background: #0000000d;
   border-inline: 1px solid #ffffff22;
 }
-.figures > .goals:nth-child(3):before {
+.figures > .goals[data-player="messi"]:before {
   right: 3px;
 }
-.figures > .goals:nth-child(4):before {
+.figures > .goals[data-player="ronaldo"]:before {
   left: 3px;
 }
 .figures b {
@@ -404,7 +410,7 @@
   .duel {
     gap: 19px;
   }
-  .figures > div {
+  .figure {
     height: 96px;
   }
   .figures span {
@@ -438,7 +444,7 @@
   .figures {
     grid-template-columns: 15fr 15fr 20fr 20fr 15fr 15fr;
   }
-  .figures > div {
+  .figure {
     height: auto;
     min-height: 70px;
     padding-top: clamp(21px, 4.25cqw, 29px);
@@ -451,7 +457,7 @@
     left: 50%;
     transform: translateX(-50%);
   }
-  .figures > div:before {
+  .figure:before {
     transform: skewX(-10deg);
   }
   .figures:before,
@@ -574,7 +580,7 @@
     border-radius: 8px;
     grid-template-columns: 15fr 14.5fr 20.5fr 20.5fr 14.5fr 15fr;
   }
-  .figures > div {
+  .figure {
     padding-bottom: clamp(10px, 2.78vw, 14px);
     gap: 6px;
   }
@@ -588,7 +594,7 @@
   .figures:after {
     clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
   }
-  .figures > div:before {
+  .figure:before {
     transform: skewX(-8.5deg);
   }
   .figures b {
@@ -603,10 +609,12 @@
     font-weight: 760;
     letter-spacing: -0.045em;
   }
-  .figures div:first-child > * {
+  .figures .appearances[data-player="messi"] > *,
+  .focusScore > [data-side="messi"] > * {
     transform: translateX(1px);
   }
-  .figures div:last-child > * {
+  .figures .appearances[data-player="ronaldo"] > *,
+  .focusScore > [data-side="ronaldo"] > * {
     transform: translateX(-1px);
   }
   .figures span {
@@ -814,17 +822,23 @@
 }
 
 .focusScore {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.focusScore > div {
+.focusScore > [data-side="messi"] {
+  grid-column: 1;
+}
+.focusScore > [data-side="ronaldo"] {
+  grid-column: 2;
+}
+.focusScore > .figure {
   height: auto;
   padding: 20px 16px;
 }
-.focusScore > div b {
+.focusScore > .figure b {
   font-size: clamp(32px, 7cqw, 64px);
   color: white;
 }
-.focusScore > div span {
+.focusScore > .figure span {
   max-width: 100%;
   white-space: normal;
   text-align: center;

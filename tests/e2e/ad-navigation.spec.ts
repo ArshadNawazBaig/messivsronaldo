@@ -14,6 +14,13 @@ async function adsEnabled(page: Page) {
 }
 
 test("advertising initializes before slow images finish loading", async ({ page }) => {
+  // The site's images are lazy and need not delay window.load. Hold one eager
+  // request as well so the test exercises ad placement during document loading.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      new Image().src = "/images/flags/ar.svg?ad-load-probe";
+    }, { once: true });
+  });
   let releaseImages!: () => void;
   const imagesReady = new Promise<void>(resolve => { releaseImages = resolve; });
   let heldImages = 0;
