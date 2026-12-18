@@ -13,7 +13,7 @@ To remove an article permanently, select **Delete** beside **Edit** in the artic
 
 **Show → Trash** appears only if articles from an earlier version are still there. You can delete those articles permanently or open one and choose **Restore as draft**.
 
-The editor publishes English articles. Older translations are retained in the database. The URL is fixed after the first save to preserve links.
+The editor publishes English articles. Older translations are retained in the database. The URL slug can be edited after saving; saving or publishing a changed slug updates the public article URL, so update any external links that point to the old address.
 
 The original articles ship with the app. Editing one creates a database override. Imported drafts preserve sections, tables, references and existing calculator presets. After deletion, only a setting keyed by the original slug remains to stop the bundled article from reappearing.
 

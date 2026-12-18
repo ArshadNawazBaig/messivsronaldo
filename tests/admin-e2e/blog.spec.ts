@@ -46,7 +46,7 @@ test("admin writes, formats, links a cover, previews, publishes, edits and delet
 
   await expect(page.getByRole("button", { name: "New article", exact: true }).first()).toBeEnabled();
   await page.getByRole("button", { name: "New article", exact: true }).first().click();
-  const slug = `editor-${info.project.name}-${Date.now()}`;
+  let slug = `editor-${info.project.name}-${Date.now()}`;
   const title = `Editorial test ${info.project.name}`;
   await page.getByLabel("Article title", { exact: true }).fill(title);
   if (page.viewportSize()!.width <= 900) {
@@ -110,7 +110,11 @@ test("admin writes, formats, links a cover, previews, publishes, edits and delet
   await page.getByRole("button", { name: "Continue editing" }).click();
   await expect(body).toContainText("Original article body");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await expect(page.getByLabel("URL slug", { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("URL slug", { exact: true })).toBeEnabled();
+  slug = `${slug}-renamed`;
+  await page.getByLabel("URL slug", { exact: true }).fill(slug);
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByLabel("URL slug", { exact: true })).toHaveValue(slug);
   await expect(settings.getByRole("listitem")).toHaveText(expectedTags);
   await expect(page.getByText("Unsaved changes", { exact: true })).toHaveCount(0);
   const visitor = await browser.newContext({ baseURL: origin }); const publicPage = await visitor.newPage();
@@ -213,7 +217,7 @@ test("list deletion protects unsaved changes and closes the selected draft after
   await page.getByRole("button", { name: "New article", exact: true }).click();
   await input.fill(title);
   await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page.getByLabel("URL slug", { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("URL slug", { exact: true })).toBeEnabled();
   await input.fill(`${title} revised`);
   await page.getByRole("button", { name: "Browse articles" }).click();
   await expect(page.getByRole("button", { name: `Delete ${title}`, exact: true })).toBeDisabled();

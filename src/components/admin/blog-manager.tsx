@@ -156,7 +156,6 @@ function ArticleEditor({ post, busy, onDirty, onSave, onReload }: { post: BlogPo
   const tags = draft.tags ?? [];
   // Include the last typed tag even when the writer goes straight to Preview or Save.
   const allTags = tagText.trim() ? articleTags([...tags, tagText]) : tags;
-  const locked = post.revision > 0 || post.id.startsWith("seed:");
   function markDirty() { setChanged(true); onDirty(true); }
   function change<K extends keyof BlogDraft>(key: K, value: BlogDraft[K]) {
     setDraft(current => ({ ...current, [key]: value }));
@@ -192,7 +191,7 @@ function ArticleEditor({ post, busy, onDirty, onSave, onReload }: { post: BlogPo
       {preview ? <div className={styles.preview}><span className="eyebrow">{draft.category}</span><h1>{draft.title || "Untitled article"}</h1><p className={styles.excerpt}>{draft.description}</p>{draft.image && <figure><ArticleImage src={draft.image.path} alt={draft.image.alt} />{draft.image.caption && <figcaption>{draft.image.caption}</figcaption>}</figure>}{draft.summary && <aside className={styles.previewSummary}>{draft.summary}</aside>}<RichBody body={draft.body}/><ArticleTags tags={allTags} />{draft.citations.length > 0 && <div><h2>Sources & further reading</h2>{draft.citations.map((source, index) => <p key={index}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}</div>}</div> : <div className={styles.composition}>
         <div className={styles.document}>
           <fieldset disabled={busy} className={styles.fields}>
-          <label className={`admin-field ${styles.titleField}`}>Article title<textarea aria-label="Article title" rows={2} className={styles.titleInput} dir="auto" maxLength={180} value={draft.title} placeholder="Give your story a headline" onChange={event => { change("title", event.target.value); if (!locked && !customSlug) setSlug(event.target.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120)); }}/></label>
+          <label className={`admin-field ${styles.titleField}`}>Article title<textarea aria-label="Article title" rows={2} className={styles.titleInput} dir="auto" maxLength={180} value={draft.title} placeholder="Give your story a headline" onChange={event => { change("title", event.target.value); if (!customSlug) setSlug(event.target.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120)); }}/></label>
           <label className={`admin-field ${styles.excerptField}`}>Excerpt / search description<textarea maxLength={500} rows={2} dir="auto" value={draft.description} placeholder="A short introduction for article cards and search results" onChange={event => change("description", event.target.value)}/></label>
           </fieldset>
         <div className={styles.bodyLabel}><strong>Article body</strong><span>{wordCount.toLocaleString()} words · {Math.max(1, Math.ceil(wordCount / 200))} min read</span></div>
@@ -202,7 +201,7 @@ function ArticleEditor({ post, busy, onDirty, onSave, onReload }: { post: BlogPo
           <h3 className={styles.settingsHeading}>Article settings</h3>
           <div className={styles.settingsGrid}>
             <fieldset disabled={busy} className={styles.fields}>
-          <div className={styles.metaGrid}><label className="admin-field">URL slug<input aria-label="URL slug" disabled={locked} maxLength={120} value={slug} placeholder="messi-ronaldo-latest-analysis" onChange={event => { setCustomSlug(true); setSlug(event.target.value); markDirty(); }}/><small className="admin-help">{`/insights/${slug || "your-article"}`}{locked ? " · URL fixed after first save" : " · lowercase letters, numbers and hyphens"}</small></label><label className="admin-field">Category<input maxLength={80} value={draft.category} dir="auto" onChange={event => change("category", event.target.value)}/></label></div>
+          <div className={styles.metaGrid}><label className="admin-field">URL slug<input aria-label="URL slug" maxLength={120} value={slug} placeholder="messi-ronaldo-latest-analysis" onChange={event => { setCustomSlug(true); setSlug(event.target.value); markDirty(); }}/><small className="admin-help">{`/insights/${slug || "your-article"}`} · lowercase letters, numbers and hyphens; changing it updates the article URL when saved</small></label><label className="admin-field">Category<input maxLength={80} value={draft.category} dir="auto" onChange={event => change("category", event.target.value)}/></label></div>
               <div className={`admin-field ${styles.tagField}`}>
                 <label htmlFor={tagInputId}>Tags</label>
                 <div className={styles.tagInput}>

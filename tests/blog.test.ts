@@ -105,10 +105,14 @@ test("article identity and unique URLs are protected against competing writers",
     const first = await Promise.allSettled([writePost(command, db), writePost({ ...command, id: randomUUID() }, db)]);
     assert.equal(first.filter(result => result.status === "fulfilled").length, 1);
     const [post] = await readPosts(db);
-    await assert.rejects(writePost({ ...command, id: post.id, revision: 1, slug: "changed-url" }, db), /cannot change/);
-    const edits = await Promise.allSettled([1, 2].map(number => writePost({ ...command, id: post.id, revision: 1, draft: draft(`Concurrent ${number}`) }, db)));
+    const renamed = await writePost({ ...command, id: post.id, revision: 1, slug: "changed-url", draft: draft("Renamed article") }, db);
+    assert.ok(renamed);
+    assert.equal(renamed.slug, "changed-url");
+    assert.equal((await readPosts(db))[0].slug, "changed-url");
+    await assert.rejects(writePost({ ...command, id: post.id, revision: 1, slug: "stale-url", draft: draft() }, db), /another session/);
+    const edits = await Promise.allSettled([1, 2].map(number => writePost({ ...command, id: post.id, revision: renamed.revision, slug: renamed.slug, draft: draft(`Concurrent ${number}`) }, db)));
     assert.equal(edits.filter(result => result.status === "fulfilled").length, 1);
-    assert.equal((await readPosts(db))[0].revision, 2);
+    assert.equal((await readPosts(db))[0].revision, 3);
     await assert.rejects(writePost({ ...command, id: randomUUID(), locale: "ar" }, db));
     assert.equal((await readPosts(db)).length, 1);
   } finally { db.close(); }
